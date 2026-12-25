@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from anyroute.core.json_types import load_json_value
+from gravityroute.core.json_types import load_json_value
 from scripts.ci_timings import effective_durations
 from tests.wire_payload import decode_object
 

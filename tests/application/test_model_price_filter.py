@@ -2,12 +2,12 @@
 
 import pytest
 
-from anyroute.application.model_catalog import shown_by_filter
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.config.admin.manifest import FIELD_BY_KEY
-from anyroute.config.loader import settings_from_env
-from anyroute.config.settings import Settings
-from anyroute.providers.model_listing import (
+from gravityroute.application.model_catalog import shown_by_filter
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.config.admin.manifest import FIELD_BY_KEY
+from gravityroute.config.loader import settings_from_env
+from gravityroute.config.settings import Settings
+from gravityroute.providers.model_listing import (
     extract_tool_capable_model_infos,
     model_is_free,
 )

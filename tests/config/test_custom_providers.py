@@ -3,13 +3,13 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from anyroute.application.errors import UnknownProviderError
-from anyroute.application.routing import ModelRouter
-from anyroute.config.custom_providers import (
+from gravityroute.application.errors import UnknownProviderError
+from gravityroute.application.routing import ModelRouter
+from gravityroute.config.custom_providers import (
     CustomProviderDefinition,
     encode_custom_providers,
 )
-from anyroute.config.settings import Settings
+from gravityroute.config.settings import Settings
 
 ID = "custom_" + "a" * 32
 
@@ -30,7 +30,7 @@ def test_private_storage_round_trip_and_routing() -> None:
     original = definition(model_ids=[" org/model ", "org/model"])
     encoded = encode_custom_providers((original,))
     settings = Settings.model_validate(
-        {"AR_CUSTOM_PROVIDERS": encoded, "MODEL": f"{ID}/org/model"}
+        {"GR_CUSTOM_PROVIDERS": encoded, "MODEL": f"{ID}/org/model"}
     )
     assert settings.custom_providers == (original,)
     assert original.model_ids == ("org/model",)
@@ -55,7 +55,7 @@ def test_invalid_api_bases_are_rejected(url: str) -> None:
         definition(base_url=url)
 
 
-@pytest.mark.parametrize("prefix", ["", "anthropic/", "claude-3-ar-no-thinking/"])
+@pytest.mark.parametrize("prefix", ["", "anthropic/", "claude-3-gr-no-thinking/"])
 def test_unknown_custom_reference_never_falls_back(prefix: str) -> None:
     with pytest.raises(UnknownProviderError):
         ModelRouter(Settings()).resolve(f"{prefix}{ID}/missing")

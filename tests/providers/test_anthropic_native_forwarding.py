@@ -18,16 +18,16 @@ from tests.provider_calls import provider_call
 if TYPE_CHECKING:
     from loguru import Message
 
-from anyroute.core.anthropic.passthrough import NativeMessagesRequest
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.failures import ExecutionFailure
-from anyroute.core.json_types import JsonObject
-from anyroute.core.stream_delivery import (
+from gravityroute.core.anthropic.passthrough import NativeMessagesRequest
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.stream_delivery import (
     StreamDeliveryState,
     bind_stream_delivery,
 )
-from anyroute.core.trace import TRACE_PAYLOAD_BINDING
-from anyroute.providers.anthropic.provider import AnthropicProvider
+from gravityroute.core.trace import TRACE_PAYLOAD_BINDING
+from gravityroute.providers.anthropic.provider import AnthropicProvider
 from tests.providers.test_anthropic_messages_transport import Wire, _events, _sse
 from tests.providers.test_anthropic_provider import native_body, provider
 from tests.wire_payload import object_payload

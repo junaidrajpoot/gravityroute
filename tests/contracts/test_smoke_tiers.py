@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from anyroute.core.anthropic.sse import SSEEvent
+from gravityroute.core.anthropic.sse import SSEEvent
 from smoke.lib.e2e import assert_native_thinking_stream
 from smoke.lib.outcomes import classify_outcome, is_upstream_unavailable_text
 from smoke.lib.report_summary import format_summary, summarize_reports

@@ -4,11 +4,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.config.provider_catalog import GROQ_DEFAULT_BASE
-from anyroute.core.json_types import JsonObject
-from anyroute.providers.base import ProviderConfig
-from anyroute.providers.groq import GroqProvider
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.config.provider_catalog import GROQ_DEFAULT_BASE
+from gravityroute.core.json_types import JsonObject
+from gravityroute.providers.base import ProviderConfig
+from gravityroute.providers.groq import GroqProvider
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
@@ -39,7 +39,7 @@ def groq_provider(groq_config: ProviderConfig):
 
 def test_init(groq_config: ProviderConfig) -> None:
     """Test provider initialization."""
-    with patch("anyroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
+    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
         provider = GroqProvider(groq_config, admission=immediate_admission())
         assert provider._api_key == "test_groq_key"
         assert provider._base_url == GROQ_DEFAULT_BASE
@@ -171,7 +171,7 @@ def test_build_request_body_sanitizes_and_remaps_via_mock_converter(
     groq_provider: GroqProvider,
 ) -> None:
     with patch(
-        "anyroute.providers.openai_chat.request_policy.build_base_request_body"
+        "gravityroute.providers.openai_chat.request_policy.build_base_request_body"
     ) as mock_convert:
         converted: JsonObject = {
             "model": "llama-3.3-70b-versatile",
@@ -210,7 +210,7 @@ def test_build_request_body_prefers_existing_max_completion_tokens(
     groq_provider: GroqProvider,
 ) -> None:
     with patch(
-        "anyroute.providers.openai_chat.request_policy.build_base_request_body"
+        "gravityroute.providers.openai_chat.request_policy.build_base_request_body"
     ) as mock_convert:
         mock_convert.return_value = {
             "model": "llama-3.3-70b-versatile",

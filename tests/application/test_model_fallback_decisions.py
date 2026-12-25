@@ -13,18 +13,18 @@ from tests.provider_calls import provider_call
 if TYPE_CHECKING:
     from loguru import Message
 
-from anyroute.application.model_fallback import stream_model_candidates
-from anyroute.application.routing import (
+from gravityroute.application.model_fallback import stream_model_candidates
+from gravityroute.application.routing import (
     ProviderModelCandidate,
     ProviderModelTarget,
 )
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.core.stream_delivery import (
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.stream_delivery import (
     StreamDeliveryState,
     bind_stream_delivery,
 )
-from anyroute.core.stream_output import StreamOutput
-from anyroute.core.stream_recovery import (
+from gravityroute.core.stream_output import StreamOutput
+from gravityroute.core.stream_recovery import (
     ContinuationSeed,
     DeliveredPrefix,
     SourceRecoverySnapshot,
@@ -146,11 +146,11 @@ async def _run(
         payload = message.record["extra"].get("trace_payload")
         if payload is None:
             return
-        if payload["event"] == "anyroute.model_fallback.started":
+        if payload["event"] == "gravityroute.model_fallback.started":
             outcome.fallbacks.append(
                 (payload["recovery_action"], payload["recovery_reason"])
             )
-        elif payload["event"] == "anyroute.model_fallback.selected":
+        elif payload["event"] == "gravityroute.model_fallback.selected":
             index: int = payload["candidate_index"]
             outcome.selected.append(index)
 

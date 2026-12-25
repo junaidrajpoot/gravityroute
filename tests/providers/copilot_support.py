@@ -2,12 +2,12 @@
 
 import asyncio
 
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.providers.anthropic_messages.request_policy import (
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.providers.anthropic_messages.request_policy import (
     MessagesModelCapabilities,
 )
-from anyroute.providers.endpoint_types import HttpEndpoint
-from anyroute.providers.github_copilot.types import (
+from gravityroute.providers.endpoint_types import HttpEndpoint
+from gravityroute.providers.github_copilot.types import (
     CopilotEgress,
     CopilotEndpoint,
     CopilotIdentity,

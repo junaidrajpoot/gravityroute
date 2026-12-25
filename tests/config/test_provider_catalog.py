@@ -2,7 +2,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from anyroute.config.provider_catalog import (
+from gravityroute.config.provider_catalog import (
     PROVIDER_CATALOG,
     ProviderAuthKind,
     ProviderDescriptor,

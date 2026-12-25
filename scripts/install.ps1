@@ -11,7 +11,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
-# Windows PowerShell started from a PowerShell 7 terminal (as ar-update.cmd is) inherits
+# Windows PowerShell started from a PowerShell 7 terminal (as gr-update.cmd is) inherits
 # pwsh's module paths, then fails to autoload its own built-in modules here and in every
 # vendor installer we start. Drop the pwsh paths, as pwsh does when it starts powershell.exe.
 if ($PSVersionTable.PSEdition -ne "Core" -and $env:PSModulePath) {
@@ -38,7 +38,7 @@ $RtkWindowsAssetSha256 = "3a1e114edce9080f8a10663e9c87488363a82f14a5ca8aab2ad416
 $UvInstallUrl = "https://astral.sh/uv/install.ps1"
 $script:InstallClaudeCode = $true
 $script:EnableRtkHeadroom = $RtkHeadroom.IsPresent
-$ArInstallVersion = [Environment]::GetEnvironmentVariable("AR_INSTALL_VERSION")
+$ArInstallVersion = [Environment]::GetEnvironmentVariable("GR_INSTALL_VERSION")
 $ArReleasePattern = '\A(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z'
 $script:InstallLog = ""
 $script:InstallLogWarning = $false
@@ -52,24 +52,24 @@ $script:ArVerified = $false
 $script:DesktopReady = $false
 $script:HeadroomPath = ""
 $ArCommands = @(
-    # Every entry point, so updates stop running AnyRoute processes before replacement.
-    "ar-desktop",
-    "ar-server",
-    "ar-claude",
-    "ar-doctor",
-    "ar-update",
-    "anyroute"
+    # Every entry point, so updates stop running GravityRoute processes before replacement.
+    "gr-desktop",
+    "gr-server",
+    "gr-claude",
+    "gr-doctor",
+    "gr-update",
+    "gravityroute"
 )
 
 function Show-Usage {
     @"
 Usage: install.ps1 [options]
 
-Installs or updates AnyRoute CC and installs or verifies Claude Code.
+Installs or updates GravityRoute and installs or verifies Claude Code.
 
 Options:
   -RtkHeadroom           Install and configure RTK + Headroom token optimization.
-  -Update                Skip when AnyRoute is already this release or newer.
+  -Update                Skip when GravityRoute is already this release or newer.
   -DryRun                Print commands without running them.
   -Help                  Show this help text.
 "@
@@ -101,10 +101,10 @@ function Write-InstallLog {
 function Initialize-InstallLog {
     if ($DryRun) { return }
     try {
-        $directory = Join-Path $env:USERPROFILE ".anyroute\logs"
+        $directory = Join-Path $env:USERPROFILE ".gravityroute\logs"
         [void] [IO.Directory]::CreateDirectory($directory)
         $script:InstallLog = Join-Path $directory ("install-$(Get-Date -Format yyyyMMdd-HHmmss)-$([guid]::NewGuid().ToString('N')).log")
-        Write-InstallLog "Starting AnyRoute CC installer"
+        Write-InstallLog "Starting GravityRoute installer"
     }
     catch {
         $script:InstallLogWarning = $true
@@ -142,14 +142,14 @@ function Get-InstallerRetryCommand {
     $prefix = ""
     $installerRef = "main"
     if ($ArInstallVersion) {
-        $prefix = "`$env:AR_INSTALL_VERSION = '$ArInstallVersion'; "
+        $prefix = "`$env:GR_INSTALL_VERSION = '$ArInstallVersion'; "
         $installerRef = "v$ArInstallVersion"
     }
     if ($script:EnableRtkHeadroom) { $options += "-RtkHeadroom" }
     if ($script:InstallerPath -and (Test-Path -LiteralPath $script:InstallerPath -PathType Leaf)) {
         return $prefix + "& " + (Format-Command $script:InstallerPath $options)
     }
-    return $prefix + "& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/junaidrajpoot/anyroute/$installerRef/scripts/install.ps1'))) " + (($options | ForEach-Object { Format-Argument $_ }) -join " ")
+    return $prefix + "& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/junaidrajpoot/gravityroute/$installerRef/scripts/install.ps1'))) " + (($options | ForEach-Object { Format-Argument $_ }) -join " ")
 }
 
 function Show-InstallReport {
@@ -229,10 +229,10 @@ function Select-InstallerOptions {
     }
     else {
         $script:InstallClaudeCode = Read-YesNo `
-            -Prompt "Install Claude Code for ar-claude?" `
+            -Prompt "Install Claude Code for gr-claude?" `
             -DefaultYes $true
         if (-not $script:InstallClaudeCode) {
-            Write-Host "Skipping Claude Code. Install it later to use ar-claude; Claude Desktop and IDE extensions can still use AnyRoute CC."
+            Write-Host "Skipping Claude Code. Install it later to use gr-claude; Claude Desktop and IDE extensions can still use GravityRoute."
         }
     }
 
@@ -401,21 +401,21 @@ function Add-KnownBinDirectories {
     }
 }
 
-# An update stops AnyRoute's own background server first (Claude sessions,
-# which ar-claude runs, are left alone) and reopens the desktop app afterwards.
+# An update stops GravityRoute's own background server first (Claude sessions,
+# which gr-claude runs, are left alone) and reopens the desktop app afterwards.
 $script:RestartArDesktop = $false
 
 function Stop-ArServersForUpdate {
     if ($DryRun -or -not $Update) { return }
     $stopped = @()
-    foreach ($commandName in @("ar-desktop", "ar-server")) {
+    foreach ($commandName in @("gr-desktop", "gr-server")) {
         foreach ($process in @(Get-Process -Name $commandName -ErrorAction SilentlyContinue)) {
-            if ($commandName -eq "ar-desktop") { $script:RestartArDesktop = $true }
+            if ($commandName -eq "gr-desktop") { $script:RestartArDesktop = $true }
             $stopped += $process
         }
     }
     if ($stopped.Count -eq 0) { return }
-    Write-Step "Stopping the running AnyRoute CC so it can be updated"
+    Write-Step "Stopping the running GravityRoute so it can be updated"
     foreach ($process in $stopped) {
         try { $process.CloseMainWindow() | Out-Null } catch { }
     }
@@ -429,9 +429,9 @@ function Stop-ArServersForUpdate {
 
 function Start-ArDesktopAfterUpdate {
     if (-not $script:RestartArDesktop) { return }
-    $desktop = Get-Command "ar-desktop" -ErrorAction SilentlyContinue
+    $desktop = Get-Command "gr-desktop" -ErrorAction SilentlyContinue
     if ($null -ne $desktop) {
-        Write-Step "Reopening AnyRoute CC"
+        Write-Step "Reopening GravityRoute"
         Start-Process -FilePath $desktop.Source -WindowStyle Hidden -ErrorAction SilentlyContinue
     }
 }
@@ -446,7 +446,7 @@ function Assert-NoArProcessesRunning {
     }
 
     if ($running.Count -gt 0) {
-        throw "AnyRoute CC is still running ($($running -join ', ')). Stop those processes, then rerun the installer."
+        throw "GravityRoute is still running ($($running -join ', ')). Stop those processes, then rerun the installer."
     }
 }
 
@@ -514,7 +514,7 @@ function Install-Rtk {
         return
     }
 
-    $temporaryRoot = Join-Path ([IO.Path]::GetTempPath()) ("ar-rtk-" + [guid]::NewGuid().ToString("N"))
+    $temporaryRoot = Join-Path ([IO.Path]::GetTempPath()) ("gr-rtk-" + [guid]::NewGuid().ToString("N"))
     $archivePath = Join-Path $temporaryRoot $RtkWindowsAssetName
     $extractPath = Join-Path $temporaryRoot "extracted"
     try {
@@ -856,10 +856,10 @@ function Ensure-Uv {
 
 function Get-PackageSpec {
     # This fork is not on PyPI: install the release tag straight from GitHub.
-    $spec = "anyroute"
+    $spec = "gravityroute"
     # The wheel attached to the GitHub release includes the macOS launcher.
     $version = if ($ArInstallVersion) { $ArInstallVersion } else { "<selected-release>" }
-    $spec += " @ https://github.com/junaidrajpoot/anyroute/releases/download/v$version/anyroute-$version-py3-none-any.whl"
+    $spec += " @ https://github.com/junaidrajpoot/gravityroute/releases/download/v$version/gravityroute-$version-py3-none-any.whl"
     return $spec
 }
 
@@ -870,7 +870,7 @@ function Install-FreeClaudeCode {
         "tool",
         "install",
         "--refresh-package",
-        "anyroute",
+        "gravityroute",
         "--python",
         $PythonRequest
     )
@@ -880,7 +880,7 @@ function Install-FreeClaudeCode {
     if (-not $DryRun) {
         $uvCommand = Get-ApplicationCommand "uv"
         if (-not $uvCommand) {
-            throw "uv is not available for the AnyRoute CC installation."
+            throw "uv is not available for the GravityRoute installation."
         }
         $uvPath = $uvCommand.Source
     }
@@ -917,23 +917,23 @@ function Export-ArDesktopIcon {
         throw "Command failed with exit code ${exitCode}: $commandText"
     }
     if (-not (Test-Path -LiteralPath $IconPath -PathType Leaf)) {
-        throw "AnyRoute CC did not export its Windows app icon to '$IconPath'."
+        throw "GravityRoute did not export its Windows app icon to '$IconPath'."
     }
 }
 
 function Configure-AndConfirmFreeClaudeCode {
     Start-InstallStep "PATH configuration"
-    $iconPath = Join-Path $env:USERPROFILE ".anyroute\app-icon.ico"
+    $iconPath = Join-Path $env:USERPROFILE ".gravityroute\app-icon.ico"
     if ($DryRun) {
         Write-Host "+ uv tool update-shell"
         Write-Host "+ uv tool dir --bin"
-        Write-Host "+ verify ar-desktop, ar-server, ar-claude, ar-doctor, and ar-update in the uv tool bin directory"
-        Write-Host "+ ar-server --version"
+        Write-Host "+ verify gr-desktop, gr-server, gr-claude, gr-doctor, and gr-update in the uv tool bin directory"
+        Write-Host "+ gr-server --version"
         Export-ArDesktopIcon `
-            -DesktopCommand "<uv-tool-bin>\ar-desktop.exe" `
+            -DesktopCommand "<uv-tool-bin>\gr-desktop.exe" `
             -IconPath $iconPath
         Install-ArDesktopShortcuts `
-            -DesktopCommand "<uv-tool-bin>\ar-desktop.exe" `
+            -DesktopCommand "<uv-tool-bin>\gr-desktop.exe" `
             -IconPath $iconPath
         return
     }
@@ -944,16 +944,16 @@ function Configure-AndConfirmFreeClaudeCode {
     }
     Invoke-NativeCommand -FilePath $uvCommand.Source -Arguments @("tool", "update-shell")
     $toolBin = Add-UvToolBinDirectory -UvPath $uvCommand.Source
-    Start-InstallStep "AnyRoute verification"
+    Start-InstallStep "GravityRoute verification"
     $toolBinPath = ([IO.Path]::GetFullPath($toolBin)).TrimEnd(
         [IO.Path]::DirectorySeparatorChar,
         [IO.Path]::AltDirectorySeparatorChar
     )
     $installedCommands = @{}
-    foreach ($commandName in @("ar-desktop", "ar-server", "ar-claude", "ar-doctor", "ar-update.cmd")) {
+    foreach ($commandName in @("gr-desktop", "gr-server", "gr-claude", "gr-doctor", "gr-update.cmd")) {
         $command = Get-ApplicationCommand $commandName
         if (-not $command) {
-            throw "AnyRoute CC installation did not create '$commandName'."
+            throw "GravityRoute installation did not create '$commandName'."
         }
         $commandDirectory = ([IO.Path]::GetFullPath((Split-Path -Parent $command.Source))).TrimEnd(
             [IO.Path]::DirectorySeparatorChar,
@@ -965,14 +965,14 @@ function Configure-AndConfirmFreeClaudeCode {
         $installedCommands[$commandName] = $command.Source
     }
 
-    Write-Host (Invoke-Utf8NativeCapture -FilePath $installedCommands["ar-server"] -Arguments @("--version"))
+    Write-Host (Invoke-Utf8NativeCapture -FilePath $installedCommands["gr-server"] -Arguments @("--version"))
     $script:ArVerified = $true
     Start-InstallStep "Desktop integration"
     Export-ArDesktopIcon `
-        -DesktopCommand $installedCommands["ar-desktop"] `
+        -DesktopCommand $installedCommands["gr-desktop"] `
         -IconPath $iconPath
     Install-ArDesktopShortcuts `
-        -DesktopCommand $installedCommands["ar-desktop"] `
+        -DesktopCommand $installedCommands["gr-desktop"] `
         -IconPath $iconPath
 }
 
@@ -1004,8 +1004,8 @@ function Install-ArDesktopShortcuts {
     )
 
     $shortcutPaths = @(
-        (Join-Path $env:USERPROFILE "Desktop\AnyRoute CC.lnk"),
-        (Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\AnyRoute CC.lnk")
+        (Join-Path $env:USERPROFILE "Desktop\GravityRoute.lnk"),
+        (Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\GravityRoute.lnk")
     )
     foreach ($shortcutPath in $shortcutPaths) {
         Write-Host "+ create shortcut $(Format-Argument $shortcutPath) -> $(Format-Argument $DesktopCommand)"
@@ -1025,7 +1025,7 @@ function Install-ArDesktopShortcuts {
                 $isArShortcut = $false
             }
             if (-not $isArShortcut) {
-                Write-Host "A shortcut not managed by AnyRoute CC already exists at $shortcutPath; leaving it unchanged."
+                Write-Host "A shortcut not managed by GravityRoute already exists at $shortcutPath; leaving it unchanged."
                 continue
             }
         }
@@ -1035,28 +1035,28 @@ function Install-ArDesktopShortcuts {
         $shortcut.TargetPath = $DesktopCommand
         $shortcut.WorkingDirectory = $env:USERPROFILE
         $shortcut.IconLocation = "$IconPath,0"
-        $shortcut.Description = "Run AnyRoute CC in the background"
+        $shortcut.Description = "Run GravityRoute in the background"
         $shortcut.Save()
         if ($shortcutPath -eq $shortcutPaths[0]) { $script:DesktopReady = $true }
     }
 }
 
 function Show-InstallerNextSteps {
-    Write-Host "`nAnyRoute CC is installed and verified."
+    Write-Host "`nGravityRoute is installed and verified."
     if ($script:DesktopReady) {
         Write-Host ""
-        Write-Host "To start it: press the Windows key, type AnyRoute CC, and press Enter."
-        Write-Host "You can also double-click the AnyRoute CC shortcut on your desktop."
+        Write-Host "To start it: press the Windows key, type GravityRoute, and press Enter."
+        Write-Host "You can also double-click the GravityRoute shortcut on your desktop."
         Write-Host "It has no window: look for its icon next to the clock on the taskbar."
         Write-Host "If you don't see it, click the small ^ arrow there. Click the icon to"
         Write-Host "open Admin, restart, or quit."
         Write-Host ""
     }
-    Write-Host "For terminal use, start the proxy with: ar-server"
+    Write-Host "For terminal use, start the proxy with: gr-server"
     if ($script:InstallClaudeCode) {
-        Write-Host "Run Claude Code with: ar-claude"
+        Write-Host "Run Claude Code with: gr-claude"
     }
-    Write-Host "Connect Claude Desktop, VS Code, or JetBrains from the AnyRoute CC Admin UI."
+    Write-Host "Connect Claude Desktop, VS Code, or JetBrains from the GravityRoute Admin UI."
 }
 
 function Get-InstalledArVersion {
@@ -1072,7 +1072,7 @@ function Get-InstalledArVersion {
         $listing = @(& $uv.Source tool list 2>$null)
         if ($LASTEXITCODE -ne 0) { return $null }
         foreach ($line in $listing) {
-            if ("$line" -cmatch '\Aanyroute v(\S+)') { return $Matches[1] }
+            if ("$line" -cmatch '\Agravityroute v(\S+)') { return $Matches[1] }
         }
         return $null
     }
@@ -1108,15 +1108,15 @@ function Test-ArUpdateNeeded {
     if (-not $installed) { return $true }
     $comparison = Compare-ArVersions -Installed $installed -Release $ArInstallVersion
     if ($comparison -eq "current") {
-        Write-Host "AnyRoute $installed is already up to date."
+        Write-Host "GravityRoute $installed is already up to date."
         return $false
     }
     if ($comparison -eq "newer") {
-        Write-Host "AnyRoute $installed is newer than the published version $ArInstallVersion. No update needed."
+        Write-Host "GravityRoute $installed is newer than the published version $ArInstallVersion. No update needed."
         return $false
     }
     if ($comparison -eq "older") {
-        Write-Host "AnyRoute update available: $installed -> $ArInstallVersion."
+        Write-Host "GravityRoute update available: $installed -> $ArInstallVersion."
     }
     return $true
 }
@@ -1126,32 +1126,32 @@ function Invoke-SelectedReleaseInstaller {
 
     try {
         if (-not $ArInstallVersion) {
-            $releaseBase = "https://github.com/junaidrajpoot/anyroute/releases"
+            $releaseBase = "https://github.com/junaidrajpoot/gravityroute/releases"
             $response = Invoke-WebRequest -Uri "$releaseBase/latest" -UseBasicParsing -TimeoutSec 10 -MaximumRedirection 5
             $selectedUrl = if ($response.BaseResponse.PSObject.Properties['ResponseUri']) {
                 $response.BaseResponse.ResponseUri.AbsoluteUri
             } else { $response.BaseResponse.RequestMessage.RequestUri.AbsoluteUri }
             $prefix = "$releaseBase/tag/v"
             # GitHub sends /releases/latest back to /releases until a release exists.
-            if ($selectedUrl.TrimEnd('/') -ceq $releaseBase) { throw "No AnyRoute release has been published yet. Try again in a few minutes." }
-            if (-not $selectedUrl.StartsWith($prefix, [StringComparison]::Ordinal)) { throw "GitHub returned an unexpected AnyRoute release URL." }
+            if ($selectedUrl.TrimEnd('/') -ceq $releaseBase) { throw "No GravityRoute release has been published yet. Try again in a few minutes." }
+            if (-not $selectedUrl.StartsWith($prefix, [StringComparison]::Ordinal)) { throw "GitHub returned an unexpected GravityRoute release URL." }
             $ArInstallVersion = $selectedUrl.Substring($prefix.Length)
-            if ($ArInstallVersion -cnotmatch $ArReleasePattern) { throw "GitHub did not return a canonical AnyRoute release version." }
+            if ($ArInstallVersion -cnotmatch $ArReleasePattern) { throw "GitHub did not return a canonical GravityRoute release version." }
         }
-        $text = Invoke-RestMethod -Uri "https://raw.githubusercontent.com/junaidrajpoot/anyroute/v$ArInstallVersion/scripts/install.ps1" -TimeoutSec 10 -MaximumRedirection 5
-        if ($text -isnot [string] -or [string]::IsNullOrWhiteSpace($text)) { throw "The installer for AnyRoute $ArInstallVersion was empty or invalid." }
+        $text = Invoke-RestMethod -Uri "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/v$ArInstallVersion/scripts/install.ps1" -TimeoutSec 10 -MaximumRedirection 5
+        if ($text -isnot [string] -or [string]::IsNullOrWhiteSpace($text)) { throw "The installer for GravityRoute $ArInstallVersion was empty or invalid." }
         $installer = [scriptblock]::Create($text)
     } catch {
         Write-Host "Retry: $(Get-InstallerRetryCommand)"
         throw
     }
     $previousContext = @{}
-    foreach ($name in @('AR_INSTALL_VERSION', '_AR_INSTALLER_RELEASE')) {
+    foreach ($name in @('GR_INSTALL_VERSION', '_GR_INSTALLER_RELEASE')) {
         $previousContext[$name] = Get-Item -LiteralPath "Env:$name" -ErrorAction SilentlyContinue
     }
     try {
-        $env:AR_INSTALL_VERSION = $ArInstallVersion
-        $env:_AR_INSTALLER_RELEASE = $ArInstallVersion
+        $env:GR_INSTALL_VERSION = $ArInstallVersion
+        $env:_GR_INSTALLER_RELEASE = $ArInstallVersion
         & $installer @InstallerArguments
     } finally {
         foreach ($name in $previousContext.Keys) {
@@ -1199,9 +1199,9 @@ function Read-ToolchainRequirements {
 }
 
 function Get-ReleaseToolchain {
-    $metadataUrl = "https://raw.githubusercontent.com/junaidrajpoot/anyroute/v$ArInstallVersion/pyproject.toml"
+    $metadataUrl = "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/v$ArInstallVersion/pyproject.toml"
     $text = Invoke-RestMethod -Uri $metadataUrl -TimeoutSec 10 -MaximumRedirection 5 -ErrorAction Stop
-    if ($text -isnot [string]) { throw "Invalid pyproject.toml response for AnyRoute $ArInstallVersion." }
+    if ($text -isnot [string]) { throw "Invalid pyproject.toml response for GravityRoute $ArInstallVersion." }
     return Read-ToolchainRequirements -Text $text
 }
 
@@ -1216,14 +1216,14 @@ if ($RemainingArgs.Count -gt 0) {
 }
 
 if ($ArInstallVersion -and $ArInstallVersion -cnotmatch $ArReleasePattern) {
-    throw "AR_INSTALL_VERSION must be a canonical major.minor.patch release."
+    throw "GR_INSTALL_VERSION must be a canonical major.minor.patch release."
 }
 
 if (-not $DryRun) {
     # A public pin requests a release; only the consumed marker skips dispatch.
-    $installerRelease = [Environment]::GetEnvironmentVariable("_AR_INSTALLER_RELEASE")
-    if ($installerRelease -and $installerRelease -cne $ArInstallVersion) { throw "Invalid AnyRoute release handoff." }
-    Remove-Item Env:_AR_INSTALLER_RELEASE -ErrorAction SilentlyContinue
+    $installerRelease = [Environment]::GetEnvironmentVariable("_GR_INSTALLER_RELEASE")
+    if ($installerRelease -and $installerRelease -cne $ArInstallVersion) { throw "Invalid GravityRoute release handoff." }
+    Remove-Item Env:_GR_INSTALLER_RELEASE -ErrorAction SilentlyContinue
     if (-not $installerRelease) {
         $installerParameters = @{} + $PSBoundParameters
         Invoke-SelectedReleaseInstaller -InstallerArguments $installerParameters
@@ -1236,7 +1236,7 @@ if (-not $DryRun) {
         $requirements = Get-ReleaseToolchain
     } catch {
         if ($ArInstallVersion) {
-            Write-Host "Could not load toolchain requirements for AnyRoute $ArInstallVersion."
+            Write-Host "Could not load toolchain requirements for GravityRoute $ArInstallVersion."
             Write-Host "Retry: $(Get-InstallerRetryCommand)"
         }
         throw
@@ -1252,7 +1252,7 @@ $installError = $null
 try {
     Start-InstallStep "Preflight"
     Add-KnownBinDirectories
-    Write-Step "Checking for running AnyRoute CC processes"
+    Write-Step "Checking for running GravityRoute processes"
     Stop-ArServersForUpdate
     Assert-NoArProcessesRunning
 
@@ -1263,7 +1263,7 @@ try {
 
     $script:InstallSteps["uv"] = "Not attempted"
     if ($script:InstallClaudeCode) { $script:InstallSteps["Claude Code"] = "Not attempted" }
-    foreach ($name in @("AnyRoute package", "PATH configuration", "AnyRoute verification", "Desktop integration")) {
+    foreach ($name in @("GravityRoute package", "PATH configuration", "GravityRoute verification", "Desktop integration")) {
         $script:InstallSteps[$name] = "Not attempted"
     }
     if ($script:EnableRtkHeadroom) {
@@ -1273,7 +1273,7 @@ try {
     }
 
     Write-Host "`nInstallation plan:"
-    Write-Host "  Install or update AnyRoute CC."
+    Write-Host "  Install or update GravityRoute."
     if ($script:InstallClaudeCode) { Write-Host "  Verify or install: Claude Code." }
     if ($script:EnableRtkHeadroom) { Write-Host "  Run RTK + Headroom setup for Claude Code." }
     Write-Host "Press Ctrl+C to cancel. You can rerun the installer afterward."
@@ -1287,7 +1287,7 @@ try {
         Ensure-ClaudeCode
     }
 
-    Start-InstallStep "AnyRoute package" "Installing or updating AnyRoute CC"
+    Start-InstallStep "GravityRoute package" "Installing or updating GravityRoute"
     Install-FreeClaudeCode
 
     Configure-AndConfirmFreeClaudeCode

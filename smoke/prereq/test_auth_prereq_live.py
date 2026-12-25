@@ -12,12 +12,12 @@ pytestmark = [pytest.mark.live, pytest.mark.smoke_target("auth")]
 def test_bearer_auth_is_the_only_supported_header_shape(
     smoke_config: SmokeConfig, tmp_path: Path
 ) -> None:
-    token = "ar-smoke-token"
+    token = "gr-smoke-token"
     home = tmp_path / "home"
-    env_file = home / ".anyroute" / ".env"
+    env_file = home / ".gravityroute" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text(
-        "AR_CONFIG_SCHEMA=1\n"
+        "GR_CONFIG_SCHEMA=1\n"
         "PROXY_AUTH_ENABLED=true\n"
         f'ANTHROPIC_AUTH_TOKEN="{token}"\n',
         encoding="utf-8",
@@ -29,7 +29,7 @@ def test_bearer_auth_is_the_only_supported_header_shape(
             "HOME": str(home),
             "USERPROFILE": str(home),
         },
-        env_unset={"ANTHROPIC_AUTH_TOKEN", "PROXY_AUTH_ENABLED", "AR_ENV_FILE"},
+        env_unset={"ANTHROPIC_AUTH_TOKEN", "PROXY_AUTH_ENABLED", "GR_ENV_FILE"},
         name="auth",
     ) as server:
         assert httpx.get(f"{server.base_url}/").status_code == 401

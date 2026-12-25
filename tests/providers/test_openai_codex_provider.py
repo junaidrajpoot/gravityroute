@@ -9,26 +9,26 @@ import httpx2
 import pytest
 from openai import AuthenticationError
 
-from anyroute.application.errors import InvalidRequestError
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.core.json_types import JsonObject
-from anyroute.core.model_capabilities import ModelInputModality
-from anyroute.core.openai_responses import OpenAIResponsesRequest
-from anyroute.core.reasoning import ReasoningEffort, ReasoningPolicy
-from anyroute.core.stream_output import StreamOutput
-from anyroute.providers.admission import ProviderAdmissionController
-from anyroute.providers.base import ProviderConfig
-from anyroute.providers.openai_codex import provider as codex_provider_module
-from anyroute.providers.openai_codex.auth import (
+from gravityroute.application.errors import InvalidRequestError
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.model_capabilities import ModelInputModality
+from gravityroute.core.openai_responses import OpenAIResponsesRequest
+from gravityroute.core.reasoning import ReasoningEffort, ReasoningPolicy
+from gravityroute.core.stream_output import StreamOutput
+from gravityroute.providers.admission import ProviderAdmissionController
+from gravityroute.providers.base import ProviderConfig
+from gravityroute.providers.openai_codex import provider as codex_provider_module
+from gravityroute.providers.openai_codex.auth import (
     OpenAIAccess,
     OpenAIAuthManager,
     OpenAIReconnectRequired,
 )
-from anyroute.providers.openai_codex.provider import OpenAICodexProvider
+from gravityroute.providers.openai_codex.provider import OpenAICodexProvider
 from tests.mock_calls import keyword_arguments
 from tests.provider_calls import provider_call
 from tests.providers.support import immediate_admission, make_provider_config
@@ -285,7 +285,7 @@ async def test_streamed_authentication_error_has_authentication_status(
 async def test_model_discovery_formats_package_version_for_upstream(
     monkeypatch: pytest.MonkeyPatch, package_version: str, client_version: str
 ) -> None:
-    monkeypatch.setattr(codex_provider_module, "AR_VERSION", package_version)
+    monkeypatch.setattr(codex_provider_module, "GR_VERSION", package_version)
     requests: list[httpx2.Request] = []
 
     def handler(request: httpx2.Request) -> httpx2.Response:
@@ -1047,7 +1047,7 @@ async def test_model_discovery_re_request_is_a_second_admitted_attempt() -> None
         _config(), auth=auth, admission=_admission(), transport=pool
     )
 
-    with patch("anyroute.providers.admission.trace_event") as trace:
+    with patch("gravityroute.providers.admission.trace_event") as trace:
         infos = await provider.list_model_infos()
 
     assert {info.model_id for info in infos} == {"gpt-visible"}

@@ -1,6 +1,6 @@
-from anyroute.core.json_types import JsonObject
-from anyroute.core.reasoning import ReasoningEffort, ReasoningPolicy
-from anyroute.providers.openai_chat.reasoning import (
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.reasoning import ReasoningEffort, ReasoningPolicy
+from gravityroute.providers.openai_chat.reasoning import (
     ChatTemplateReasoning,
     LlamaCppReasoning,
     NamedEffortReasoning,

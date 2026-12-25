@@ -5,13 +5,13 @@ integration tests.
 
 from collections.abc import Iterable
 
-from anyroute.core.anthropic import (
+from gravityroute.core.anthropic import (
     ContentType,
     ThinkTagParser,
 )
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.anthropic.streaming import format_sse_event
-from anyroute.core.anthropic.thinking import ContentChunk
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.anthropic.streaming import format_sse_event
+from gravityroute.core.anthropic.thinking import ContentChunk
 from tests.stream_contracts import (
     ScriptedLedger,
     assert_anthropic_stream_contract,

@@ -5,8 +5,8 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from anyroute.core.reasoning import ReasoningEffort, ReasoningPolicy
-from anyroute.providers.openai_chat import OpenAIChatProvider
+from gravityroute.core.reasoning import ReasoningEffort, ReasoningPolicy
+from gravityroute.providers.openai_chat import OpenAIChatProvider
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
     immediate_admission,
@@ -31,7 +31,7 @@ def _provider() -> OpenAIChatProvider:
 
 
 def test_init_uses_resource_v1_url_and_api_key() -> None:
-    with patch("anyroute.providers.openai_chat.client.AsyncOpenAI") as openai_client:
+    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI") as openai_client:
         provider = _provider()
 
     assert provider._provider_name == "AZURE_OPENAI"

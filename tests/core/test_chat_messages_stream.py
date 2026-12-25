@@ -1,8 +1,8 @@
 import pytest
 
-from anyroute.core.chat_completions.messages_stream import ChatMessagesStream
-from anyroute.core.history_replay import ReplayOrigin
-from anyroute.core.json_types import JsonObject, load_json_value
+from gravityroute.core.chat_completions.messages_stream import ChatMessagesStream
+from gravityroute.core.history_replay import ReplayOrigin
+from gravityroute.core.json_types import JsonObject, load_json_value
 from tests.wire_payload import array_payload, object_payload
 
 

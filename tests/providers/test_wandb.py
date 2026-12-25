@@ -8,13 +8,13 @@ import httpx
 import pytest
 from openai import AsyncOpenAI
 
-from anyroute.application.errors import InvalidRequestError
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
-from anyroute.config.provider_catalog import WANDB_INFERENCE_DEFAULT_BASE
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.reasoning import ReasoningPolicy
-from anyroute.providers.openai_chat import OpenAIChatProvider
+from gravityroute.application.errors import InvalidRequestError
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
+from gravityroute.config.provider_catalog import WANDB_INFERENCE_DEFAULT_BASE
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.reasoning import ReasoningPolicy
+from gravityroute.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (
     REASONING_OFF,
     REASONING_ON,
@@ -201,7 +201,7 @@ async def test_model_catalog_uses_documented_endpoint_and_bearer_auth() -> None:
         return AsyncOpenAI(*args, **kwargs)
 
     with patch(
-        "anyroute.providers.openai_chat.client.AsyncOpenAI",
+        "gravityroute.providers.openai_chat.client.AsyncOpenAI",
         side_effect=build_client,
     ):
         provider = profiled_provider(

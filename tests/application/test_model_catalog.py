@@ -1,15 +1,15 @@
 from dataclasses import replace
 
-from anyroute.application.model_catalog import (
+from gravityroute.application.model_catalog import (
     CatalogModel,
     catalog_wire_slug_for_ref,
     read_model_catalog,
 )
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.application.ports import ModelCatalogSnapshot
-from anyroute.config.custom_providers import CustomProviderDefinition
-from anyroute.config.model_refs import ModelFallback
-from anyroute.config.settings import Settings
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.application.ports import ModelCatalogSnapshot
+from gravityroute.config.custom_providers import CustomProviderDefinition
+from gravityroute.config.model_refs import ModelFallback
+from gravityroute.config.settings import Settings
 
 
 def test_custom_display_names_sort_as_labels_without_changing_model_identity() -> None:
@@ -89,7 +89,7 @@ def test_catalog_sorts_components_and_preserves_exact_identity_and_default() -> 
         read_model_catalog(replace(snapshot, model_infos=tuple(reversed(infos))))
         == catalog
     )
-    assert catalog.default_model_id == "claude-3-ar-no-thinking/open_router/Zulu"
+    assert catalog.default_model_id == "claude-3-gr-no-thinking/open_router/Zulu"
     selected = next(
         model for model in catalog.models if model.wire_slug == catalog.default_model_id
     )
@@ -132,14 +132,14 @@ def _client_model(wire_slug: str, provider_model_ref: str) -> CatalogModel:
 def test_catalog_wire_slug_prefers_the_advertised_no_thinking_slug() -> None:
     models = (
         _client_model(
-            "claude-3-ar-no-thinking/open_router/vendor/chat-model",
+            "claude-3-gr-no-thinking/open_router/vendor/chat-model",
             "open_router/vendor/chat-model",
         ),
     )
 
     assert (
         catalog_wire_slug_for_ref(models, "open_router/vendor/chat-model")
-        == "claude-3-ar-no-thinking/open_router/vendor/chat-model"
+        == "claude-3-gr-no-thinking/open_router/vendor/chat-model"
     )
 
 

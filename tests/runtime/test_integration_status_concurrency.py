@@ -7,12 +7,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from anyroute.application.errors import ApplicationUnavailableError
-from anyroute.core.json_types import JsonObject
-from anyroute.harnesses import claude_integration as claude
-from anyroute.harnesses import claude_onboarding
-from anyroute.harnesses import jetbrains_acp_integration as jetbrains
-from anyroute.runtime.application import ApplicationRuntime
+from gravityroute.application.errors import ApplicationUnavailableError
+from gravityroute.core.json_types import JsonObject
+from gravityroute.harnesses import claude_integration as claude
+from gravityroute.harnesses import claude_onboarding
+from gravityroute.harnesses import jetbrains_acp_integration as jetbrains
+from gravityroute.runtime.application import ApplicationRuntime
 from tests.runtime.catalog_support import finish_discovery
 from tests.runtime.test_integration_startup import runtime as runtime
 from tests.wire_payload import object_payload

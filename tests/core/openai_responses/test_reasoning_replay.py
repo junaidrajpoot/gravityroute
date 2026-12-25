@@ -6,8 +6,8 @@ from typing import cast
 
 import pytest
 
-from anyroute.core.anthropic import ReasoningReplayMode
-from anyroute.core.history_replay import (
+from gravityroute.core.anthropic import ReasoningReplayMode
+from gravityroute.core.history_replay import (
     HistoryReplayError,
     ReplayOrigin,
     ReplayRecord,
@@ -15,15 +15,15 @@ from anyroute.core.history_replay import (
     encode_replay,
     prepare_history,
 )
-from anyroute.core.json_types import JsonObject
-from anyroute.core.openai_responses import (
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.openai_responses import (
     OpenAIResponsesRequest,
     ReasoningBlockState,
     build_native_responses_request,
     build_responses_chat_request,
     reasoning_output_item,
 )
-from anyroute.core.reasoning import ReasoningPolicy
+from gravityroute.core.reasoning import ReasoningPolicy
 
 _ORIGIN = ReplayOrigin(
     "github_copilot/anthropic_messages", "messages", "", "", "upstream"

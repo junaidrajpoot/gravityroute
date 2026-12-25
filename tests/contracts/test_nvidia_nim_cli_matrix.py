@@ -4,7 +4,7 @@ from typing import cast
 
 import pytest
 
-from anyroute.config.settings import Settings
+from gravityroute.config.settings import Settings
 from smoke.lib.claude_cli_matrix import (
     ClaudeCliRun,
     _build_claude_cli_command,
@@ -27,12 +27,12 @@ def _smoke_config(tmp_path: Path) -> SmokeConfig:
         targets=DEFAULT_TARGETS,
         provider_matrix=frozenset(),
         timeout_s=45.0,
-        prompt="Reply with exactly: AR_SMOKE_PONG",
+        prompt="Reply with exactly: GR_SMOKE_PONG",
         claude_bin="claude",
         worker_id="test-worker",
         settings=Settings.model_construct(
             proxy_auth_enabled=False,
-            proxy_auth_token="anyroute",
+            proxy_auth_token="gravityroute",
         ),
     )
 
@@ -44,7 +44,7 @@ def test_nvidia_nim_cli_matrix_report_shape_and_redaction(
     run = ClaudeCliRun(
         command=("claude", "-p", "redacted"),
         returncode=0,
-        stdout="AR_NIM_BASIC secret-nim-key",
+        stdout="GR_NIM_BASIC secret-nim-key",
         stderr="",
         duration_s=1.25,
     )
@@ -53,7 +53,7 @@ def test_nvidia_nim_cli_matrix_report_shape_and_redaction(
         full_model="nvidia_nim/z-ai/glm-5.2",
         source="nvidia_nim_cli_default",
         feature="basic_text",
-        marker="AR_NIM_BASIC",
+        marker="GR_NIM_BASIC",
         run=run,
         log_delta='POST /v1/messages HTTP/1.1" 200 OK secret-nim-key',
         log_path=tmp_path / "server.log",
@@ -130,7 +130,7 @@ def test_cli_matrix_normalizes_missing_captured_output(
         full_model="nvidia_nim/z-ai/glm-5.2",
         source="nvidia_nim_cli_default",
         feature="basic_text",
-        marker="AR_NIM_BASIC",
+        marker="GR_NIM_BASIC",
         run=run,
         log_delta='POST /v1/messages HTTP/1.1" 200 OK',
         log_path=tmp_path / "server.log",
@@ -149,7 +149,7 @@ def test_openrouter_free_cli_matrix_report_shape_and_redaction(
     run = ClaudeCliRun(
         command=("claude", "-p", "redacted"),
         returncode=0,
-        stdout="AR_OPENROUTER_FREE_BASIC secret-openrouter-key",
+        stdout="GR_OPENROUTER_FREE_BASIC secret-openrouter-key",
         stderr="",
         duration_s=1.25,
     )
@@ -158,7 +158,7 @@ def test_openrouter_free_cli_matrix_report_shape_and_redaction(
         full_model="open_router/nvidia/nemotron-3-super-120b-a12b:free",
         source="openrouter_free_cli_default",
         feature="basic_text",
-        marker="AR_OPENROUTER_FREE_BASIC",
+        marker="GR_OPENROUTER_FREE_BASIC",
         run=run,
         log_delta='POST /v1/messages HTTP/1.1" 200 OK secret-openrouter-key',
         log_path=tmp_path / "server.log",
@@ -210,7 +210,7 @@ def test_nvidia_nim_cli_matrix_regression_detection(tmp_path: Path) -> None:
         full_model="nvidia_nim/z-ai/glm-5.2",
         source="nvidia_nim_cli_default",
         feature="basic_text",
-        marker="AR_NIM_BASIC",
+        marker="GR_NIM_BASIC",
         run=run,
         log_delta='POST /v1/messages HTTP/1.1" 500 Internal Server Error',
         log_path=tmp_path / "server.log",
@@ -237,7 +237,7 @@ def test_nvidia_nim_cli_matrix_model_feature_failures_do_not_regress(
         full_model="nvidia_nim/z-ai/glm-5.2",
         source="nvidia_nim_cli_default",
         feature="tool_use_roundtrip",
-        marker="AR_NIM_TOOL",
+        marker="GR_NIM_TOOL",
         run=run,
         log_delta='POST /v1/messages HTTP/1.1" 200 OK',
         log_path=tmp_path / "server.log",
@@ -263,7 +263,7 @@ def test_nvidia_nim_cli_raw_payload_log_counts_as_proxy_request(
         full_model="nvidia_nim/z-ai/glm-5.2",
         source="nvidia_nim_cli_default",
         feature="subagent_task",
-        marker="AR_NIM_TASK",
+        marker="GR_NIM_TASK",
         run=run,
         log_delta="API_REQUEST: request_id=req_1 model=z-ai/glm-5.2 messages=2",
         log_path=tmp_path / "server.log",
@@ -290,7 +290,7 @@ def test_cli_matrix_missing_agent_catalog_without_agent_use_is_model_limitation(
         full_model="open_router/nvidia/nemotron-3-super-120b-a12b:free",
         source="openrouter_free_cli_default",
         feature="subagent_task",
-        marker="AR_OPENROUTER_FREE_TASK",
+        marker="GR_OPENROUTER_FREE_TASK",
         run=run,
         log_delta=(
             "API_REQUEST: request_id=req_1 model=nvidia/nemotron-3-super-120b-a12b:free "
@@ -309,7 +309,7 @@ def test_cli_matrix_missing_agent_catalog_without_agent_use_is_model_limitation(
 def test_cli_matrix_agent_catalog_without_agent_use_is_model_feature_failure(
     tmp_path: Path,
 ) -> None:
-    marker = "AR_OPENROUTER_FREE_TASK"
+    marker = "GR_OPENROUTER_FREE_TASK"
     run = ClaudeCliRun(
         command=("claude", "-p", "x"),
         returncode=0,
@@ -343,7 +343,7 @@ def test_cli_matrix_agent_catalog_without_agent_use_is_model_feature_failure(
 
 
 def test_cli_matrix_agent_use_result_and_marker_pass(tmp_path: Path) -> None:
-    marker = "AR_OPENROUTER_FREE_TASK"
+    marker = "GR_OPENROUTER_FREE_TASK"
     run = ClaudeCliRun(
         command=("claude", "-p", "x"),
         returncode=0,
@@ -381,7 +381,7 @@ def test_cli_matrix_agent_use_result_and_marker_pass(tmp_path: Path) -> None:
 def test_cli_matrix_agent_prompt_text_without_tool_evidence_does_not_pass(
     tmp_path: Path,
 ) -> None:
-    marker = "AR_OPENROUTER_FREE_TASK"
+    marker = "GR_OPENROUTER_FREE_TASK"
     run = ClaudeCliRun(
         command=("claude", "-p", "x"),
         returncode=0,
@@ -426,10 +426,10 @@ def test_cli_matrix_unclassified_provider_error_is_model_feature_failure(
         full_model="open_router/poolside/laguna-s-2.1:free",
         source="openrouter_free_cli_default",
         feature="tool_use_roundtrip",
-        marker="AR_OPENROUTER_FREE_TOOL",
+        marker="GR_OPENROUTER_FREE_TOOL",
         run=run,
         log_delta=(
-            '{"event": "anyroute.api.request.received", "http_method": "POST", '
+            '{"event": "gravityroute.api.request.received", "http_method": "POST", '
             '"http_path": "/v1/messages"}\n'
             '{"event": "provider.response.error", "exc_type": "HTTPStatusError"}'
         ),
@@ -447,7 +447,7 @@ def test_nvidia_nim_cli_timeout_is_not_model_missing(
     run = ClaudeCliRun(
         command=("claude", "-p", "x"),
         returncode=None,
-        stdout='{"type":"assistant","content":[{"type":"text","text":"AR_NIM_TOOL"}]}',
+        stdout='{"type":"assistant","content":[{"type":"text","text":"GR_NIM_TOOL"}]}',
         stderr="",
         duration_s=45.0,
         timed_out=True,
@@ -457,7 +457,7 @@ def test_nvidia_nim_cli_timeout_is_not_model_missing(
         full_model="nvidia_nim/z-ai/glm-5.2",
         source="nvidia_nim_cli_default",
         feature="tool_use_roundtrip",
-        marker="AR_NIM_TOOL",
+        marker="GR_NIM_TOOL",
         run=run,
         log_delta="API_REQUEST: request_id=req_1 model=z-ai/glm-5.2 messages=2",
         log_path=tmp_path / "server.log",
@@ -472,7 +472,7 @@ def test_nvidia_nim_cli_success_beats_verbose_timeout_words(tmp_path: Path) -> N
     run = ClaudeCliRun(
         command=("claude", "-p", "x"),
         returncode=0,
-        stdout="AR_NIM_THINK",
+        stdout="GR_NIM_THINK",
         stderr="",
         duration_s=0.1,
     )
@@ -481,7 +481,7 @@ def test_nvidia_nim_cli_success_beats_verbose_timeout_words(tmp_path: Path) -> N
         full_model="nvidia_nim/z-ai/glm-5.2",
         source="nvidia_nim_cli_default",
         feature="thinking",
-        marker="AR_NIM_THINK",
+        marker="GR_NIM_THINK",
         run=run,
         log_delta=(
             "API_REQUEST: request_id=req_1 model=z-ai/glm-5.2 messages=1 "
@@ -509,7 +509,7 @@ def test_cli_matrix_uuid_429_does_not_count_as_upstream_unavailable(
         full_model="open_router/nvidia/nemotron-3-super-120b-a12b:free",
         source="openrouter_free_cli_default",
         feature="subagent_task",
-        marker="AR_OPENROUTER_FREE_TASK",
+        marker="GR_OPENROUTER_FREE_TASK",
         run=run,
         log_delta=(
             "API_REQUEST: request_id=req_1 "
@@ -537,7 +537,7 @@ def test_cli_matrix_real_http_429_counts_as_upstream_unavailable(
         full_model="open_router/nvidia/nemotron-3-super-120b-a12b:free",
         source="openrouter_free_cli_default",
         feature="subagent_task",
-        marker="AR_OPENROUTER_FREE_TASK",
+        marker="GR_OPENROUTER_FREE_TASK",
         run=run,
         log_delta=(
             "API_REQUEST: request_id=req_1 model=nvidia/nemotron-3-super-120b-a12b:free "
@@ -568,7 +568,7 @@ def test_cli_matrix_deterministic_provider_400_is_not_upstream_unavailable(
         full_model="groq/openai/gpt-oss-120b",
         source="groq_cli_default",
         feature="thinking",
-        marker="AR_GROQ_THINK",
+        marker="GR_GROQ_THINK",
         run=run,
         log_delta="API_REQUEST: request_id=req_1 model=openai/gpt-oss-120b messages=2",
         log_path=tmp_path / "server.log",

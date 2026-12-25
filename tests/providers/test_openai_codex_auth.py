@@ -11,17 +11,17 @@ import httpx
 import pytest
 from aiohttp.web import AppRunner
 
-from anyroute.application.connected_accounts import (
+from gravityroute.application.connected_accounts import (
     ConnectedAccountLoginMode,
 )
-from anyroute.core.json_types import load_json_value
-from anyroute.providers.openai_codex import auth as openai_auth
-from anyroute.providers.openai_codex import login as openai_login
-from anyroute.providers.openai_codex.auth import (
+from gravityroute.core.json_types import load_json_value
+from gravityroute.providers.openai_codex import auth as openai_auth
+from gravityroute.providers.openai_codex import login as openai_login
+from gravityroute.providers.openai_codex.auth import (
     OpenAIAuthManager,
     OpenAIReconnectRequired,
 )
-from anyroute.providers.openai_codex.login import BrowserAuthorization
+from gravityroute.providers.openai_codex.login import BrowserAuthorization
 from tests.wire_payload import decode_object, object_payload
 
 

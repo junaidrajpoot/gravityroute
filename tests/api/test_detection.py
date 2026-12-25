@@ -2,11 +2,11 @@
 
 import pytest
 
-from anyroute.api.detection import (
+from gravityroute.api.detection import (
     detect_safety_classifier_stop_sequence,
 )
-from anyroute.core.anthropic.models import Message, MessagesRequest
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.anthropic.models import Message, MessagesRequest
+from gravityroute.core.json_types import JsonObject
 
 
 def _make_request(

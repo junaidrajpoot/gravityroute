@@ -4,10 +4,10 @@ from collections.abc import Mapping, Sequence
 
 import pytest
 
-from anyroute.api.handlers.classifier_response import classifier_response
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.anthropic.streaming import format_sse_event
-from anyroute.core.json_types import JsonObject, JsonValue
+from gravityroute.api.handlers.classifier_response import classifier_response
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.anthropic.streaming import format_sse_event
+from gravityroute.core.json_types import JsonObject, JsonValue
 from tests.wire_payload import string_payload
 
 

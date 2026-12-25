@@ -6,15 +6,15 @@ from dataclasses import replace
 
 import pytest
 
-from anyroute.application.errors import InvalidRequestError
-from anyroute.providers.github_copilot.broker import CopilotBroker
-from anyroute.providers.github_copilot.types import (
+from gravityroute.application.errors import InvalidRequestError
+from gravityroute.providers.github_copilot.broker import CopilotBroker
+from gravityroute.providers.github_copilot.types import (
     CopilotAuthenticationRequired,
     CopilotEgress,
     CopilotIdentity,
     CopilotUnavailable,
 )
-from anyroute.providers.history_replay import replay_origin
+from gravityroute.providers.history_replay import replay_origin
 from tests.providers.copilot_support import FakeRuntime, model
 
 

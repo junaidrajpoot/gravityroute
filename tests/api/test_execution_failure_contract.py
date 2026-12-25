@@ -11,20 +11,20 @@ import pytest
 from fastapi.testclient import TestClient
 from openai import AsyncOpenAI
 
-from anyroute.application.ports import ProviderCall
-from anyroute.config.loader import compose_settings_snapshot
-from anyroute.config.settings import Settings
-from anyroute.core.anthropic import ReasoningReplayMode
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.anthropic.streaming import format_sse_event
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.core.json_types import JsonObject
-from anyroute.core.openai_responses import (
+from gravityroute.application.ports import ProviderCall
+from gravityroute.config.loader import compose_settings_snapshot
+from gravityroute.config.settings import Settings
+from gravityroute.core.anthropic import ReasoningReplayMode
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.anthropic.streaming import format_sse_event
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.openai_responses import (
     OpenAIResponsesRequest,
     openai_error_from_failure,
 )
-from anyroute.core.stream_output import StreamOutput
-from anyroute.providers.openai_chat import (
+from gravityroute.core.stream_output import StreamOutput
+from gravityroute.providers.openai_chat import (
     NO_REASONING,
     OpenAIChatProfile,
     OpenAIChatProvider,
@@ -257,7 +257,7 @@ def _client_for(
 ):
     app = create_test_app(settings)
     return (
-        patch("anyroute.api.routes.resolve_provider", return_value=provider),
+        patch("gravityroute.api.routes.resolve_provider", return_value=provider),
         TestClient(app),
     )
 
@@ -430,7 +430,7 @@ def _terminal_trace(trace_mock: MagicMock) -> dict[str, Any]:
             call.kwargs
             for call in trace_mock.call_args_list
             if call.kwargs.get("event")
-            == "anyroute.api.response.terminal_execution_error"
+            == "gravityroute.api.response.terminal_execution_error"
         )
     )
 
@@ -473,7 +473,7 @@ def test_grouped_pre_start_execution_failure_keeps_canonical_wire_error(
 
     with (
         resolver_patch,
-        patch("anyroute.api.response_streams.trace_event") as trace_mock,
+        patch("gravityroute.api.response_streams.trace_event") as trace_mock,
         client,
     ):
         response = client.post(path, json=payload)
@@ -508,7 +508,7 @@ def test_grouped_post_start_execution_failure_keeps_canonical_terminal_event(
 
     with (
         resolver_patch,
-        patch("anyroute.api.response_streams.trace_event") as trace_mock,
+        patch("gravityroute.api.response_streams.trace_event") as trace_mock,
         client,
     ):
         response = client.post(path, json=payload)
@@ -541,7 +541,7 @@ def test_grouped_stream_false_execution_failure_discards_partial_content() -> No
 
     with (
         resolver_patch,
-        patch("anyroute.api.response_streams.trace_event") as trace_mock,
+        patch("gravityroute.api.response_streams.trace_event") as trace_mock,
         client,
     ):
         response = client.post("/v1/messages", json=_messages_payload(stream=False))
@@ -612,7 +612,7 @@ def test_pre_start_permission_failure_preserves_403_without_client_retry(
 
     with (
         resolver_patch,
-        patch("anyroute.api.response_streams.trace_event") as trace_mock,
+        patch("gravityroute.api.response_streams.trace_event") as trace_mock,
         client,
     ):
         response = client.post(path, json=payload)
@@ -687,7 +687,7 @@ def test_messages_context_window_failure_triggers_client_compaction() -> None:
 
     with (
         resolver_patch,
-        patch("anyroute.api.response_streams.trace_event") as trace_mock,
+        patch("gravityroute.api.response_streams.trace_event") as trace_mock,
         client,
     ):
         response = client.post("/v1/messages", json=_messages_payload(stream=True))
@@ -782,7 +782,7 @@ def test_messages_post_start_execution_failure_follows_closed_block() -> None:
 
     with (
         resolver_patch,
-        patch("anyroute.api.response_streams.trace_event") as trace_mock,
+        patch("gravityroute.api.response_streams.trace_event") as trace_mock,
         client,
     ):
         response = client.post("/v1/messages", json=_messages_payload(stream=True))
@@ -805,7 +805,7 @@ def test_messages_post_start_execution_failure_follows_closed_block() -> None:
     assert "message_stop" not in response.text
     assert _terminal_trace(trace_mock) == {
         "stage": "egress",
-        "event": "anyroute.api.response.terminal_execution_error",
+        "event": "gravityroute.api.response.terminal_execution_error",
         "source": "api",
         "wire_api": "messages",
         "request_id": request_id,
@@ -830,7 +830,7 @@ def test_responses_post_start_execution_failure_retains_id_after_block_close() -
 
     with (
         resolver_patch,
-        patch("anyroute.api.response_streams.trace_event") as trace_mock,
+        patch("gravityroute.api.response_streams.trace_event") as trace_mock,
         client,
     ):
         response = client.post("/v1/responses", json=_responses_payload())
@@ -921,7 +921,7 @@ def test_pre_start_provider_timeout_is_terminal_504(
 
     with (
         resolver_patch,
-        patch("anyroute.api.response_streams.trace_event") as trace_mock,
+        patch("gravityroute.api.response_streams.trace_event") as trace_mock,
         client,
     ):
         response = client.post(path, json=payload)
@@ -960,7 +960,7 @@ def test_post_start_provider_timeout_is_terminal_protocol_event(path: str) -> No
 
     with (
         resolver_patch,
-        patch("anyroute.api.response_streams.trace_event") as trace_mock,
+        patch("gravityroute.api.response_streams.trace_event") as trace_mock,
         client,
     ):
         response = client.post(path, json=payload)
@@ -1015,7 +1015,7 @@ def test_responses_provider_timeout_closes_committed_lifecycle() -> None:
 
     with (
         resolver_patch,
-        patch("anyroute.api.response_streams.trace_event") as trace_mock,
+        patch("gravityroute.api.response_streams.trace_event") as trace_mock,
         client,
     ):
         response = client.post("/v1/responses", json=_responses_payload())
@@ -1040,7 +1040,7 @@ def test_responses_provider_timeout_closes_committed_lifecycle() -> None:
     assert provider.close_calls == 1
     assert _terminal_trace(trace_mock) == {
         "stage": "egress",
-        "event": "anyroute.api.response.terminal_execution_error",
+        "event": "gravityroute.api.response.terminal_execution_error",
         "source": "api",
         "wire_api": "responses",
         "request_id": request_id,

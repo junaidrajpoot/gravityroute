@@ -13,13 +13,13 @@ from typing import cast, override
 import httpx2
 import pytest
 
-from anyroute.application.response_collection import collect_response
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.failures import ExecutionFailure
-from anyroute.core.json_types import JsonObject, load_json_value
-from anyroute.core.openai_responses import OpenAIResponsesRequest
-from anyroute.providers.github_copilot.types import CopilotEgress
+from gravityroute.application.response_collection import collect_response
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.core.json_types import JsonObject, load_json_value
+from gravityroute.core.openai_responses import OpenAIResponsesRequest
+from gravityroute.providers.github_copilot.types import CopilotEgress
 from tests.provider_calls import provider_call
 from tests.providers.test_github_copilot_provider import Harness, responses_sse
 from tests.providers.test_openai_responses_transport import (

@@ -1,13 +1,13 @@
 import pytest
 
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.history_replay import ReplayOrigin, decode_replay
-from anyroute.core.json_types import JsonObject
-from anyroute.core.openai_responses.provider_stream import (
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.history_replay import ReplayOrigin, decode_replay
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.openai_responses.provider_stream import (
     ResponsesProviderStream,
     ResponsesStreamFailure,
 )
-from anyroute.core.openai_tool_names import OpenAIToolNameCodec
+from gravityroute.core.openai_tool_names import OpenAIToolNameCodec
 from tests.stream_contracts import assert_anthropic_stream_contract, thinking_content
 from tests.wire_payload import object_payload, string_payload
 

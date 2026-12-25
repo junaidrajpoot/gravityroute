@@ -5,22 +5,22 @@ import json
 import pytest
 from pydantic import SecretStr, ValidationError
 
-from anyroute.config.env_files import dotenv_values_from_file
-from anyroute.config.env_migrations import quote_env_value
-from anyroute.config.loader import (
+from gravityroute.config.env_files import dotenv_values_from_file
+from gravityroute.config.env_migrations import quote_env_value
+from gravityroute.config.loader import (
     ConfigSource,
     InvalidConfigurationError,
     ManagedConfigStore,
     compose_settings_snapshot,
     settings_from_env,
 )
-from anyroute.config.provider_catalog import (
+from gravityroute.config.provider_catalog import (
     PROVIDER_CATALOG,
     ProviderDescriptor,
 )
-from anyroute.config.settings import Settings
-from anyroute.core.json_types import JsonObject
-from anyroute.providers.runtime.config import (
+from gravityroute.config.settings import Settings
+from gravityroute.core.json_types import JsonObject
+from gravityroute.providers.runtime.config import (
     build_custom_provider_config,
     build_provider_config,
 )
@@ -128,17 +128,17 @@ def test_schema_one_upgrade_preserves_custom_order_and_unknown_values() -> None:
         }
     ]
     store.path.write_text(
-        "AR_CONFIG_SCHEMA=1\nOPENAI_API_KEY=old-secret\nUNKNOWN_PRIVATE=preserve-me\n"
-        + "AR_CUSTOM_PROVIDERS="
+        "GR_CONFIG_SCHEMA=1\nOPENAI_API_KEY=old-secret\nUNKNOWN_PRIVATE=preserve-me\n"
+        + "GR_CUSTOM_PROVIDERS="
         + quote_env_value(json.dumps(custom))
         + "\n",
         encoding="utf-8",
     )
     store.initialize({})
     values = dotenv_values_from_file(store.path)
-    assert values["AR_CONFIG_SCHEMA"] == "3"
+    assert values["GR_CONFIG_SCHEMA"] == "3"
     assert json.loads(values["OPENAI_API_KEY"]) == ["old-secret"]
-    assert json.loads(values["AR_CUSTOM_PROVIDERS"])[0]["api_keys"] == ["custom-secret"]
+    assert json.loads(values["GR_CUSTOM_PROVIDERS"])[0]["api_keys"] == ["custom-secret"]
     assert values["UNKNOWN_PRIVATE"] == "preserve-me"
     before = store.path.read_bytes(), store.path.stat().st_mtime_ns
     store.initialize({})
@@ -148,7 +148,7 @@ def test_schema_one_upgrade_preserves_custom_order_and_unknown_values() -> None:
 def _old_store(values: dict[str, str], schema: str | None = "1"):
     store = ManagedConfigStore()
     store.path.parent.mkdir(parents=True, exist_ok=True)
-    lines = [f"AR_CONFIG_SCHEMA={schema}"] if schema else []
+    lines = [f"GR_CONFIG_SCHEMA={schema}"] if schema else []
     lines.extend(f"{key}={quote_env_value(value)}" for key, value in values.items())
     store.path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return store
@@ -188,7 +188,7 @@ def test_upgrade_preserves_shadowed_invalid_credential_list(
     assert snapshot.managed["OPENAI_API_KEY"] == stored
     assert json.loads(snapshot.managed["GROQ_API_KEY"]) == ["managed-good"]
     assert snapshot.managed["UNKNOWN_PRIVATE"] == "preserved"
-    assert snapshot.managed["AR_CONFIG_SCHEMA"] == "3"
+    assert snapshot.managed["GR_CONFIG_SCHEMA"] == "3"
     before = store.path.read_bytes(), store.path.stat().st_mtime_ns
     store.initialize(process)
     assert (store.path.read_bytes(), store.path.stat().st_mtime_ns) == before
@@ -209,14 +209,14 @@ def test_upgrade_preserves_shadowed_invalid_credential_list(
 def test_upgrade_converts_custom_credentials_before_effective_definition_validation(
     saved: list[JsonObject], converted: list[JsonObject]
 ) -> None:
-    store = _old_store({"AR_CUSTOM_PROVIDERS": json.dumps(saved)})
-    process = {"AR_CUSTOM_PROVIDERS": "[]"}
+    store = _old_store({"GR_CUSTOM_PROVIDERS": json.dumps(saved)})
+    process = {"GR_CUSTOM_PROVIDERS": "[]"}
     store.initialize(process)
     snapshot = store.read(process)
     assert snapshot.settings.custom_providers == ()
-    assert snapshot.sources["AR_CUSTOM_PROVIDERS"] is ConfigSource.PROCESS
-    assert json.loads(snapshot.managed["AR_CUSTOM_PROVIDERS"]) == converted
-    assert snapshot.managed["AR_CONFIG_SCHEMA"] == "3"
+    assert snapshot.sources["GR_CUSTOM_PROVIDERS"] is ConfigSource.PROCESS
+    assert json.loads(snapshot.managed["GR_CUSTOM_PROVIDERS"]) == converted
+    assert snapshot.managed["GR_CONFIG_SCHEMA"] == "3"
     with pytest.raises(InvalidConfigurationError):
         store.read({})
 
@@ -224,7 +224,7 @@ def test_upgrade_converts_custom_credentials_before_effective_definition_validat
 def test_upgrade_preserves_custom_noncredential_members() -> None:
     store = _old_store(
         {
-            "AR_CUSTOM_PROVIDERS": json.dumps(
+            "GR_CUSTOM_PROVIDERS": json.dumps(
                 [
                     {
                         "provider_id": "custom_" + "1" * 32,
@@ -239,7 +239,7 @@ def test_upgrade_preserves_custom_noncredential_members() -> None:
     )
     store.initialize({})
     snapshot = store.read({})
-    assert json.loads(snapshot.managed["AR_CUSTOM_PROVIDERS"]) == [
+    assert json.loads(snapshot.managed["GR_CUSTOM_PROVIDERS"]) == [
         {
             "provider_id": "custom_" + "1" * 32,
             "display_name": "  Name  ",
@@ -254,11 +254,11 @@ def test_upgrade_preserves_custom_noncredential_members() -> None:
 
 def test_upgrade_preserves_conflicting_custom_credential_forms_for_validation() -> None:
     saved = [{"api_key": "old-secret", "api_keys": ["new-secret"]}]
-    store = _old_store({"AR_CUSTOM_PROVIDERS": json.dumps(saved)})
-    process = {"AR_CUSTOM_PROVIDERS": "[]"}
+    store = _old_store({"GR_CUSTOM_PROVIDERS": json.dumps(saved)})
+    process = {"GR_CUSTOM_PROVIDERS": "[]"}
     store.initialize(process)
     snapshot = store.read(process)
-    assert json.loads(snapshot.managed["AR_CUSTOM_PROVIDERS"]) == saved
+    assert json.loads(snapshot.managed["GR_CUSTOM_PROVIDERS"]) == saved
     assert snapshot.settings.custom_providers == ()
     with pytest.raises(InvalidConfigurationError):
         store.read({})
@@ -276,11 +276,11 @@ def test_upgrade_preserves_conflicting_custom_credential_forms_for_validation() 
 def test_upgrade_preserves_unconvertible_custom_owner_when_shadowed(
     stored: str,
 ) -> None:
-    store = _old_store({"AR_CUSTOM_PROVIDERS": stored})
-    process = {"AR_CUSTOM_PROVIDERS": "[]"}
+    store = _old_store({"GR_CUSTOM_PROVIDERS": stored})
+    process = {"GR_CUSTOM_PROVIDERS": "[]"}
     store.initialize(process)
     snapshot = store.read(process)
-    assert snapshot.managed["AR_CUSTOM_PROVIDERS"] == stored
+    assert snapshot.managed["GR_CUSTOM_PROVIDERS"] == stored
     assert snapshot.settings.custom_providers == ()
     with pytest.raises(InvalidConfigurationError):
         store.read({})
@@ -290,8 +290,8 @@ def test_upgrade_preserves_unconvertible_custom_owner_when_shadowed(
     "key,value",
     [
         ("OPENAI_API_KEY", '["", "saved"]'),
-        ("AR_CUSTOM_PROVIDERS", "{"),
-        ("AR_CUSTOM_PROVIDERS", '[{"api_keys":[3]}]'),
+        ("GR_CUSTOM_PROVIDERS", "{"),
+        ("GR_CUSTOM_PROVIDERS", '[{"api_keys":[3]}]'),
     ],
 )
 def test_unshadowed_credential_conversion_failure_preserves_original_file(

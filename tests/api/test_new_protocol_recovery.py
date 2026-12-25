@@ -7,7 +7,7 @@ import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.json_types import JsonObject
 from tests.api.support import provider_manager_for_app
 from tests.api.test_delivered_stream_recovery import text_events
 from tests.api.test_four_protocol_matrix import (

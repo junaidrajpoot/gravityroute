@@ -1,6 +1,6 @@
 import pytest
 
-from anyroute.config.loader import compose_settings_snapshot
+from gravityroute.config.loader import compose_settings_snapshot
 
 
 @pytest.mark.parametrize(

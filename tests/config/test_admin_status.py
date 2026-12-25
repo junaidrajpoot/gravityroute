@@ -1,8 +1,8 @@
-from anyroute.config.admin.manifest import FIELD_BY_KEY
-from anyroute.config.admin.state import ConfigValueState
-from anyroute.config.admin.status import provider_config_status
-from anyroute.config.provider_catalog import PROVIDER_CATALOG
-from anyroute.core.json_types import JsonObject
+from gravityroute.config.admin.manifest import FIELD_BY_KEY
+from gravityroute.config.admin.state import ConfigValueState
+from gravityroute.config.admin.status import provider_config_status
+from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+from gravityroute.core.json_types import JsonObject
 
 
 def _value(value: str | None) -> ConfigValueState:

@@ -7,21 +7,21 @@ from typing import TYPE_CHECKING
 import pytest
 from loguru import logger
 
-from anyroute.config import env_migrations, paths
-from anyroute.config.loader import clear_settings_cache
-from anyroute.core.json_types import JsonObject
-from anyroute.core.stream_delivery import (
+from gravityroute.config import env_migrations, paths
+from gravityroute.config.loader import clear_settings_cache
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.stream_delivery import (
     StreamDeliveryState,
     bind_stream_delivery,
 )
-from anyroute.core.trace import TRACE_PAYLOAD_BINDING
-from anyroute.harnesses import (
+from gravityroute.core.trace import TRACE_PAYLOAD_BINDING
+from gravityroute.harnesses import (
     claude_desktop_integration,
     claude_integration,
     claude_onboarding,
     jetbrains_acp_integration,
 )
-from anyroute.providers.base import ProviderConfig
+from gravityroute.providers.base import ProviderConfig
 from tests.providers.support import (
     immediate_admission,
     make_provider_config,
@@ -67,7 +67,7 @@ def _response_delivery_context(request: pytest.FixtureRequest):
 def _isolate_managed_config(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     """Keep every test away from real home, checkout, and running-server config."""
 
-    config_dir = tmp_path / ".anyroute"
+    config_dir = tmp_path / ".gravityroute"
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / ".claude"))
     monkeypatch.setattr(
         jetbrains_acp_integration,
@@ -122,7 +122,7 @@ def provider_config():
 
 @pytest.fixture
 def nim_provider(provider_config: ProviderConfig):
-    from anyroute.providers.nvidia_nim import NvidiaNimProvider
+    from gravityroute.providers.nvidia_nim import NvidiaNimProvider
 
     return NvidiaNimProvider(
         provider_config,
@@ -132,14 +132,14 @@ def nim_provider(provider_config: ProviderConfig):
 
 @pytest.fixture
 def open_router_provider(provider_config: ProviderConfig):
-    from anyroute.providers.open_router import OpenRouterProvider
+    from gravityroute.providers.open_router import OpenRouterProvider
 
     return OpenRouterProvider(provider_config, admission=immediate_admission())
 
 
 @pytest.fixture
 def lmstudio_provider(provider_config: ProviderConfig):
-    from anyroute.providers.lmstudio import LMStudioProvider
+    from gravityroute.providers.lmstudio import LMStudioProvider
 
     lmstudio_config = make_provider_config(
         api_key="lm-studio",
@@ -156,7 +156,7 @@ def lmstudio_provider(provider_config: ProviderConfig):
 
 @pytest.fixture
 def llamacpp_provider(provider_config: object):
-    from anyroute.providers.openai_chat import create_openai_chat_provider
+    from gravityroute.providers.openai_chat import create_openai_chat_provider
 
     llamacpp_config = make_provider_config(
         api_key="llamacpp",
@@ -195,7 +195,7 @@ def _propagate_loguru_to_caplog(caplog: pytest.LogCaptureFixture):
 @pytest.fixture(autouse=True)
 def _fresh_candidate_health():
     """Model cooldowns are process-wide; no test may see another's failures."""
-    from anyroute.application.model_fallback.health import CANDIDATE_HEALTH
+    from gravityroute.application.model_fallback.health import CANDIDATE_HEALTH
 
     CANDIDATE_HEALTH.clear()
     yield
@@ -205,7 +205,7 @@ def _fresh_candidate_health():
 @pytest.fixture(autouse=True)
 def _instant_fallback_rounds(monkeypatch: pytest.MonkeyPatch):
     """Whole-chain retry rounds keep their count but not their wall-clock wait."""
-    from anyroute.application.model_fallback import runner
+    from gravityroute.application.model_fallback import runner
 
     monkeypatch.setattr(runner, "ROUND_BACKOFF_SECONDS", (0.0,))
 

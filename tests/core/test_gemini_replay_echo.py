@@ -6,19 +6,19 @@ from hashlib import sha256
 
 import pytest
 
-from anyroute.application.response_collection import WireProtocol
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.gemini.replay import (
+from gravityroute.application.response_collection import WireProtocol
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.gemini.replay import (
     CallReplay,
     ReplayBundle,
     decode_bundle,
     encode_bundle,
 )
-from anyroute.core.gemini.response import (
+from gravityroute.core.gemini.response import (
     GeminiOutput,
     GeminiResponseAccumulator,
 )
-from anyroute.core.history_replay import (
+from gravityroute.core.history_replay import (
     HistoryMode,
     HistoryReplayError,
     ReplayOrigin,
@@ -28,7 +28,7 @@ from anyroute.core.history_replay import (
     prepare_history,
     readable_reasoning,
 )
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.json_types import JsonObject
 from tests.core.test_gemini_requests import build, request
 from tests.wire_payload import (
     array_payload,
@@ -164,7 +164,7 @@ def test_native_chat_replay_rejects_invalid_recognized_fields(
 def test_bundle_rejects_invalid_echo_digest(digest: int | str | None) -> None:
     import base64
 
-    from anyroute.core.gemini import GeminiConversionError
+    from gravityroute.core.gemini import GeminiConversionError
 
     value = base64.b64decode(encode_bundle(ReplayBundle("response")))
     prefix, payload = value.split(b":v1:", 1)
@@ -245,7 +245,7 @@ def test_echo_digest_requires_replay_coverage_of_all_thought_text(native: bool) 
 def test_foreign_native_gemini_signature_fails_explicitly(
     protocol: str, placement: str
 ) -> None:
-    from anyroute.core.gemini import GeminiConversionError
+    from gravityroute.core.gemini import GeminiConversionError
 
     part: JsonObject = {"thoughtSignature": "AP8="}
     if placement == "text":

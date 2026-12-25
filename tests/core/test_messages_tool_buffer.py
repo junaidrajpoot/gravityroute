@@ -1,8 +1,8 @@
 import pytest
 
-from anyroute.core.anthropic.tool_calls import MessagesToolCallBuffer
-from anyroute.core.failures import ExecutionFailure
-from anyroute.core.json_types import JsonObject, JsonValue
+from gravityroute.core.anthropic.tool_calls import MessagesToolCallBuffer
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.core.json_types import JsonObject, JsonValue
 
 
 def event(kind: str, **data: JsonValue) -> tuple[str, JsonObject]:
@@ -102,8 +102,8 @@ def test_confirmed_messages_tools_cannot_share_an_execution_id() -> None:
 
 
 def test_native_messages_index_bookkeeping_has_a_fixed_record_bound() -> None:
-    from anyroute.core.anthropic.native_stream import MessagesBlockIndexMap
-    from anyroute.core.tool_call_buffer import (
+    from gravityroute.core.anthropic.native_stream import MessagesBlockIndexMap
+    from gravityroute.core.tool_call_buffer import (
         MAX_PENDING_RECORDS,
         ToolBufferLimitError,
     )

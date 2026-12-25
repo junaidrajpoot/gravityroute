@@ -7,15 +7,15 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.async_iterators import AsyncCloseable
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.providers.admission import ProviderOperationKind
-from anyroute.providers.http import (
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.async_iterators import AsyncCloseable
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.providers.admission import ProviderOperationKind
+from gravityroute.providers.http import (
     ProviderAttemptScope,
     close_provider_stream,
 )
-from anyroute.providers.nvidia_nim import NvidiaNimProvider
+from gravityroute.providers.nvidia_nim import NvidiaNimProvider
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
@@ -128,7 +128,7 @@ async def test_openai_stream_close_failure_cannot_mask_execution_failure() -> No
             new_callable=AsyncMock,
             return_value=stream,
         ),
-        patch("anyroute.providers.http.trace_event") as trace_event,
+        patch("gravityroute.providers.http.trace_event") as trace_event,
         pytest.raises(ExecutionFailure) as exc_info,
     ):
         [
@@ -166,7 +166,7 @@ async def test_stream_close_failure_without_active_error_is_observability_only()
         close_error=RuntimeError("normal close failed"),
     )
 
-    with patch("anyroute.providers.http.trace_event") as trace_event:
+    with patch("gravityroute.providers.http.trace_event") as trace_event:
         await close_provider_stream(
             stream,
             active_error=None,
@@ -215,7 +215,7 @@ async def test_attempt_scope_releases_attempt_when_resource_close_fails(
     )
     assert scope.retain(stream) is stream
 
-    with patch("anyroute.providers.http.trace_event") as trace_event:
+    with patch("gravityroute.providers.http.trace_event") as trace_event:
         await scope.aclose(active_error=ValueError("original"))
         await scope.aclose(active_error=None)
 
@@ -267,7 +267,7 @@ async def test_completed_stream_close_failure_preserves_success_lifecycle(
             new_callable=AsyncMock,
             return_value=stream,
         ),
-        patch("anyroute.providers.http.trace_event") as trace_event,
+        patch("gravityroute.providers.http.trace_event") as trace_event,
     ):
         emitted = [
             frame
@@ -308,7 +308,7 @@ async def test_caller_cancellation_during_stream_close_propagates() -> None:
             await asyncio.Event().wait()
 
     stream = BlockingClose()
-    with patch("anyroute.providers.http.trace_event") as trace_event:
+    with patch("gravityroute.providers.http.trace_event") as trace_event:
         close_task = asyncio.create_task(
             close_provider_stream(
                 stream,

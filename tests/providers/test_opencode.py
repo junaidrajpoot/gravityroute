@@ -12,34 +12,34 @@ import pytest
 from jsonschema import Draft202012Validator
 from openai import AsyncOpenAI
 
-from anyroute.application.errors import InvalidRequestError
-from anyroute.application.execution import ProviderExecutor
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.application.routing import (
+from gravityroute.application.errors import InvalidRequestError
+from gravityroute.application.execution import ProviderExecutor
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.application.routing import (
     ProviderModelCandidate,
     ProviderModelTarget,
     ResolvedModelRoute,
     RoutedMessagesRequest,
     RoutedResponsesRequest,
 )
-from anyroute.config.reasoning import ReasoningPreference
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.failures import ExecutionFailure
-from anyroute.core.history_replay import ReplayOrigin, prepare_history
-from anyroute.core.json_types import JsonObject, load_json_value
-from anyroute.core.model_capabilities import ModelInputModality
-from anyroute.core.openai_responses import OpenAIResponsesRequest
-from anyroute.core.reasoning import (
+from gravityroute.config.reasoning import ReasoningPreference
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.core.history_replay import ReplayOrigin, prepare_history
+from gravityroute.core.json_types import JsonObject, load_json_value
+from gravityroute.core.model_capabilities import ModelInputModality
+from gravityroute.core.openai_responses import OpenAIResponsesRequest
+from gravityroute.core.reasoning import (
     DEFAULT_REASONING_POLICY,
     ReasoningCapability,
 )
-from anyroute.providers.model_listing import ModelListResponseError
-from anyroute.providers.opencode import (
+from gravityroute.providers.model_listing import ModelListResponseError
+from gravityroute.providers.opencode import (
     OpenCodeProvider,
     create_opencode_provider,
 )
-from anyroute.providers.opencode.catalog import (
+from gravityroute.providers.opencode.catalog import (
     OPENCODE_CATALOG_URL,
     OpenCodeCatalog,
     OpenCodeUpstreamTransport,
@@ -272,7 +272,7 @@ def _provider_with_wire_transports(
         ),
     )
     with patch(
-        "anyroute.providers.openai_chat.client.AsyncOpenAI",
+        "gravityroute.providers.openai_chat.client.AsyncOpenAI",
         return_value=generation_client,
     ):
         provider = create_opencode_provider(
@@ -324,7 +324,7 @@ def test_client_identifies_as_first_party_opencode_user_agent(
     provider_id: str,
 ) -> None:
     with (
-        patch("anyroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai,
+        patch("gravityroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai,
         patch("httpx.AsyncClient"),
     ):
         create_opencode_provider(
@@ -1355,7 +1355,7 @@ def test_build_request_body_replays_tool_reasoning_natively(
     provider_id: str,
 ) -> None:
     with (
-        patch("anyroute.providers.openai_chat.client.AsyncOpenAI"),
+        patch("gravityroute.providers.openai_chat.client.AsyncOpenAI"),
         patch("httpx.AsyncClient"),
     ):
         provider = create_opencode_provider(
@@ -1423,7 +1423,7 @@ async def test_tool_only_history_sends_empty_reasoning_content_on_wire(
     provider_id: str,
 ) -> None:
     with (
-        patch("anyroute.providers.openai_chat.client.AsyncOpenAI"),
+        patch("gravityroute.providers.openai_chat.client.AsyncOpenAI"),
         patch("httpx.AsyncClient"),
     ):
         provider = create_opencode_provider(

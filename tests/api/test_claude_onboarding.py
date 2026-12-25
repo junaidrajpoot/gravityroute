@@ -5,8 +5,8 @@ from unittest.mock import AsyncMock
 import pytest
 from fastapi.testclient import TestClient
 
-from anyroute.harnesses import claude_integration, claude_onboarding
-from anyroute.runtime.application import ApplicationRuntime
+from gravityroute.harnesses import claude_integration, claude_onboarding
+from gravityroute.runtime.application import ApplicationRuntime
 from tests.api.support import create_test_app, runtime_for_app
 
 ROOT = "/admin/api/integrations/claude-onboarding"

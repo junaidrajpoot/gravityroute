@@ -1,7 +1,7 @@
 from dataclasses import replace
 
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.core.model_capabilities import ModelInputModality
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.core.model_capabilities import ModelInputModality
 
 
 def test_provider_model_info_preserves_capabilities_when_identity_is_replaced() -> None:

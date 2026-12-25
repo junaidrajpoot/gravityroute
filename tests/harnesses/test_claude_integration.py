@@ -3,9 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from anyroute.core.json_types import JsonObject, load_json_value
-from anyroute.harnesses import claude_integration
-from anyroute.harnesses.claude_integration import settings_path
+from gravityroute.core.json_types import JsonObject, load_json_value
+from gravityroute.harnesses import claude_integration
+from gravityroute.harnesses.claude_integration import settings_path
 from tests.wire_payload import decode_object, object_array, object_payload
 
 URL = "http://127.0.0.1:8000"

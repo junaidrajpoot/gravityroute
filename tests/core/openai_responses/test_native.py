@@ -3,14 +3,14 @@ from copy import deepcopy
 
 import pytest
 
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.core.openai_responses import OpenAIResponsesRequest
-from anyroute.core.openai_responses.native import (
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.core.openai_responses import OpenAIResponsesRequest
+from gravityroute.core.openai_responses.native import (
     NativeResponsesRelay,
     build_native_responses_request,
 )
-from anyroute.core.reasoning import ReasoningEffort, ReasoningPolicy
+from gravityroute.core.reasoning import ReasoningEffort, ReasoningPolicy
 from tests.wire_payload import object_payload
 
 
@@ -180,7 +180,7 @@ def test_native_request_preserves_ids_outside_known_call_mismatches(
     assert body["input"] == [item]
 
 
-def test_native_request_preserves_reasoning_when_ar_did_not_override_it() -> None:
+def test_native_request_preserves_reasoning_when_gr_did_not_override_it() -> None:
     request = OpenAIResponsesRequest.model_validate(
         {
             "model": "gateway-model",
@@ -218,7 +218,7 @@ def test_native_request_preserves_reasoning_when_ar_did_not_override_it() -> Non
         ),
     ),
 )
-def test_native_request_applies_ar_reasoning_override(
+def test_native_request_applies_gr_reasoning_override(
     reasoning: ReasoningPolicy,
     expected: dict[str, str],
 ) -> None:

@@ -2,10 +2,10 @@
 
 import pytest
 
-from anyroute.config.settings import Settings
-from anyroute.core.anthropic import MessagesRequest
-from anyroute.core.openai_responses import OpenAIResponsesRequest
-from anyroute.core.reasoning import (
+from gravityroute.config.settings import Settings
+from gravityroute.core.anthropic import MessagesRequest
+from gravityroute.core.openai_responses import OpenAIResponsesRequest
+from gravityroute.core.reasoning import (
     ReasoningControl,
     ReasoningEffort,
     ReasoningPolicy,
@@ -50,7 +50,7 @@ def test_from_client_default_reaches_primary_and_inherited_fallback(
 @pytest.mark.parametrize("wire_api", ["messages", "responses"])
 @pytest.mark.parametrize("root_effort", ["high", "off"])
 @pytest.mark.parametrize("fallback_effort", ["inherit", "client"])
-def test_from_client_bypasses_ar_policy_while_inherit_keeps_it(
+def test_from_client_bypasses_gr_policy_while_inherit_keeps_it(
     wire_api: str, root_effort: str, fallback_effort: str
 ) -> None:
     primary = ControlledFallbackProvider(failure=execution_failure("primary failed"))

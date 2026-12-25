@@ -25,7 +25,7 @@ def dump_threads_after(
         output.flush()
 
     timer = threading.Timer(timeout, dump)
-    timer.name = "ar-test-diagnostics"
+    timer.name = "gr-test-diagnostics"
     timer.daemon = True
     timer.start()
     try:

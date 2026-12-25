@@ -21,8 +21,8 @@ def test_live_tool_use_when_configured_model_supports_tools(
     provider_model = models[0]
 
     payload = message_payload(
-        "Use the echo_smoke tool once with value AR_SMOKE_TOOL.",
-        model="ar-smoke-default",
+        "Use the echo_smoke tool once with value GR_SMOKE_TOOL.",
+        model="gr-smoke-default",
         max_tokens=256,
         extra={
             "tools": [

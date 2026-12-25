@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 from loguru import logger
 
-from anyroute.config.logging_config import configure_logging
-from anyroute.core.json_types import JsonObject
-from anyroute.core.trace import (
+from gravityroute.config.logging_config import configure_logging
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.trace import (
     TRACE_PAYLOAD_BINDING,
     trace_event,
     traced_async_stream,
@@ -97,7 +97,7 @@ def test_trace_payload_excluded_from_default_info_logs(tmp_path: Path) -> None:
 
 def test_sanitize_masks_nested_api_key_strings() -> None:
     """Credential-shaped keys redact without touching normal message text."""
-    from anyroute.core.trace import sanitize_trace_value
+    from gravityroute.core.trace import sanitize_trace_value
 
     out = sanitize_trace_value(
         {"outer": {"api_key": "secret", "text": "visible"}},
@@ -110,8 +110,8 @@ def test_sanitize_masks_nested_api_key_strings() -> None:
 
 
 def test_trace_redacts_credential_lists_and_all_catalog_aliases() -> None:
-    from anyroute.config.provider_catalog import PROVIDER_CATALOG
-    from anyroute.core.trace import sanitize_trace_value
+    from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+    from gravityroute.core.trace import sanitize_trace_value
 
     owners = {
         descriptor.credential_env

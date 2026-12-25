@@ -10,7 +10,7 @@ from collections.abc import Callable, Generator, Sequence
 from contextlib import contextmanager, suppress
 from pathlib import Path
 
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.json_types import JsonObject
 from tests.wire_payload import decode_object, int_payload
 
 
@@ -82,7 +82,7 @@ def bundle_pids(app: Path):
     return {
         pid
         for pid, executable in process_paths().items()
-        if executable == str(app / "Contents/MacOS/ar-desktop")
+        if executable == str(app / "Contents/MacOS/gr-desktop")
     }
 
 
@@ -105,7 +105,7 @@ def launched(
     command = ["/usr/bin/open", "-n"]
     if wait:
         command.append("-W")
-    for key, value in (env | {"AR_MACOS_PROBE_OUTPUT": str(output)}).items():
+    for key, value in (env | {"GR_MACOS_PROBE_OUTPUT": str(output)}).items():
         command.extend(["--env", f"{key}={value}"])
     command.extend(["--stderr", str(output.with_suffix(".stderr.log")), str(app)])
     if args:

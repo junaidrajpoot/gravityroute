@@ -186,7 +186,7 @@ class Publisher:
                 "draft=true",
             )
         print(f"Publishing {tag} from {target}")
-        with tempfile.TemporaryDirectory(prefix="ar-release-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="gr-release-") as temporary:
             root = Path(temporary).resolve()
             source, dist = root / "source", root / "dist"
             dist.mkdir()

@@ -2,8 +2,8 @@
 
 import pytest
 
-from anyroute.application.web_tools.ports import WebFetchEgressPolicy
-from anyroute.core.web_tools import WebFetchResult, WebSearchResult
+from gravityroute.application.web_tools.ports import WebFetchEgressPolicy
+from gravityroute.core.web_tools import WebFetchResult, WebSearchResult
 
 
 class StubWebToolsClient:

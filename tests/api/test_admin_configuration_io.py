@@ -7,7 +7,7 @@ import httpx
 import pytest
 from anyio import to_thread
 
-from anyroute.config.loader import ManagedConfigStore
+from gravityroute.config.loader import ManagedConfigStore
 from tests.api.support import create_test_app
 
 
@@ -49,7 +49,7 @@ async def test_admin_storage_wait_allows_health_and_authenticated_requests(
             with (
                 patch.object(ManagedConfigStore, "read", blocked_read),
                 patch(
-                    "anyroute.api.admin_routes._check_local_provider",
+                    "gravityroute.api.admin_routes._check_local_provider",
                     AsyncMock(return_value={}),
                 ),
             ):

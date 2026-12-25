@@ -19,17 +19,17 @@ import httpx2
 import pytest
 from openai import AsyncOpenAI
 
-from anyroute.application.execution import ProviderExecutor
-from anyroute.application.ports import ProviderCall
-from anyroute.application.response_collection import (
+from gravityroute.application.execution import ProviderExecutor
+from gravityroute.application.ports import ProviderCall
+from gravityroute.application.response_collection import (
     WireProtocol,
     collected_frames,
 )
-from anyroute.core.anthropic import aggregate_anthropic_sse_to_message
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.core.history_replay import (
+from gravityroute.core.anthropic import aggregate_anthropic_sse_to_message
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.history_replay import (
     HistoryProtocol,
     ReplayRecord,
     decode_replay,
@@ -37,20 +37,20 @@ from anyroute.core.history_replay import (
     readable_reasoning,
     resolve_messages_replay,
 )
-from anyroute.core.json_types import JsonObject, JsonValue, load_json_value
-from anyroute.core.openai_responses import OpenAIResponsesRequest
-from anyroute.core.reasoning import ReasoningPolicy
-from anyroute.core.stream_output import StreamOutput
-from anyroute.core.stream_recovery import ContinuationSeed
-from anyroute.providers.admission import ProviderAdmission
-from anyroute.providers.anthropic_messages.transport import (
+from gravityroute.core.json_types import JsonObject, JsonValue, load_json_value
+from gravityroute.core.openai_responses import OpenAIResponsesRequest
+from gravityroute.core.reasoning import ReasoningPolicy
+from gravityroute.core.stream_output import StreamOutput
+from gravityroute.core.stream_recovery import ContinuationSeed
+from gravityroute.providers.admission import ProviderAdmission
+from gravityroute.providers.anthropic_messages.transport import (
     AnthropicMessagesTransport,
 )
-from anyroute.providers.endpoint_types import EndpointContext
-from anyroute.providers.history_replay import replay_origin
-from anyroute.providers.open_router import OpenRouterProvider
-from anyroute.providers.openai_chat.provider import OpenAIChatProvider
-from anyroute.providers.openai_responses.transport import (
+from gravityroute.providers.endpoint_types import EndpointContext
+from gravityroute.providers.history_replay import replay_origin
+from gravityroute.providers.open_router import OpenRouterProvider
+from gravityroute.providers.openai_chat.provider import OpenAIChatProvider
+from gravityroute.providers.openai_responses.transport import (
     OpenAIResponsesTransport,
 )
 from tests.application.test_execution import (
@@ -333,7 +333,7 @@ async def _harness(
             )
         else:
             with patch(
-                "anyroute.providers.openai_chat.client.AsyncOpenAI",
+                "gravityroute.providers.openai_chat.client.AsyncOpenAI",
                 return_value=client,
             ):
                 provider = (
@@ -892,7 +892,7 @@ async def test_successful_fallback_preserves_raw_state_and_gets_unmodified_input
         )
 
     with patch(
-        "anyroute.providers.openai_chat.client.AsyncOpenAI",
+        "gravityroute.providers.openai_chat.client.AsyncOpenAI",
         return_value=_client(reply),
     ):
         provider = OpenRouterProvider(

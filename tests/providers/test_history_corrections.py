@@ -6,8 +6,8 @@ import httpx2
 import pytest
 from openai import BadRequestError
 
-from anyroute.providers.endpoint_types import HttpEndpoint
-from anyroute.providers.history_replay import history_retry_body, replay_origin
+from gravityroute.providers.endpoint_types import HttpEndpoint
+from gravityroute.providers.history_replay import history_retry_body, replay_origin
 from tests.wire_payload import array_payload, object_payload, string_payload
 
 

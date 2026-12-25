@@ -4,15 +4,15 @@ from collections.abc import Mapping
 
 import pytest
 
-from anyroute.core.anthropic.native import NativeMessagesOptions
-from anyroute.core.history_replay import (
+from gravityroute.core.anthropic.native import NativeMessagesOptions
+from gravityroute.core.history_replay import (
     ReplayOrigin,
     ReplayRecord,
     encode_replay,
     prepare_history,
 )
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.core.openai_responses import (
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.core.openai_responses import (
     OpenAIResponsesRequest,
     ResponsesConversionError,
     ResponsesMessagesRequest,

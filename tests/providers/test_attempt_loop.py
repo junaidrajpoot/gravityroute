@@ -13,39 +13,39 @@ from loguru import logger
 if TYPE_CHECKING:
     from loguru import Message
 
-from anyroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
-from anyroute.core.diagnostics import attach_upstream_error_body
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.core.json_types import JsonObject
-from anyroute.core.stream_delivery import (
+from gravityroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
+from gravityroute.core.diagnostics import attach_upstream_error_body
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.stream_delivery import (
     StreamDeliveryState,
     bind_stream_delivery,
 )
-from anyroute.core.stream_output import StreamOutput
-from anyroute.core.stream_recovery import (
+from gravityroute.core.stream_output import StreamOutput
+from gravityroute.core.stream_recovery import (
     ContinuationSeed,
     DeliveredPrefix,
     SourceRecoverySnapshot,
     StreamFailureContext,
 )
-from anyroute.core.trace import TRACE_PAYLOAD_BINDING
-from anyroute.providers.admission import (
+from gravityroute.core.trace import TRACE_PAYLOAD_BINDING
+from gravityroute.providers.admission import (
     ProviderAdmissionController,
     ProviderExecution,
     ProviderExecutionState,
     ProviderOperationKind,
 )
-from anyroute.providers.attempt_loop import (
+from gravityroute.providers.attempt_loop import (
     AttemptContext,
     AttemptPlan,
     FailureReporting,
     TransportAttempt,
     run_attempts,
 )
-from anyroute.providers.attempt_loop import loop as loop_module
-from anyroute.providers.continuation import PublicRecovery
-from anyroute.providers.http import ProviderAttemptScope
-from anyroute.providers.request_correction import (
+from gravityroute.providers.attempt_loop import loop as loop_module
+from gravityroute.providers.continuation import PublicRecovery
+from gravityroute.providers.http import ProviderAttemptScope
+from gravityroute.providers.request_correction import (
     CorrectionStep,
     Proposal,
     Rejection,

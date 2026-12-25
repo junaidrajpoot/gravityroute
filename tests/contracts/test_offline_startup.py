@@ -1,4 +1,4 @@
-"""Contracts for starting AnyRoute without token-encoder network access."""
+"""Contracts for starting GravityRoute without token-encoder network access."""
 
 import subprocess
 import sys
@@ -23,7 +23,7 @@ def fail(url, *args, **kwargs):
 with tempfile.TemporaryDirectory() as cache_dir:
     os.environ["TIKTOKEN_CACHE_DIR"] = cache_dir
     requests.get = fail
-    import anyroute.api.app
+    import gravityroute.api.app
 
 assert calls == [], calls
 """

@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from anyroute.core.rate_limit import StrictSlidingWindowLimiter
+from gravityroute.core.rate_limit import StrictSlidingWindowLimiter
 
 
 @pytest.mark.asyncio

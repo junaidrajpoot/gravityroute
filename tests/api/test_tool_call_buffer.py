@@ -7,15 +7,15 @@ from typing import Any
 
 import pytest
 
-from anyroute.api.response_streams import (
+from gravityroute.api.response_streams import (
     ManagedStreamingResponse,
     anthropic_sse_streaming_response,
     openai_responses_sse_streaming_response,
 )
-from anyroute.api.stream_delivery import PublicResponseStream
-from anyroute.api.stream_publication import PacketPublication
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.core.stream_output import StreamOutput, completed_output
+from gravityroute.api.stream_delivery import PublicResponseStream
+from gravityroute.api.stream_publication import PacketPublication
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.core.stream_output import StreamOutput, completed_output
 from tests.api.test_response_streams import _json_error
 
 

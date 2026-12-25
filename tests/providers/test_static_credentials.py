@@ -10,16 +10,16 @@ import httpx
 import httpx2
 import pytest
 
-from anyroute.config.provider_catalog import GEMINI_DEFAULT_BASE
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.failures import ExecutionFailure
-from anyroute.core.stream_delivery import (
+from gravityroute.config.provider_catalog import GEMINI_DEFAULT_BASE
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.core.stream_delivery import (
     StreamDeliveryState,
     bind_stream_delivery,
 )
-from anyroute.providers.anthropic.provider import AnthropicProvider
-from anyroute.providers.custom import CustomProvider
-from anyroute.providers.gemini import GeminiProvider
+from gravityroute.providers.anthropic.provider import AnthropicProvider
+from gravityroute.providers.custom import CustomProvider
+from gravityroute.providers.gemini import GeminiProvider
 from tests.provider_calls import provider_call
 from tests.providers import test_anthropic_provider, test_custom_provider
 from tests.providers.support import (

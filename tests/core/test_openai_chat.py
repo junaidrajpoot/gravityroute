@@ -1,5 +1,5 @@
-from anyroute.core.json_types import JsonObject
-from anyroute.core.openai_chat import (
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.openai_chat import (
     close_chat_tool_result_turns,
 )
 

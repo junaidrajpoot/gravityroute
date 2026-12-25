@@ -8,16 +8,16 @@ import pytest
 from fastapi.testclient import TestClient
 from openai import AsyncOpenAI
 
-from anyroute.application.response_collection import (
+from gravityroute.application.response_collection import (
     WireProtocol,
     collect_response,
 )
-from anyroute.config.settings import Settings
-from anyroute.core.anthropic.sse import SSEEvent, parse_sse_text
-from anyroute.core.failures import ExecutionFailure
-from anyroute.core.json_types import JsonObject, JsonValue, load_json_value
-from anyroute.providers.google_openai import GoogleOpenAIProvider
-from anyroute.providers.vertex.client import _PROFILE as GOOGLE_PROFILE
+from gravityroute.config.settings import Settings
+from gravityroute.core.anthropic.sse import SSEEvent, parse_sse_text
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.core.json_types import JsonObject, JsonValue, load_json_value
+from gravityroute.providers.google_openai import GoogleOpenAIProvider
+from gravityroute.providers.vertex.client import _PROFILE as GOOGLE_PROFILE
 from tests.api.support import create_test_app
 from tests.api.test_hidden_stream_retries import delivered
 from tests.api.test_tool_call_buffer_transports import _tools
@@ -75,7 +75,7 @@ def google_compat_api_response(
     def callback(**_: object):
         return sdk
 
-    monkeypatch.setattr("anyroute.providers.openai_chat.client.AsyncOpenAI", callback)
+    monkeypatch.setattr("gravityroute.providers.openai_chat.client.AsyncOpenAI", callback)
     provider = GoogleOpenAIProvider(
         make_provider_config(api_key="fixture", base_url="https://fixture.invalid/v1"),
         profile=GOOGLE_PROFILE,

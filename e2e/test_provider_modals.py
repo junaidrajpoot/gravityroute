@@ -5,7 +5,7 @@ from typing import TypedDict
 import pytest
 from playwright.sync_api import Page, Route, expect
 
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.json_types import JsonObject
 from e2e.provider_support import api_key_input, close_provider, open_provider
 from tests.wire_payload import object_payload
 

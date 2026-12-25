@@ -2,7 +2,7 @@
 
 import pytest
 
-from anyroute.core.tool_call_buffer import (
+from gravityroute.core.tool_call_buffer import (
     OrderedToolCallBuffer,
     RetentionBudget,
     ToolBufferLimitError,

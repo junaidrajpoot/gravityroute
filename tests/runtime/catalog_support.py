@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from anyroute.application.model_catalog import read_model_catalog
-from anyroute.application.ports import ModelCatalogPort
-from anyroute.core.async_rwlock import AsyncReadWriteLock
-from anyroute.runtime.provider_manager import ProviderRuntimeManager
+from gravityroute.application.model_catalog import read_model_catalog
+from gravityroute.application.ports import ModelCatalogPort
+from gravityroute.core.async_rwlock import AsyncReadWriteLock
+from gravityroute.runtime.provider_manager import ProviderRuntimeManager
 
 
 class FileCatalogPublisher:

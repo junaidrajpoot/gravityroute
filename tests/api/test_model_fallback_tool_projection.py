@@ -5,13 +5,13 @@ from copy import deepcopy
 
 import pytest
 
-from anyroute.api.response_streams import (
+from gravityroute.api.response_streams import (
     openai_responses_sse_streaming_response,
 )
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.json_types import JsonObject
-from anyroute.core.openai_responses import ResponsesToolPolicy
-from anyroute.core.stream_output import StreamOutput
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.openai_responses import ResponsesToolPolicy
+from gravityroute.core.stream_output import StreamOutput
 from tests.api.test_delivered_stream_recovery import public_text, text_events
 from tests.api.test_midstream_model_fallback import delivered_candidates
 from tests.api.test_response_streams import _json_error

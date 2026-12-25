@@ -1,7 +1,7 @@
 """Anthropic request parsing and public-field serialization."""
 
-from anyroute.core.anthropic import dump_messages_request
-from anyroute.core.anthropic.models import (
+from gravityroute.core.anthropic import dump_messages_request
+from gravityroute.core.anthropic.models import (
     ContentBlockServerToolUse,
     ContentBlockText,
     ContentBlockWebSearchToolResult,
@@ -42,7 +42,7 @@ def test_dump_preserves_public_fields_and_nested_extensions() -> None:
     assert body["output_config"] == {"some": "hint"}
 
 
-def test_dump_excludes_unknown_client_hints_and_ar_routing_state() -> None:
+def test_dump_excludes_unknown_client_hints_and_gr_routing_state() -> None:
     request = MessagesRequest.model_validate(
         {
             "model": "m",

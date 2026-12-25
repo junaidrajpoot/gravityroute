@@ -8,11 +8,11 @@ from pathlib import Path
 import httpx
 import pytest
 
-from anyroute.cli import commands
-from anyroute.config.settings import Settings
-from anyroute.runtime.application import RestartCallback
-from anyroute.runtime.asgi import RuntimeASGIApp
-from anyroute.runtime.bootstrap import build_asgi_app
+from gravityroute.cli import commands
+from gravityroute.config.settings import Settings
+from gravityroute.runtime.application import RestartCallback
+from gravityroute.runtime.asgi import RuntimeASGIApp
+from gravityroute.runtime.bootstrap import build_asgi_app
 from tests.wire_payload import response_object
 
 
@@ -54,10 +54,10 @@ async def test_supervisor_stops_or_restarts_without_forced_cancellation(
         return None
 
     monkeypatch.setattr(
-        "anyroute.runtime.bootstrap.configure_logging",
+        "gravityroute.runtime.bootstrap.configure_logging",
         callback,
     )
-    monkeypatch.setattr("anyroute.runtime.bootstrap.build_asgi_app", create_app)
+    monkeypatch.setattr("gravityroute.runtime.bootstrap.build_asgi_app", create_app)
     monkeypatch.setattr(commands, "kill_all_best_effort", lambda: None)
     monkeypatch.setattr(commands, "SERVER_GRACEFUL_SHUTDOWN_SECONDS", 0.2)
     supervisor = commands.ServerSupervisor(console_logging=False)

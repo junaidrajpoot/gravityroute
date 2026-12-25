@@ -16,4 +16,4 @@ llama_cache
 .smoke-results
 /test-results/
 .vscode
-/src/anyroute/assets/macos/ar-desktop-*
+/src/gravityroute/assets/macos/gr-desktop-*

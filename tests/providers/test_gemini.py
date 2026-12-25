@@ -8,20 +8,20 @@ from typing import Any
 import httpx
 import pytest
 
-from anyroute.application.response_collection import collected_frames
-from anyroute.config.provider_catalog import GEMINI_DEFAULT_BASE
-from anyroute.core.anthropic import aggregate_anthropic_sse_to_message
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.chat_completions.request import ChatRequest
-from anyroute.core.chat_completions.response import ChatResponseAccumulator
-from anyroute.core.gemini import GeminiRequest
-from anyroute.core.gemini.response import GeminiResponseAccumulator
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.core.openai_responses import OpenAIResponsesRequest
-from anyroute.core.reasoning import ReasoningEffort, ReasoningPolicy
-from anyroute.core.stream_output import StreamOutput
-from anyroute.providers.gemini import GeminiProvider
+from gravityroute.application.response_collection import collected_frames
+from gravityroute.config.provider_catalog import GEMINI_DEFAULT_BASE
+from gravityroute.core.anthropic import aggregate_anthropic_sse_to_message
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.chat_completions.request import ChatRequest
+from gravityroute.core.chat_completions.response import ChatResponseAccumulator
+from gravityroute.core.gemini import GeminiRequest
+from gravityroute.core.gemini.response import GeminiResponseAccumulator
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.core.openai_responses import OpenAIResponsesRequest
+from gravityroute.core.reasoning import ReasoningEffort, ReasoningPolicy
+from gravityroute.core.stream_output import StreamOutput
+from gravityroute.providers.gemini import GeminiProvider
 from tests.provider_calls import provider_call
 from tests.providers.support import (
     immediate_admission,
@@ -422,7 +422,7 @@ async def test_explicit_off_hides_native_thoughts_but_keeps_signed_replay(
 
 @pytest.mark.asyncio
 async def test_explicit_off_rejection_does_not_relax_caller_control() -> None:
-    from anyroute.core.failures import ExecutionFailure
+    from gravityroute.core.failures import ExecutionFailure
 
     bodies = []
 
@@ -615,7 +615,7 @@ async def test_native_empty_signed_part_does_not_emit_empty_text_block() -> None
 async def test_native_inband_error_preserves_retry_semantics_without_history_probes(
     code: int,
 ) -> None:
-    from anyroute.core.failures import ExecutionFailure
+    from gravityroute.core.failures import ExecutionFailure
 
     bodies = []
 

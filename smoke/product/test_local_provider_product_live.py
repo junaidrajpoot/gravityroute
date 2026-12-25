@@ -1,7 +1,7 @@
 import pytest
 
-from anyroute.config.provider_catalog import PROVIDER_CATALOG
-from anyroute.providers.runtime.config import build_provider_config
+from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+from gravityroute.providers.runtime.config import build_provider_config
 from smoke.lib.config import SmokeConfig
 from smoke.lib.e2e import ConversationDriver, SmokeServerDriver, assert_product_stream
 from smoke.lib.local_providers import first_local_provider_model_id

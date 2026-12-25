@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.anthropic.streaming.decoder import AnthropicSSEDecoder
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.anthropic.streaming.decoder import AnthropicSSEDecoder
 
 
 @pytest.mark.parametrize("newline", ["\r", "\n", "\r\n"])

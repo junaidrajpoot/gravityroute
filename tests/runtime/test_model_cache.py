@@ -1,6 +1,6 @@
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.core.model_capabilities import ModelInputModality
-from anyroute.providers.runtime.model_cache import ProviderModelCache
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.core.model_capabilities import ModelInputModality
+from gravityroute.providers.runtime.model_cache import ProviderModelCache
 
 
 def test_model_cache_returns_and_prefixes_complete_model_metadata() -> None:

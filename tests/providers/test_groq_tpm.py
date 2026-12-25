@@ -7,15 +7,15 @@ import httpx2
 import openai
 import pytest
 
-from anyroute.config.provider_catalog import GROQ_DEFAULT_BASE
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.core.reasoning import ReasoningEffort, ReasoningPolicy
-from anyroute.providers.failure_reporting import finalize_provider_failure
-from anyroute.providers.groq import GroqProvider
-from anyroute.providers.groq.client import GroqChatBehavior
-from anyroute.providers.groq.tpm import correct_tpm_completion_budget
+from gravityroute.config.provider_catalog import GROQ_DEFAULT_BASE
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.core.reasoning import ReasoningEffort, ReasoningPolicy
+from gravityroute.providers.failure_reporting import finalize_provider_failure
+from gravityroute.providers.groq import GroqProvider
+from gravityroute.providers.groq.client import GroqChatBehavior
+from gravityroute.providers.groq.tpm import correct_tpm_completion_budget
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (

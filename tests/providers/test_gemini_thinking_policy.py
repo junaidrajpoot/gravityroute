@@ -1,16 +1,16 @@
-"""Native Gemini uses shared AnyRoute budgets and preserves native client controls."""
+"""Native Gemini uses shared GravityRoute budgets and preserves native client controls."""
 
 from copy import deepcopy
 
 import httpx
 import pytest
 
-from anyroute.config.provider_catalog import GEMINI_DEFAULT_BASE
-from anyroute.core.gemini.models import ThinkingConfig
-from anyroute.core.gemini.native_request import apply_reasoning
-from anyroute.core.json_types import JsonObject
-from anyroute.core.reasoning import ReasoningEffort, ReasoningPolicy
-from anyroute.providers.gemini import GeminiProvider
+from gravityroute.config.provider_catalog import GEMINI_DEFAULT_BASE
+from gravityroute.core.gemini.models import ThinkingConfig
+from gravityroute.core.gemini.native_request import apply_reasoning
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.reasoning import ReasoningEffort, ReasoningPolicy
+from gravityroute.providers.gemini import GeminiProvider
 from tests.provider_calls import provider_call
 from tests.providers.support import (
     immediate_admission,
@@ -27,7 +27,7 @@ from tests.wire_payload import decode_object, object_payload
     "model", ["models/gemini-2.5-flash", "models/gemini-3.5-flash-lite", "arbitrary"]
 )
 @pytest.mark.parametrize("effort", list(ReasoningEffort))
-async def test_ar_effort_uses_shared_budget_on_every_ingress(
+async def test_gr_effort_uses_shared_budget_on_every_ingress(
     wire: str, model: str, effort: ReasoningEffort
 ) -> None:
     bodies = []

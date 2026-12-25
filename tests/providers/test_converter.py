@@ -1,13 +1,13 @@
 import pytest
 
-from anyroute.core.anthropic import (
+from gravityroute.core.anthropic import (
     AnthropicToOpenAIConverter,
     OpenAIConversionError,
     ReasoningReplayMode,
     build_base_request_body,
 )
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.json_types import JsonObject, JsonValue, load_json_value
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.json_types import JsonObject, JsonValue, load_json_value
 from tests.wire_payload import (
     array_payload,
     object_array,
@@ -781,7 +781,7 @@ def test_convert_mixed_blocks_and_types_and_roles() -> None:
 
 def test_get_block_attr_defaults() -> None:
     # Test helper directly
-    from anyroute.core.anthropic import get_block_attr
+    from gravityroute.core.anthropic import get_block_attr
 
     assert get_block_attr({}, "missing", "default") == "default"
     assert get_block_attr(object(), "missing", "default") == "default"

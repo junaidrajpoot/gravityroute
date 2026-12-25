@@ -2,10 +2,10 @@
 
 from collections.abc import Mapping
 
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.application.ports import ProviderCall
-from anyroute.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
-from anyroute.core.stream_recovery import ContinuationSeed
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.application.ports import ProviderCall
+from gravityroute.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
+from gravityroute.core.stream_recovery import ContinuationSeed
 
 
 def provider_call(

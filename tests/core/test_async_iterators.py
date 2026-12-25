@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from anyroute.core.async_iterators import (
+from gravityroute.core.async_iterators import (
     AsyncCloseable,
     try_close_async_iterator,
 )

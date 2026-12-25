@@ -6,10 +6,10 @@ from copy import deepcopy
 import httpx
 import pytest
 
-from anyroute.application.response_collection import WireProtocol
-from anyroute.core.anthropic.passthrough import NativeMessagesRequest
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.json_types import JsonObject
+from gravityroute.application.response_collection import WireProtocol
+from gravityroute.core.anthropic.passthrough import NativeMessagesRequest
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.json_types import JsonObject
 from tests.api.test_delivered_stream_recovery import (
     assert_completed,
     public_text,

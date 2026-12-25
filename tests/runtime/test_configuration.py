@@ -8,14 +8,14 @@ from unittest.mock import patch
 
 import pytest
 
-from anyroute.config import loader
-from anyroute.config.admin.persistence import prepare_admin_update
-from anyroute.config.env_files import AR_CONFIG_SCHEMA_ENV
-from anyroute.config.env_migrations import CONFIG_SCHEMA_VERSION
-from anyroute.config.loader import ManagedConfigStore
-from anyroute.config.paths import config_lock_path
-from anyroute.core.interprocess_lock import InterprocessFileLock
-from anyroute.runtime.configuration import ConfigurationService
+from gravityroute.config import loader
+from gravityroute.config.admin.persistence import prepare_admin_update
+from gravityroute.config.env_files import GR_CONFIG_SCHEMA_ENV
+from gravityroute.config.env_migrations import CONFIG_SCHEMA_VERSION
+from gravityroute.config.loader import ManagedConfigStore
+from gravityroute.config.paths import config_lock_path
+from gravityroute.core.interprocess_lock import InterprocessFileLock
+from gravityroute.runtime.configuration import ConfigurationService
 
 
 def test_reads_are_fresh_read_only_snapshots() -> None:
@@ -23,10 +23,10 @@ def test_reads_are_fresh_read_only_snapshots() -> None:
     store.initialize()
     for port in (8123, 8124):
         store.path.write_text(
-            f"{AR_CONFIG_SCHEMA_ENV}={CONFIG_SCHEMA_VERSION}\nPORT={port}\n"
+            f"{GR_CONFIG_SCHEMA_ENV}={CONFIG_SCHEMA_VERSION}\nPORT={port}\n"
         )
         with patch(
-            "anyroute.config.loader.consolidate_managed_config",
+            "gravityroute.config.loader.consolidate_managed_config",
             side_effect=AssertionError("read migrated"),
         ):
             snapshot = store.read()
@@ -77,12 +77,12 @@ def test_reads_and_commits_fail_closed_on_uninitialized_or_newer_schema(
 ) -> None:
     store = ManagedConfigStore()
     store.initialize()
-    text = f"AR_CONFIG_SCHEMA={schema}\nANTHROPIC_AUTH_TOKEN=preserve\n"
+    text = f"GR_CONFIG_SCHEMA={schema}\nANTHROPIC_AUTH_TOKEN=preserve\n"
     store.path.write_text(text)
     with pytest.raises(ValueError, match="schema"):
         store.read()
     with pytest.raises(ValueError, match="schema"):
-        store.commit({"AR_CONFIG_SCHEMA": "1"})
+        store.commit({"GR_CONFIG_SCHEMA": "1"})
     assert store.path.read_text() == text
 
 
@@ -112,10 +112,10 @@ def test_cooperative_commits_are_serialized_and_leave_complete_files() -> None:
             writing.release()
 
     def write(port: int):
-        ManagedConfigStore().commit({"AR_CONFIG_SCHEMA": "1", "PORT": str(port)})
+        ManagedConfigStore().commit({"GR_CONFIG_SCHEMA": "1", "PORT": str(port)})
 
     with (
-        patch("anyroute.config.loader.atomic_write_managed_config", checked_write),
+        patch("gravityroute.config.loader.atomic_write_managed_config", checked_write),
         ThreadPoolExecutor(max_workers=8) as executor,
     ):
         list(executor.map(write, range(8120, 8128)))
@@ -129,7 +129,7 @@ def test_atomic_commit_waits_for_an_open_snapshot_reader(
 ) -> None:
     store = ManagedConfigStore()
     store.initialize()
-    store.commit({"AR_CONFIG_SCHEMA": "1", "PORT": "8123"})
+    store.commit({"GR_CONFIG_SCHEMA": "1", "PORT": "8123"})
     opened, release = threading.Event(), threading.Event()
     original_open = io.open
     reader_thread = None
@@ -162,7 +162,7 @@ def test_atomic_commit_waits_for_an_open_snapshot_reader(
         try:
             assert opened.wait(5)
             writer = executor.submit(
-                store.commit, {"AR_CONFIG_SCHEMA": "1", "PORT": "8124"}
+                store.commit, {"GR_CONFIG_SCHEMA": "1", "PORT": "8124"}
             )
             with pytest.raises(TimeoutError):
                 writer.result(timeout=0.1)

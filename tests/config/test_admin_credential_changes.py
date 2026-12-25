@@ -5,12 +5,12 @@ from collections.abc import Mapping
 import pytest
 from pydantic import SecretStr
 
-from anyroute.config.admin.persistence import (
+from gravityroute.config.admin.persistence import (
     prepare_admin_update,
 )
-from anyroute.config.admin.values import MASKED_SECRET, load_config_response
-from anyroute.config.loader import ManagedConfigSnapshot, ManagedConfigStore
-from anyroute.config.settings import Settings
+from gravityroute.config.admin.values import MASKED_SECRET, load_config_response
+from gravityroute.config.loader import ManagedConfigSnapshot, ManagedConfigStore
+from gravityroute.config.settings import Settings
 from tests.config.credential_support import credential_edit
 from tests.wire_payload import object_payload
 

@@ -4,11 +4,11 @@ import asyncio
 
 import pytest
 
-from anyroute.providers.admission import (
+from gravityroute.providers.admission import (
     ProviderExecution,
     ProviderOperationKind,
 )
-from anyroute.providers.recovery_errors import ProviderRecoveryExhausted
+from gravityroute.providers.recovery_errors import ProviderRecoveryExhausted
 from tests.providers.test_provider_admission import _controller, _open, _status_error
 
 

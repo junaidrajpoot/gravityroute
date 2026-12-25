@@ -91,12 +91,12 @@ def check_packaging(head: str) -> None:
         "project"
     ]
     if (
-        project["name"] != "anyroute"
+        project["name"] != "gravityroute"
         or "version" in project
         or "version" not in project.get("dynamic", [])
     ):
         raise ValueError(
-            "AnyRoute must declare a dynamic version without project.version"
+            "GravityRoute must declare a dynamic version without project.version"
         )
     packages: list[_LockedPackage] = tomllib.loads(git("show", f"{head}:uv.lock"))[
         "package"
@@ -104,11 +104,11 @@ def check_packaging(head: str) -> None:
     roots = [
         p
         for p in packages
-        if p["name"] == "anyroute" and p.get("source") == {"editable": "."}
+        if p["name"] == "gravityroute" and p.get("source") == {"editable": "."}
     ]
     if len(roots) != 1 or "version" in roots[0]:
         raise ValueError(
-            "uv.lock must have one editable AnyRoute package without a version"
+            "uv.lock must have one editable GravityRoute package without a version"
         )
 
 

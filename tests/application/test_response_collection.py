@@ -1,9 +1,9 @@
 import pytest
 
-from anyroute.application.response_collection import collect_response
-from anyroute.core.failures import ExecutionFailure
-from anyroute.core.stream_delivery import current_stream_delivery
-from anyroute.core.stream_output import StreamOutput
+from gravityroute.application.response_collection import collect_response
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.core.stream_delivery import current_stream_delivery
+from gravityroute.core.stream_output import StreamOutput
 
 
 @pytest.mark.asyncio

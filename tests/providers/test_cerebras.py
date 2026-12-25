@@ -4,9 +4,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from anyroute.config.provider_catalog import CEREBRAS_DEFAULT_BASE
-from anyroute.providers.base import ProviderConfig
-from anyroute.providers.openai_chat import OpenAIChatProvider
+from gravityroute.config.provider_catalog import CEREBRAS_DEFAULT_BASE
+from gravityroute.providers.base import ProviderConfig
+from gravityroute.providers.openai_chat import OpenAIChatProvider
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
@@ -74,7 +74,7 @@ def cerebras_provider(cerebras_config: ProviderConfig):
 
 def test_init(cerebras_config: ProviderConfig) -> None:
     """Test provider initialization."""
-    with patch("anyroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
+    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
         provider = profiled_provider(
             "cerebras", cerebras_config, admission=immediate_admission()
         )
@@ -161,7 +161,7 @@ def test_build_request_body_remaps_max_tokens_preserves_message_name(
 ) -> None:
     """Cerebras does not strip message ``name``; ``max_tokens`` maps to completion field."""
     with patch(
-        "anyroute.providers.openai_chat.request_policy.build_base_request_body"
+        "gravityroute.providers.openai_chat.request_policy.build_base_request_body"
     ) as mock_convert:
         mock_convert.return_value = {
             "model": "llama3.1-8b",
@@ -182,7 +182,7 @@ def test_build_request_body_prefers_existing_max_completion_tokens(
     cerebras_provider: OpenAIChatProvider,
 ) -> None:
     with patch(
-        "anyroute.providers.openai_chat.request_policy.build_base_request_body"
+        "gravityroute.providers.openai_chat.request_policy.build_base_request_body"
     ) as mock_convert:
         mock_convert.return_value = {
             "model": "llama3.1-8b",

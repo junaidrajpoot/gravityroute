@@ -14,10 +14,10 @@ def test_api_bearer_auth_contract_e2e(
 ) -> None:
     token = "product-smoke-token"
     home = tmp_path / "home"
-    env_file = home / ".anyroute" / ".env"
+    env_file = home / ".gravityroute" / ".env"
     env_file.parent.mkdir(parents=True)
     env_file.write_text(
-        "AR_CONFIG_SCHEMA=1\n"
+        "GR_CONFIG_SCHEMA=1\n"
         "PROXY_AUTH_ENABLED=true\n"
         f'ANTHROPIC_AUTH_TOKEN="{token}"\n',
         encoding="utf-8",
@@ -29,7 +29,7 @@ def test_api_bearer_auth_contract_e2e(
             "HOME": str(home),
             "USERPROFILE": str(home),
         },
-        env_unset={"ANTHROPIC_AUTH_TOKEN", "PROXY_AUTH_ENABLED", "AR_ENV_FILE"},
+        env_unset={"ANTHROPIC_AUTH_TOKEN", "PROXY_AUTH_ENABLED", "GR_ENV_FILE"},
     ).run() as server:
         unauth = httpx.get(
             f"{server.base_url}/v1/models", timeout=smoke_config.timeout_s

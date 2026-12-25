@@ -11,20 +11,20 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from anyroute.api.app import create_app
-from anyroute.api.ports import ApiServices
-from anyroute.cli import commands, desktop
-from anyroute.cli.desktop import DesktopController
-from anyroute.cli.launchers import common
-from anyroute.config import paths
-from anyroute.config.loader import ManagedConfigSnapshot, ManagedConfigStore
-from anyroute.config.settings import Settings
-from anyroute.core.interprocess_lock import InterprocessFileLock
-from anyroute.providers.runtime import ProviderRuntime
-from anyroute.runtime.application import ApplicationRuntime, RestartCallback
-from anyroute.runtime.asgi import RuntimeASGIApp
-from anyroute.runtime.configuration import ConfigurationService
-from anyroute.runtime.provider_manager import ProviderRuntimeManager
+from gravityroute.api.app import create_app
+from gravityroute.api.ports import ApiServices
+from gravityroute.cli import commands, desktop
+from gravityroute.cli.desktop import DesktopController
+from gravityroute.cli.launchers import common
+from gravityroute.config import paths
+from gravityroute.config.loader import ManagedConfigSnapshot, ManagedConfigStore
+from gravityroute.config.settings import Settings
+from gravityroute.core.interprocess_lock import InterprocessFileLock
+from gravityroute.providers.runtime import ProviderRuntime
+from gravityroute.runtime.application import ApplicationRuntime, RestartCallback
+from gravityroute.runtime.asgi import RuntimeASGIApp
+from gravityroute.runtime.configuration import ConfigurationService
+from gravityroute.runtime.provider_manager import ProviderRuntimeManager
 from tests.web_tools_support import StubWebToolsClient
 from tests.wire_payload import object_payload, response_object
 
@@ -35,7 +35,7 @@ def test_harness_waits_through_owner_apply_restart(
     monkeypatch: pytest.MonkeyPatch, change_port: bool, owner_kind: str
 ) -> None:
     monkeypatch.setenv("HOST", "127.0.0.1")
-    monkeypatch.setenv("AR_OPEN_BROWSER", "0")
+    monkeypatch.setenv("GR_OPEN_BROWSER", "0")
     monkeypatch.delenv("PORT", raising=False)
     monkeypatch.delenv("LOG_LEVEL", raising=False)
     with socket.socket() as first, socket.socket() as second:
@@ -81,7 +81,7 @@ def test_harness_waits_through_owner_apply_restart(
             runtime,
         )
 
-    monkeypatch.setattr("anyroute.runtime.bootstrap.build_asgi_app", build)
+    monkeypatch.setattr("gravityroute.runtime.bootstrap.build_asgi_app", build)
     monkeypatch.setattr(commands, "kill_all_best_effort", lambda: None)
     monkeypatch.setattr(desktop, "config_dir_path", paths.config_dir_path)
     # Exercise both installed owner paths on every host without native tray code.
@@ -94,7 +94,7 @@ def test_harness_waits_through_owner_apply_restart(
     monkeypatch.setattr(common, "SERVER_STARTUP_POLL_SECONDS", 0.01)
 
     def unexpected_spawn(_env):
-        pytest.fail("The existing AnyRoute process must own its restart")
+        pytest.fail("The existing GravityRoute process must own its restart")
 
     monkeypatch.setattr(common, "_spawn_server", unexpected_spawn)
     restart_entered, release_restart = threading.Event(), threading.Event()
@@ -255,7 +255,7 @@ def test_supervised_http_apply_finishes_and_reconnects(
             runtime,
         )
 
-    monkeypatch.setattr("anyroute.runtime.bootstrap.build_asgi_app", build)
+    monkeypatch.setattr("gravityroute.runtime.bootstrap.build_asgi_app", build)
     monkeypatch.setattr(commands, "kill_all_best_effort", lambda: None)
     supervisor = commands.ServerSupervisor(console_logging=False)
     errors = []

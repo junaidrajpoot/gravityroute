@@ -5,10 +5,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from anyroute.config.provider_catalog import SAMBANOVA_DEFAULT_BASE
-from anyroute.core.reasoning import ReasoningEffort, ReasoningPolicy
-from anyroute.providers.base import ProviderConfig
-from anyroute.providers.openai_chat import OpenAIChatProvider
+from gravityroute.config.provider_catalog import SAMBANOVA_DEFAULT_BASE
+from gravityroute.core.reasoning import ReasoningEffort, ReasoningPolicy
+from gravityroute.providers.base import ProviderConfig
+from gravityroute.providers.openai_chat import OpenAIChatProvider
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
@@ -47,7 +47,7 @@ def test_default_base_url_constant() -> None:
 def test_init_uses_default_base_url_and_api_key(
     sambanova_config: ProviderConfig,
 ) -> None:
-    with patch("anyroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
+    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
         provider = profiled_provider(
             "sambanova", sambanova_config, admission=immediate_admission()
         )
@@ -60,7 +60,7 @@ def test_init_uses_default_base_url_and_api_key(
 def test_init_strips_trailing_slash(sambanova_config: ProviderConfig) -> None:
     config = replace(sambanova_config, base_url=f"{SAMBANOVA_DEFAULT_BASE}/")
 
-    with patch("anyroute.providers.openai_chat.client.AsyncOpenAI"):
+    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI"):
         provider = profiled_provider(
             "sambanova", config, admission=immediate_admission()
         )

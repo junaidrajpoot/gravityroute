@@ -10,11 +10,11 @@ import pytest
     ("module", "forbidden"),
     [
         (
-            "anyroute.cli.desktop",
+            "gravityroute.cli.desktop",
             ("uvicorn", "fastapi", "openai", "copilot", "tiktoken"),
         ),
         (
-            "anyroute.runtime.bootstrap",
+            "gravityroute.runtime.bootstrap",
             ("openai", "copilot", "tiktoken"),
         ),
     ],
@@ -37,9 +37,9 @@ assert not set({forbidden!r}).intersection(sys.modules), sorted(set({forbidden!r
 def test_local_endpoint_lookup_does_not_load_openai_sdk() -> None:
     script = """
 import sys
-from anyroute.config.loader import settings_from_env
-from anyroute.config.provider_catalog import PROVIDER_CATALOG
-from anyroute.runtime.provider_manager import local_api_base
+from gravityroute.config.loader import settings_from_env
+from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+from gravityroute.runtime.provider_manager import local_api_base
 
 settings = settings_from_env({})
 for descriptor in PROVIDER_CATALOG.values():
@@ -61,11 +61,11 @@ import asyncio
 import sys
 import threading
 from unittest.mock import MagicMock
-from anyroute.config.loader import settings_from_env
-from anyroute.providers.base import BaseProvider
-from anyroute.providers.runtime.runtime import create_provider
-from anyroute.providers.admission_policy import ProviderAdmissionLimits
-from anyroute.providers.admission_registry import ProviderAdmissionRegistry
+from gravityroute.config.loader import settings_from_env
+from gravityroute.providers.base import BaseProvider
+from gravityroute.providers.runtime.runtime import create_provider
+from gravityroute.providers.admission_policy import ProviderAdmissionLimits
+from gravityroute.providers.admission_registry import ProviderAdmissionRegistry
 
 async def main():
     loop = asyncio.get_running_loop()
@@ -74,7 +74,7 @@ async def main():
     importers = []
     class ImportSpy:
         def find_spec(self, name, path=None, target=None):
-            if name == "anyroute.providers.groq":
+            if name == "gravityroute.providers.groq":
                 importers.append(threading.get_ident())
     sys.meta_path.insert(0, ImportSpy())
     built_in = await create_provider("groq", settings_from_env({"GROQ_API_KEY": "test"}), registry, provider_loaders={})
@@ -112,7 +112,7 @@ def network_forbidden(*args, **kwargs):
 requests.get = network_forbidden
 with tempfile.TemporaryDirectory() as cache:
     os.environ["TIKTOKEN_CACHE_DIR"] = cache
-    from anyroute.core.token_estimation import initialize_token_estimation, estimate_text_tokens
+    from gravityroute.core.token_estimation import initialize_token_estimation, estimate_text_tokens
     encoder = initialize_token_estimation()
     assert encoder is not None
     assert estimate_text_tokens("hello world") == 2

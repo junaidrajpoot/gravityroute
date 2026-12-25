@@ -10,20 +10,20 @@ import pytest
 from openai import AsyncOpenAI
 from openai.types.chat import ChatCompletionChunk
 
-from anyroute.application.errors import InvalidRequestError
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.config.provider_catalog import ZENMUX_DEFAULT_BASE
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.history_replay import decode_replay
-from anyroute.core.model_capabilities import ModelInputModality
-from anyroute.core.reasoning import (
+from gravityroute.application.errors import InvalidRequestError
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.config.provider_catalog import ZENMUX_DEFAULT_BASE
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.history_replay import decode_replay
+from gravityroute.core.model_capabilities import ModelInputModality
+from gravityroute.core.reasoning import (
     ReasoningCapability,
     ReasoningEffort,
     ReasoningPolicy,
 )
-from anyroute.providers.model_listing import ModelListResponseError
-from anyroute.providers.openai_chat import OpenAIChatProvider
+from gravityroute.providers.model_listing import ModelListResponseError
+from gravityroute.providers.openai_chat import OpenAIChatProvider
 from tests.provider_calls import provider_call
 from tests.providers.support import (
     SDKStreamDouble,
@@ -466,7 +466,7 @@ async def test_model_catalog_uses_documented_endpoint_and_auth() -> None:
         return AsyncOpenAI(*args, **kwargs)
 
     with patch(
-        "anyroute.providers.openai_chat.client.AsyncOpenAI",
+        "gravityroute.providers.openai_chat.client.AsyncOpenAI",
         side_effect=build_client,
     ):
         provider = profiled_provider(

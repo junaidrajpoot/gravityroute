@@ -5,12 +5,12 @@ import time
 import pytest
 from playwright.sync_api import Dialog, Page, Route, expect
 
-from anyroute.application.connected_accounts import (
+from gravityroute.application.connected_accounts import (
     ConnectedAccountLoginMode,
     ConnectedAccountState,
     ConnectedAccountStatus,
 )
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.json_types import JsonObject
 from e2e.provider_support import api_key_input, open_provider
 from tests.wire_payload import object_payload, response_object
 
@@ -327,7 +327,7 @@ def test_connected_counts_and_modes_survive_apply_and_disconnect_independently(
     page.once("dialog", accept_disconnect)
     copilot.get_by_role("button", name="Disconnect", exact=True).click()
     expect(copilot.get_by_role("button", name="Connect", exact=True)).to_be_enabled()
-    assert confirmations == ["Disconnect this GitHub Copilot account from AnyRoute?"]
+    assert confirmations == ["Disconnect this GitHub Copilot account from GravityRoute?"]
     assert accounts.disconnected == ["github_copilot"]
     expect(connected.locator(".provider-title strong")).to_have_text(
         ["OpenAI / ChatGPT"]

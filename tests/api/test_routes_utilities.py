@@ -4,8 +4,8 @@ import pytest
 from fastapi.applications import FastAPI
 from fastapi.testclient import TestClient
 
-from anyroute.config.settings import Settings
-from anyroute.core.json_types import JsonObject
+from gravityroute.config.settings import Settings
+from gravityroute.core.json_types import JsonObject
 from tests.api.support import create_test_app
 from tests.wire_payload import object_payload, response_object, string_payload
 
@@ -56,14 +56,14 @@ def test_count_tokens_endpoint(client: TestClient) -> None:
         "messages": [{"role": "user", "content": "hello"}],
     }
 
-    with patch("anyroute.api.routes.get_token_count", return_value=5):
+    with patch("gravityroute.api.routes.get_token_count", return_value=5):
         response = client.post("/v1/messages/count_tokens", json=payload)
 
     assert response.status_code == 200
     assert response.json()["input_tokens"] == 5
 
 
-@pytest.mark.parametrize("prefix", ["", "anthropic/", "claude-3-ar-no-thinking/"])
+@pytest.mark.parametrize("prefix", ["", "anthropic/", "claude-3-gr-no-thinking/"])
 @pytest.mark.parametrize(
     "ref,target",
     [
@@ -81,8 +81,8 @@ def test_count_tokens_retired_model_uses_replacement(
         Settings(MODEL="groq/default", MODEL_OPUS="deepseek/opus")
     )
     with (
-        patch("anyroute.api.routes.get_token_count", return_value=5),
-        patch("anyroute.api.handlers.token_count.trace_event") as trace,
+        patch("gravityroute.api.routes.get_token_count", return_value=5),
+        patch("gravityroute.api.handlers.token_count.trace_event") as trace,
     ):
         response = TestClient(test_app).post(
             "/v1/messages/count_tokens",
@@ -110,7 +110,7 @@ def test_count_tokens_error_returns_500(client: TestClient) -> None:
     }
 
     with patch(
-        "anyroute.api.routes.get_token_count",
+        "gravityroute.api.routes.get_token_count",
         side_effect=RuntimeError("token error"),
     ):
         response = client.post("/v1/messages/count_tokens", json=payload)

@@ -9,9 +9,9 @@ import httpx
 import httpx2
 import pytest
 
-from anyroute.config.model_refs import ModelFallback
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.providers import admission, failure_reporting
+from gravityroute.config.model_refs import ModelFallback
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.providers import admission, failure_reporting
 from tests.api.test_delivered_stream_recovery import public_text, text_events
 from tests.api.test_four_protocol_matrix import ingress_request, matrix_app
 from tests.wire_payload import (

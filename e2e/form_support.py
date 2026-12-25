@@ -1,4 +1,4 @@
-"""Browser contracts for AnyRoute's advisory autofill opt-outs."""
+"""Browser contracts for GravityRoute's advisory autofill opt-outs."""
 
 from playwright.sync_api import Page
 

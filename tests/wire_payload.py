@@ -2,7 +2,7 @@
 
 from typing import Protocol, TypeGuard
 
-from anyroute.core.json_types import (
+from gravityroute.core.json_types import (
     JsonObject,
     JsonTree,
     JsonValue,

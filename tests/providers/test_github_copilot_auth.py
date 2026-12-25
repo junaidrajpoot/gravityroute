@@ -1,4 +1,4 @@
-"""AnyRoute opt-in and interactive login over isolated native-account test doubles."""
+"""GravityRoute opt-in and interactive login over isolated native-account test doubles."""
 
 import asyncio
 import json
@@ -10,15 +10,15 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from anyroute.application.connected_accounts import (
+from gravityroute.application.connected_accounts import (
     ConnectedAccountLoginMode,
     ConnectedAccountState,
 )
-from anyroute.application.errors import InvalidRequestError
-from anyroute.core.failures import ExecutionFailure
-from anyroute.providers.github_copilot.auth import CopilotAuthManager
-from anyroute.providers.github_copilot.login import DeviceChallenge
-from anyroute.providers.github_copilot.types import (
+from gravityroute.application.errors import InvalidRequestError
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.providers.github_copilot.auth import CopilotAuthManager
+from gravityroute.providers.github_copilot.login import DeviceChallenge
+from gravityroute.providers.github_copilot.types import (
     CopilotIdentity,
     CopilotUnavailable,
 )
@@ -212,7 +212,7 @@ async def test_login_timeout_cleans_up_and_reports_local_deadline(
     await manager.start_login(DEVICE)
     await settled(manager)
     assert exited.is_set() and not manager.is_connected()
-    assert "AnyRoute's time limit" in (manager.status().message or "")
+    assert "GravityRoute's time limit" in (manager.status().message or "")
     await manager.close()
 
 

@@ -10,14 +10,14 @@ from types import ModuleType
 import pytest
 from loguru import logger
 
-from anyroute.config import paths
-from anyroute.config.loader import ManagedConfigStore
-from anyroute.core.interprocess_lock import InterprocessFileLock
-from anyroute.providers.runtime import ProviderRuntime
-from anyroute.runtime.application import ApplicationRuntime
-from anyroute.runtime.configuration import ConfigurationService
-from anyroute.runtime.provider_manager import ProviderRuntimeManager
-from anyroute.runtime.retired_chat import remove_retired_chat_history
+from gravityroute.config import paths
+from gravityroute.config.loader import ManagedConfigStore
+from gravityroute.core.interprocess_lock import InterprocessFileLock
+from gravityroute.providers.runtime import ProviderRuntime
+from gravityroute.runtime.application import ApplicationRuntime
+from gravityroute.runtime.configuration import ConfigurationService
+from gravityroute.runtime.provider_manager import ProviderRuntimeManager
+from gravityroute.runtime.retired_chat import remove_retired_chat_history
 
 
 @pytest.fixture(autouse=True)
@@ -214,13 +214,13 @@ async def test_redirected_directory_is_left_untouched(
     outside = tmp_path / "outside"
     outside.mkdir()
     database = outside / "chat.db"
-    database.write_bytes(b"not owned by AnyRoute")
+    database.write_bytes(b"not owned by GravityRoute")
     try:
         (root / "chat").symlink_to(outside, target_is_directory=True)
     except OSError as exc:
         pytest.skip(f"Directory symlinks unavailable: {exc}")
     await _start_and_close()
-    assert database.read_bytes() == b"not owned by AnyRoute"
+    assert database.read_bytes() == b"not owned by GravityRoute"
     assert list(outside.iterdir()) == [database]
     assert any(
         "cleanup deferred: redirected directory" in entry for entry in cleanup_logs

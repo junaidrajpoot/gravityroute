@@ -4,7 +4,7 @@ import unicodedata
 
 from playwright.sync_api import Page
 
-from anyroute.core.tool_schema_patterns import translate_tool_schema_patterns
+from gravityroute.core.tool_schema_patterns import translate_tool_schema_patterns
 from tests.core.test_tool_schema_patterns import ARTIFACT_PATTERN
 from tests.wire_payload import object_payload, string_payload
 

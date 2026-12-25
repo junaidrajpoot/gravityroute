@@ -4,7 +4,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from anyroute.core.anthropic.sse import parse_sse_lines
+from gravityroute.core.anthropic.sse import parse_sse_lines
 from smoke.lib.config import SmokeConfig, auth_headers
 from smoke.lib.e2e import ConversationDriver, SmokeServerDriver, assert_product_stream
 
@@ -20,7 +20,7 @@ def test_nvidia_nim_vision_tool_result_e2e(smoke_config: SmokeConfig) -> None:
         pytest.skip("missing_env: NVIDIA_NIM_API_KEY is not configured")
     provider_model = smoke_config.nvidia_nim_vision_model()
     if provider_model is None:
-        pytest.skip("missing_env: AR_SMOKE_MODEL_NVIDIA_NIM_VISION is required")
+        pytest.skip("missing_env: GR_SMOKE_MODEL_NVIDIA_NIM_VISION is required")
 
     image_data = base64.b64encode(_FIXTURE.read_bytes()).decode("ascii")
     payload = {
@@ -89,7 +89,7 @@ def test_nvidia_nim_vision_function_output_e2e(smoke_config: SmokeConfig) -> Non
         pytest.skip("missing_env: NVIDIA_NIM_API_KEY is not configured")
     provider_model = smoke_config.nvidia_nim_vision_model()
     if provider_model is None:
-        pytest.skip("missing_env: AR_SMOKE_MODEL_NVIDIA_NIM_VISION is required")
+        pytest.skip("missing_env: GR_SMOKE_MODEL_NVIDIA_NIM_VISION is required")
 
     image_data = base64.b64encode(_FIXTURE.read_bytes()).decode("ascii")
     payload = {

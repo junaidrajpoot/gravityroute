@@ -5,7 +5,7 @@ from urllib.parse import urljoin
 import httpx
 import pytest
 
-from anyroute.config.provider_catalog import PROVIDER_CATALOG
+from gravityroute.config.provider_catalog import PROVIDER_CATALOG
 from tests.wire_payload import response_object
 
 LOCAL_PROVIDER_PROBE_TIMEOUT_S = 1.5

@@ -4,15 +4,15 @@ from copy import deepcopy
 
 import pytest
 
-from anyroute.api.response_streams import (
+from gravityroute.api.response_streams import (
     ManagedStreamingResponse,
     chat_sse_streaming_response,
     gemini_sse_streaming_response,
 )
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.chat_completions.request import ChatRequest
-from anyroute.core.gemini import GeminiRequest
-from anyroute.core.reasoning import ReasoningPolicy
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.chat_completions.request import ChatRequest
+from gravityroute.core.gemini import GeminiRequest
+from gravityroute.core.reasoning import ReasoningPolicy
 from tests.api.test_tool_call_buffer import _response
 from tests.provider_calls import provider_call
 from tests.providers.test_chat_translated_transport import _tool_names

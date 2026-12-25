@@ -1,4 +1,4 @@
-"""Local AnyRoute transport must never escape through an outbound proxy."""
+"""Local GravityRoute transport must never escape through an outbound proxy."""
 
 import threading
 from collections.abc import Generator
@@ -8,7 +8,7 @@ from typing import override
 
 import pytest
 
-from anyroute.cli.launchers.common import ensure_proxy_available
+from gravityroute.cli.launchers.common import ensure_proxy_available
 
 
 @contextmanager
@@ -45,8 +45,8 @@ def test_proxy_preflight_connects_directly_when_http_proxy_is_configured(
         monkeypatch.delenv("NO_PROXY", raising=False)
         monkeypatch.delenv("no_proxy", raising=False)
 
-        with _status_server(200) as (ar_url, ar_hits):
-            assert ensure_proxy_available(ar_url, env={}) is None
+        with _status_server(200) as (gr_url, gr_hits):
+            assert ensure_proxy_available(gr_url, env={}) is None
 
-    assert ar_hits == ["/health"]
+    assert gr_hits == ["/health"]
     assert forward_proxy_hits == []

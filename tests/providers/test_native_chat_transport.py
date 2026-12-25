@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from anyroute.core.chat_completions.request import ChatRequest
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.chat_completions.request import ChatRequest
+from gravityroute.core.json_types import JsonObject
 from tests.provider_calls import provider_call
 from tests.providers.test_history_transports import _harness
 

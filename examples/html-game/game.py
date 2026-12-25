@@ -309,7 +309,7 @@ class Report:
 def note_path(folder: Path) -> Path:
     """Where the choices of the user for this folder are remembered."""
     name = re.sub(r"\W+", "-", str(folder)).strip("-")[-120:]
-    return Path.home() / ".cache" / "anyroute-games" / f"{name}.txt"
+    return Path.home() / ".cache" / "gravityroute-games" / f"{name}.txt"
 
 
 def read_choices(folder: Path) -> list[str]:

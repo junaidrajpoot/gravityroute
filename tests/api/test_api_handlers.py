@@ -6,26 +6,26 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from anyroute.api.handlers import (
+from gravityroute.api.handlers import (
     MessagesHandler,
     ResponsesHandler,
     TokenCountHandler,
 )
-from anyroute.application.errors import InvalidRequestError
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.application.ports import ProviderCall
-from anyroute.config.settings import Settings
-from anyroute.core.anthropic.models import (
+from gravityroute.application.errors import InvalidRequestError
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.application.ports import ProviderCall
+from gravityroute.config.settings import Settings
+from gravityroute.core.anthropic.models import (
     Message,
     MessagesRequest,
     TokenCountRequest,
 )
-from anyroute.core.anthropic.streaming import format_sse_event
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.core.json_types import load_json_value
-from anyroute.core.openai_responses import OpenAIResponsesRequest
-from anyroute.core.reasoning import ReasoningPolicy
-from anyroute.core.stream_output import StreamOutput
+from gravityroute.core.anthropic.streaming import format_sse_event
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.json_types import load_json_value
+from gravityroute.core.openai_responses import OpenAIResponsesRequest
+from gravityroute.core.reasoning import ReasoningPolicy
+from gravityroute.core.stream_output import StreamOutput
 from tests.web_tools_support import StubWebToolsClient
 from tests.wire_payload import object_payload
 
@@ -547,7 +547,7 @@ async def test_messages_handler_normalizes_safety_classifier_policy(
         messages=[Message(role="user", content=_CLASSIFIER_USER)],
     )
 
-    with patch("anyroute.api.handlers.messages.trace_event") as trace_mock:
+    with patch("gravityroute.api.handlers.messages.trace_event") as trace_mock:
         response = await handler.create(request)
         assert isinstance(response, StreamingResponse)
         await _streaming_body_text(response)
@@ -559,10 +559,10 @@ async def test_messages_handler_normalizes_safety_classifier_policy(
     assert provider.requests[0].stop_sequences is None
     assert provider.requests[0].stop_sequences is None
     assert request.stop_sequences == [classifier_stop_sequence]
-    assert _trace_events(trace_mock, "anyroute.api.route.safety_classifier_policy") == [
+    assert _trace_events(trace_mock, "gravityroute.api.route.safety_classifier_policy") == [
         {
             "stage": "routing",
-            "event": "anyroute.api.route.safety_classifier_policy",
+            "event": "gravityroute.api.route.safety_classifier_policy",
             "source": "api",
             "model": "nvidia_nim/test-model",
             "classifier_stop_sequence": classifier_stop_sequence,
@@ -601,7 +601,7 @@ async def test_messages_handler_preserves_thinking_for_non_classifier() -> None:
         ],
     )
 
-    with patch("anyroute.api.handlers.messages.trace_event") as trace_mock:
+    with patch("gravityroute.api.handlers.messages.trace_event") as trace_mock:
         response = await handler.create(request)
         assert isinstance(response, StreamingResponse)
         await _streaming_body_text(response)
@@ -612,7 +612,7 @@ async def test_messages_handler_preserves_thinking_for_non_classifier() -> None:
     assert (
         _trace_events(
             trace_mock,
-            "anyroute.api.route.safety_classifier_policy",
+            "gravityroute.api.route.safety_classifier_policy",
         )
         == []
     )
@@ -631,7 +631,7 @@ async def test_messages_handler_tolerates_required_thinking_for_classifier() -> 
         web_tools=StubWebToolsClient(),
     )
     request = MessagesRequest(
-        model="claude-3-ar-no-thinking/nvidia_nim/test-model",
+        model="claude-3-gr-no-thinking/nvidia_nim/test-model",
         max_tokens=100,
         stream=True,
         system=_LEGACY_CLASSIFIER_SYSTEM,
@@ -639,7 +639,7 @@ async def test_messages_handler_tolerates_required_thinking_for_classifier() -> 
         messages=[Message(role="user", content=_CLASSIFIER_USER)],
     )
 
-    with patch("anyroute.api.handlers.messages.trace_event") as trace_mock:
+    with patch("gravityroute.api.handlers.messages.trace_event") as trace_mock:
         response = await handler.create(request)
         assert isinstance(response, StreamingResponse)
         await _streaming_body_text(response)
@@ -648,12 +648,12 @@ async def test_messages_handler_tolerates_required_thinking_for_classifier() -> 
     assert provider.stream_kwargs[0]["reasoning"] == ReasoningPolicy.prefer_off()
     assert provider.requests[0].stop_sequences is None
     assert request.stop_sequences == ["</block>"]
-    assert _trace_events(trace_mock, "anyroute.api.route.safety_classifier_policy") == [
+    assert _trace_events(trace_mock, "gravityroute.api.route.safety_classifier_policy") == [
         {
             "stage": "routing",
-            "event": "anyroute.api.route.safety_classifier_policy",
+            "event": "gravityroute.api.route.safety_classifier_policy",
             "source": "api",
-            "model": "claude-3-ar-no-thinking/nvidia_nim/test-model",
+            "model": "claude-3-gr-no-thinking/nvidia_nim/test-model",
             "classifier_stop_sequence": "</block>",
             "reasoning_changed": True,
             "stop_sequence_removed": True,
@@ -683,17 +683,17 @@ async def test_messages_handler_prefers_no_thinking_without_classifier_stop_hint
         messages=[Message(role="user", content=_CLASSIFIER_USER)],
     )
 
-    with patch("anyroute.api.handlers.messages.trace_event") as trace_mock:
+    with patch("gravityroute.api.handlers.messages.trace_event") as trace_mock:
         response = await handler.create(request)
         assert isinstance(response, StreamingResponse)
         await _streaming_body_text(response)
 
     assert provider.stream_kwargs[0]["reasoning"] == ReasoningPolicy.prefer_off()
     assert provider.requests[0].stop_sequences is None
-    assert _trace_events(trace_mock, "anyroute.api.route.safety_classifier_policy") == [
+    assert _trace_events(trace_mock, "gravityroute.api.route.safety_classifier_policy") == [
         {
             "stage": "routing",
-            "event": "anyroute.api.route.safety_classifier_policy",
+            "event": "gravityroute.api.route.safety_classifier_policy",
             "source": "api",
             "model": "nvidia_nim/test-model",
             "classifier_stop_sequence": "</severity>",
@@ -776,7 +776,7 @@ async def test_responses_handler_does_not_apply_safety_classifier_policy() -> No
         provider_resolver=AsyncMock(side_effect=resolve_provider),
     )
 
-    with patch("anyroute.api.handlers.messages.trace_event") as trace_mock:
+    with patch("gravityroute.api.handlers.messages.trace_event") as trace_mock:
         response = await handler.create(
             OpenAIResponsesRequest(
                 model="nvidia_nim/test-model",
@@ -793,7 +793,7 @@ async def test_responses_handler_does_not_apply_safety_classifier_policy() -> No
     assert (
         _trace_events(
             trace_mock,
-            "anyroute.api.route.safety_classifier_policy",
+            "gravityroute.api.route.safety_classifier_policy",
         )
         == []
     )
@@ -805,7 +805,7 @@ def test_token_count_handler_routes_and_counts_tokens() -> None:
         token_counter=lambda messages, system, tools: len(messages) + 41,
     )
 
-    with patch("anyroute.api.handlers.token_count.trace_event") as trace:
+    with patch("gravityroute.api.handlers.token_count.trace_event") as trace:
         response = handler.count(
             TokenCountRequest(
                 model="nvidia_nim/test-model",

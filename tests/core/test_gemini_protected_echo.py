@@ -5,27 +5,27 @@ from hashlib import sha256
 
 import pytest
 
-from anyroute.application.response_collection import WireProtocol
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.failures import ExecutionFailure
-from anyroute.core.gemini.errors import GeminiConversionError
-from anyroute.core.gemini.replay import (
+from gravityroute.application.response_collection import WireProtocol
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.core.gemini.errors import GeminiConversionError
+from gravityroute.core.gemini.replay import (
     CallReplay,
     ReplayBundle,
     decode_bundle,
     encode_bundle,
 )
-from anyroute.core.gemini.response import (
+from gravityroute.core.gemini.response import (
     GeminiOutput,
     GeminiResponseAccumulator,
 )
-from anyroute.core.history_replay import (
+from gravityroute.core.history_replay import (
     ReplayOrigin,
     ReplayRecord,
     prepare_history,
     readable_reasoning,
 )
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.json_types import JsonObject
 from tests.core.test_gemini_requests import build, request
 from tests.wire_payload import (
     array_payload,
@@ -169,7 +169,7 @@ def test_protected_ranges_cannot_exceed_verified_visible_text() -> None:
 def test_protected_pending_metadata_is_bounded_at_capture(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("anyroute.core.gemini.response.RECOVERY_RETENTION_BYTES", 100)
+    monkeypatch.setattr("gravityroute.core.gemini.response.RECOVERY_RETENTION_BYTES", 100)
     output = GeminiOutput("response", "model", include_thoughts=False)
     with pytest.raises(ExecutionFailure, match="retention limit"):
         output.capture(
@@ -187,7 +187,7 @@ def test_protected_pending_metadata_is_bounded_at_capture(
 def test_required_call_metadata_is_bounded_before_finish(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("anyroute.core.gemini.response.RECOVERY_RETENTION_BYTES", 100)
+    monkeypatch.setattr("gravityroute.core.gemini.response.RECOVERY_RETENTION_BYTES", 100)
     output = GeminiOutput("response", "model", include_thoughts=False)
     with pytest.raises(ExecutionFailure, match="retention limit"):
         output.capture_call(

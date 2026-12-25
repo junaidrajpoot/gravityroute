@@ -10,23 +10,23 @@ import pytest
 from fastapi.responses import JSONResponse
 from openai import AsyncOpenAI
 
-from anyroute.api.response_streams import (
+from gravityroute.api.response_streams import (
     ManagedStreamingResponse,
     bind_response_lifetime,
     gemini_sse_streaming_response,
 )
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.gemini.models import GeminiRequest
-from anyroute.core.gemini.replay import decode_bundle
-from anyroute.core.gemini.response import GeminiOutput, gemini_parts
-from anyroute.core.history_replay import readable_reasoning
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.core.reasoning import ReasoningPolicy
-from anyroute.core.stream_output import completed_output
-from anyroute.providers.anthropic_messages.transport import (
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.gemini.models import GeminiRequest
+from gravityroute.core.gemini.replay import decode_bundle
+from gravityroute.core.gemini.response import GeminiOutput, gemini_parts
+from gravityroute.core.history_replay import readable_reasoning
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.core.reasoning import ReasoningPolicy
+from gravityroute.core.stream_output import completed_output
+from gravityroute.providers.anthropic_messages.transport import (
     AnthropicMessagesTransport,
 )
-from anyroute.providers.deepseek.client import _PROFILE, DeepSeekChatBehavior
+from gravityroute.providers.deepseek.client import _PROFILE, DeepSeekChatBehavior
 from tests.api.test_delivered_stream_recovery import text_events
 from tests.api.test_recovery_reasoning import followed_by_text, reasoning_events
 from tests.api.test_response_streams import _serve

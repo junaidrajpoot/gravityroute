@@ -10,14 +10,14 @@ import httpx2
 import pytest
 from starlette.types import Message
 
-from anyroute.api.response_streams import (
+from gravityroute.api.response_streams import (
     ManagedStreamingResponse,
     anthropic_sse_streaming_response,
     bind_response_lifetime,
 )
-from anyroute.application.response_collection import WireProtocol
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.json_types import JsonObject, JsonValue
+from gravityroute.application.response_collection import WireProtocol
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.json_types import JsonObject, JsonValue
 from tests.api.test_delivered_stream_recovery import (
     assert_completed,
     public_text,

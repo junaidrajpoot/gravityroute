@@ -10,14 +10,14 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.types import Message
 
-from anyroute.config.model_refs import ModelFallback
-from anyroute.config.settings import Settings
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.stream_delivery import (
+from gravityroute.config.model_refs import ModelFallback
+from gravityroute.config.settings import Settings
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.stream_delivery import (
     StreamDeliveryState,
     bind_stream_delivery,
 )
-from anyroute.providers.admission import (
+from gravityroute.providers.admission import (
     ProviderAdmissionController,
     ProviderOperationKind,
 )
@@ -301,7 +301,7 @@ def test_count_generate_and_continue_native_tool_history_with_recovery() -> None
     body = {**count_body(), "max_tokens": 512, "stream": True}
     with TestClient(app) as client:
         with patch(
-            "anyroute.runtime.provider_manager.ProviderGenerationLease.resolve_provider",
+            "gravityroute.runtime.provider_manager.ProviderGenerationLease.resolve_provider",
             side_effect=AssertionError("local count"),
         ):
             initial_count = client.post("/v1/messages/count_tokens", json=body)
@@ -329,7 +329,7 @@ def test_count_generate_and_continue_native_tool_history_with_recovery() -> None
             ],
         }
         with patch(
-            "anyroute.runtime.provider_manager.ProviderGenerationLease.resolve_provider",
+            "gravityroute.runtime.provider_manager.ProviderGenerationLease.resolve_provider",
             side_effect=AssertionError("local count"),
         ):
             next_count = client.post("/v1/messages/count_tokens", json=continuation)
@@ -350,8 +350,8 @@ def test_count_generate_and_continue_native_tool_history_with_recovery() -> None
 @pytest.fixture(autouse=True)
 def _single_pass_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     """These tests pin one pass over the chain; long-job rounds are tested apart."""
-    from anyroute.application.model_fallback import runner
-    from anyroute.core.failures import ExecutionFailure
+    from gravityroute.application.model_fallback import runner
+    from gravityroute.core.failures import ExecutionFailure
 
     def never(_failure: ExecutionFailure) -> bool:
         return False

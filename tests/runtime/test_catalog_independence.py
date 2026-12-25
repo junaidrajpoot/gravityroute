@@ -8,19 +8,19 @@ import httpx
 import pytest
 import pytest_asyncio
 
-from anyroute.api.app import create_app
-from anyroute.api.ports import ApiServices
-from anyroute.application.errors import ApplicationUnavailableError
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.application.ports import ModelCatalogPort
-from anyroute.application.readiness import InitializationWait
-from anyroute.config.loader import ManagedConfigStore, settings_from_env
-from anyroute.core.gateway_model_ids import no_thinking_gateway_model_id
-from anyroute.providers.base import BaseProvider
-from anyroute.providers.runtime.runtime import ProviderRuntime
-from anyroute.runtime.application import ApplicationRuntime
-from anyroute.runtime.configuration import ConfigurationService
-from anyroute.runtime.provider_manager import ProviderRuntimeManager
+from gravityroute.api.app import create_app
+from gravityroute.api.ports import ApiServices
+from gravityroute.application.errors import ApplicationUnavailableError
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.application.ports import ModelCatalogPort
+from gravityroute.application.readiness import InitializationWait
+from gravityroute.config.loader import ManagedConfigStore, settings_from_env
+from gravityroute.core.gateway_model_ids import no_thinking_gateway_model_id
+from gravityroute.providers.base import BaseProvider
+from gravityroute.providers.runtime.runtime import ProviderRuntime
+from gravityroute.runtime.application import ApplicationRuntime
+from gravityroute.runtime.configuration import ConfigurationService
+from gravityroute.runtime.provider_manager import ProviderRuntimeManager
 from tests.runtime.catalog_support import finish_publication
 from tests.web_tools_support import StubWebToolsClient
 from tests.wire_payload import array_payload, object_payload, response_object
@@ -265,7 +265,7 @@ async def test_file_waiter_exit_preserves_owned_publication(
             with pytest.raises(asyncio.CancelledError):
                 await waiting
         else:
-            from anyroute.application.errors import ApplicationUnavailableError
+            from gravityroute.application.errors import ApplicationUnavailableError
 
             with pytest.raises(ApplicationUnavailableError, match="still starting"):
                 await waiting

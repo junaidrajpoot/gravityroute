@@ -5,14 +5,14 @@ from copy import deepcopy
 
 import pytest
 
-from anyroute.core.chat_completions.tool_calls import (
+from gravityroute.core.chat_completions.tool_calls import (
     ChatToolCallBuffer,
     CompletedChatBatch,
     CompletedChatCall,
 )
-from anyroute.core.failures import ExecutionFailure
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.core.tool_call_buffer import RetentionBudget, ToolBufferLimitError
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.core.tool_call_buffer import RetentionBudget, ToolBufferLimitError
 from tests.core.test_chat_tool_buffer import call, event
 from tests.wire_payload import array_payload, object_array, object_payload
 

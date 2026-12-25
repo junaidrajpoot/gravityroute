@@ -9,16 +9,16 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$PackageName = "anyroute"
-$ArHomeDirname = ".anyroute"
+$PackageName = "gravityroute"
+$ArHomeDirname = ".gravityroute"
 $ArCommands = @(
     # Every entry point, so installations are fully stopped and removed.
-    "ar-desktop",
-    "ar-server",
-    "ar-claude",
-    "ar-doctor",
-    "ar-update",
-    "anyroute"
+    "gr-desktop",
+    "gr-server",
+    "gr-claude",
+    "gr-doctor",
+    "gr-update",
+    "gravityroute"
 )
 $script:UvPath = ""
 $script:UvToolBin = ""
@@ -27,7 +27,7 @@ function Show-Usage {
     @"
 Usage: uninstall.ps1 [options]
 
-Removes the AnyRoute CC uv tool and deletes ~/.anyroute/ after removal is verified.
+Removes the GravityRoute uv tool and deletes ~/.gravityroute/ after removal is verified.
 Does not remove uv, Claude Code, RTK, Headroom, the uv-managed Python runtime, or shared PATH entries.
 
 Options:
@@ -131,7 +131,7 @@ function Assert-NoArProcessesRunning {
         }
     }
     if ($running.Count -gt 0) {
-        throw "AnyRoute CC is still running ($($running -join ', ')). Stop those processes, then rerun uninstall."
+        throw "GravityRoute is still running ($($running -join ', ')). Stop those processes, then rerun uninstall."
     }
 }
 
@@ -145,7 +145,7 @@ function Initialize-UvContext {
 
     $uvCommand = Get-ApplicationCommand "uv"
     if (-not $uvCommand) {
-        throw "uv is required to remove the AnyRoute CC tool. Install uv, then rerun this uninstaller; ~/.anyroute was not deleted."
+        throw "uv is required to remove the GravityRoute tool. Install uv, then rerun this uninstaller; ~/.gravityroute was not deleted."
     }
     $script:UvPath = $uvCommand.Source
 
@@ -156,11 +156,11 @@ function Initialize-UvContext {
         if (-not [string]::IsNullOrWhiteSpace($result.Output)) {
             [Console]::Error.WriteLine($result.Output)
         }
-        throw "Could not determine the uv tool bin directory (exit code $($result.ExitCode)); ~/.anyroute was not deleted."
+        throw "Could not determine the uv tool bin directory (exit code $($result.ExitCode)); ~/.gravityroute was not deleted."
     }
     $script:UvToolBin = $result.Output.Trim()
     if ([string]::IsNullOrWhiteSpace($script:UvToolBin)) {
-        throw "uv returned an empty tool bin directory; ~/.anyroute was not deleted."
+        throw "uv returned an empty tool bin directory; ~/.gravityroute was not deleted."
     }
 }
 
@@ -182,13 +182,13 @@ function Uninstall-FreeClaudeCode {
         return
     }
     if (Test-MissingUvToolError -Output $result.Output) {
-        Write-Host "AnyRoute CC uv tool is already absent; verifying its entry points."
+        Write-Host "GravityRoute uv tool is already absent; verifying its entry points."
         return
     }
     if (-not [string]::IsNullOrWhiteSpace($result.Output)) {
         [Console]::Error.WriteLine($result.Output)
     }
-    throw "uv tool uninstall $PackageName failed with exit code $($result.ExitCode); ~/.anyroute was not deleted."
+    throw "uv tool uninstall $PackageName failed with exit code $($result.ExitCode); ~/.gravityroute was not deleted."
 }
 
 function Disconnect-ArIntegrations {
@@ -196,19 +196,19 @@ function Disconnect-ArIntegrations {
         return
     }
     if ($DryRun) {
-        Write-Host "+ ar-doctor --disconnect-integrations"
+        Write-Host "+ gr-doctor --disconnect-integrations"
         return
     }
     $doctorPath = $null
     foreach ($extension in @(".exe", ".cmd", ".bat", "")) {
-        $candidate = Join-Path $script:UvToolBin "ar-doctor$extension"
+        $candidate = Join-Path $script:UvToolBin "gr-doctor$extension"
         if (Test-Path -LiteralPath $candidate -PathType Leaf) {
             $doctorPath = $candidate
             break
         }
     }
     if (-not $doctorPath) {
-        throw "AnyRoute's integration cleanup command is unavailable. Update AnyRoute first, or disconnect editor/app integrations manually and rerun with -KeepIntegrations. AnyRoute data was not deleted."
+        throw "GravityRoute's integration cleanup command is unavailable. Update GravityRoute first, or disconnect editor/app integrations manually and rerun with -KeepIntegrations. GravityRoute data was not deleted."
     }
     Write-Host "+ $(Format-Command -FilePath $doctorPath -Arguments @('--disconnect-integrations'))"
     $result = Invoke-NativeResult -FilePath $doctorPath -Arguments @("--disconnect-integrations")
@@ -216,13 +216,13 @@ function Disconnect-ArIntegrations {
         Write-Host $result.Output
     }
     if ($result.ExitCode -ne 0) {
-        throw "Editor/app integration cleanup failed. Correct the reported problem and retry. For older AnyRoute versions, update first or disconnect manually and rerun with -KeepIntegrations. AnyRoute and its data were not deleted."
+        throw "Editor/app integration cleanup failed. Correct the reported problem and retry. For older GravityRoute versions, update first or disconnect manually and rerun with -KeepIntegrations. GravityRoute and its data were not deleted."
     }
 }
 
 function Confirm-ArCommandsRemoved {
     if ($DryRun) {
-        Write-Host "+ verify all AnyRoute CC entry points are absent from the uv tool bin directory"
+        Write-Host "+ verify all GravityRoute entry points are absent from the uv tool bin directory"
         return
     }
 
@@ -237,7 +237,7 @@ function Confirm-ArCommandsRemoved {
         }
     }
     if ($remaining.Count -gt 0) {
-        throw "AnyRoute CC entry points remain after uv uninstall: $($remaining -join ', '); ~/.anyroute was not deleted."
+        throw "GravityRoute entry points remain after uv uninstall: $($remaining -join ', '); ~/.gravityroute was not deleted."
     }
 }
 
@@ -266,7 +266,7 @@ function Test-ArDesktopShortcutTarget {
     param([string] $TargetPath)
 
     foreach ($extension in @("", ".exe", ".cmd", ".bat", ".ps1")) {
-        $expectedTarget = Join-Path $script:UvToolBin "ar-desktop$extension"
+        $expectedTarget = Join-Path $script:UvToolBin "gr-desktop$extension"
         if (Test-EquivalentPath -Left $TargetPath -Right $expectedTarget) {
             return $true
         }
@@ -276,8 +276,8 @@ function Test-ArDesktopShortcutTarget {
 
 function Remove-ArDesktopShortcuts {
     $shortcutPaths = @(
-        (Join-Path $env:USERPROFILE "Desktop\AnyRoute CC.lnk"),
-        (Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\AnyRoute CC.lnk")
+        (Join-Path $env:USERPROFILE "Desktop\GravityRoute.lnk"),
+        (Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\GravityRoute.lnk")
     )
     $shell = New-Object -ComObject WScript.Shell
     foreach ($shortcutPath in $shortcutPaths) {
@@ -292,7 +292,7 @@ function Remove-ArDesktopShortcuts {
             $isArShortcut = $false
         }
         if (-not $isArShortcut) {
-            Write-Host "A shortcut not managed by AnyRoute CC exists at $shortcutPath; leaving it unchanged."
+            Write-Host "A shortcut not managed by GravityRoute exists at $shortcutPath; leaving it unchanged."
             continue
         }
         Write-Host "+ Remove-Item -LiteralPath $(Format-Argument $shortcutPath) -Force"
@@ -305,7 +305,7 @@ function Remove-ArDesktopShortcuts {
 function Purge-ArHome {
     $arHome = Join-Path $env:USERPROFILE $ArHomeDirname
     if (-not (Test-Path -LiteralPath $arHome)) {
-        Write-Host "No AnyRoute config directory at $arHome; skipping purge."
+        Write-Host "No GravityRoute config directory at $arHome; skipping purge."
         return
     }
 
@@ -323,7 +323,7 @@ function Purge-ArHome {
 
     Remove-Item -LiteralPath $arHome -Recurse -Force
     if (Test-Path -LiteralPath $arHome) {
-        throw "AnyRoute config directory still exists after deletion: $arHome"
+        throw "GravityRoute config directory still exists after deletion: $arHome"
     }
 }
 
@@ -336,28 +336,28 @@ if ($RemainingArgs.Count -gt 0) {
     throw "Unknown option: $($RemainingArgs -join ' ')"
 }
 if ([string]::IsNullOrWhiteSpace($env:USERPROFILE)) {
-    throw "USERPROFILE is not set; cannot locate AnyRoute CC data."
+    throw "USERPROFILE is not set; cannot locate GravityRoute data."
 }
 
-Write-Step "Checking for running AnyRoute CC processes"
+Write-Step "Checking for running GravityRoute processes"
 Assert-NoArProcessesRunning
 
-Write-Step "Locating the uv-managed AnyRoute CC installation"
+Write-Step "Locating the uv-managed GravityRoute installation"
 Initialize-UvContext
 
-Write-Step "Disconnecting AnyRoute editor/app integrations"
+Write-Step "Disconnecting GravityRoute editor/app integrations"
 Disconnect-ArIntegrations
 
-Write-Step "Removing the AnyRoute CC uv tool"
+Write-Step "Removing the GravityRoute uv tool"
 Uninstall-FreeClaudeCode
 
-Write-Step "Verifying AnyRoute CC entry points were removed"
+Write-Step "Verifying GravityRoute entry points were removed"
 Confirm-ArCommandsRemoved
 
-Write-Step "Removing AnyRoute CC desktop shortcuts"
+Write-Step "Removing GravityRoute desktop shortcuts"
 Remove-ArDesktopShortcuts
 
-Write-Step "Purging AnyRoute config and data from ~/.anyroute"
+Write-Step "Purging GravityRoute config and data from ~/.gravityroute"
 Purge-ArHome
 
 Write-Host ""
@@ -365,6 +365,6 @@ if ($DryRun) {
     Write-Host "Dry run complete. No changes were made."
 }
 else {
-    Write-Host "AnyRoute CC has been removed and verified."
+    Write-Host "GravityRoute has been removed and verified."
     Write-Host "uv, Claude Code, RTK, Headroom, the uv-managed Python runtime, and shared PATH entries were left installed."
 }

@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from anyroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.anthropic.models import MessagesRequest
 
 
 def make_messages_request(

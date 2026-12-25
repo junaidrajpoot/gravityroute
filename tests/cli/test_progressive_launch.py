@@ -17,13 +17,13 @@ import pytest
 import uvicorn
 from fastapi import FastAPI
 
-from anyroute.cli import commands
-from anyroute.cli.desktop import DesktopController
-from anyroute.cli.server_socket import ServerSockets
-from anyroute.cli.uvicorn_server import RuntimeServer
-from anyroute.config.settings import Settings
-from anyroute.core.interprocess_lock import InterprocessFileLock
-from anyroute.core.json_types import JsonObject
+from gravityroute.cli import commands
+from gravityroute.cli.desktop import DesktopController
+from gravityroute.cli.server_socket import ServerSockets
+from gravityroute.cli.uvicorn_server import RuntimeServer
+from gravityroute.config.settings import Settings
+from gravityroute.core.interprocess_lock import InterprocessFileLock
+from gravityroute.core.json_types import JsonObject
 from tests.assertions import record_extra
 
 
@@ -33,7 +33,7 @@ def browser_workers(monkeypatch: pytest.MonkeyPatch):
     start = threading.Thread.start
 
     def track_start(thread: threading.Thread):
-        if thread.name == "ar-open-admin-browser":
+        if thread.name == "gr-open-admin-browser":
             workers.append(thread)
         start(thread)
 
@@ -57,7 +57,7 @@ def test_listeners_remain_exclusive_until_owner_closes() -> None:
 def test_partial_address_failure_closes_every_reserved_socket(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from anyroute.cli import server_socket
+    from gravityroute.cli import server_socket
 
     listeners = [MagicMock(), MagicMock()]
     listeners[1].bind.side_effect = OSError(errno.EADDRINUSE, "busy")
@@ -209,13 +209,13 @@ def test_browser_warning_retains_owning_instance_after_server_exit(
                 assert not tray.is_alive()
             assert entered.wait(2)
 
-    monkeypatch.setattr("anyroute.runtime.bootstrap.build_asgi_app", build)
+    monkeypatch.setattr("gravityroute.runtime.bootstrap.build_asgi_app", build)
 
     def replace_Config(*args: object, **kwargs: object):
         return None
 
     monkeypatch.setattr(uvicorn, "Config", replace_Config)
-    monkeypatch.setattr("anyroute.cli.uvicorn_server.RuntimeServer", Server)
+    monkeypatch.setattr("gravityroute.cli.uvicorn_server.RuntimeServer", Server)
     monkeypatch.setattr(commands.webbrowser, "open", browser)
     try:
         for _ in range(2):
@@ -236,17 +236,17 @@ def test_browser_warning_retains_owning_instance_after_server_exit(
 @pytest.mark.parametrize(
     ("occupant", "expected"),
     [
-        ("running", "AnyRoute is already running on port 8462. Use it at http://"),
-        ("stopping", "The AnyRoute instance on port 8462 is still stopping."),
-        ("other", "port 8462 is already in use by another program"),
-        ("not_found", "port 8462 is already in use by another program"),
+        ("running", "GravityRoute is already running on port 8463. Use it at http://"),
+        ("stopping", "The GravityRoute instance on port 8463 is still stopping."),
+        ("other", "port 8463 is already in use by another program"),
+        ("not_found", "port 8463 is already in use by another program"),
         (
             "forbidden",
-            "port 8462 is already in use. If AnyRoute is not already running",
+            "port 8463 is already in use. If GravityRoute is not already running",
         ),
         (
             "unreachable",
-            "port 8462 is already in use. If AnyRoute is not already running",
+            "port 8463 is already in use. If GravityRoute is not already running",
         ),
     ],
 )
@@ -309,7 +309,7 @@ def test_terminal_serve_reports_other_startup_errors_unchanged(
         commands.serve()
 
     assert exited.value.code == 1
-    assert "Could not start AnyRoute: [Errno" in caplog.text
+    assert "Could not start GravityRoute: [Errno" in caplog.text
     request.assert_not_called()
 
 
@@ -383,10 +383,10 @@ def test_browser_thread_start_failure_does_not_fail_fcc(
 def _run_browser_shutdown_probe(
     mode: str, outcome: str, directory: str, setup_delay: str = "0"
 ):
-    """Run real AnyRoute lifecycle owners with only OS/browser/server dependencies faked."""
-    from anyroute.cli import desktop, uvicorn_server
-    from anyroute.config import paths
-    from anyroute.runtime import bootstrap
+    """Run real GravityRoute lifecycle owners with only OS/browser/server dependencies faked."""
+    from gravityroute.cli import desktop, uvicorn_server
+    from gravityroute.config import paths
+    from gravityroute.runtime import bootstrap
 
     print("probe: setup", flush=True)
     entered = threading.Event()
@@ -476,7 +476,7 @@ def _run_browser_shutdown_probe(
         assert supervisor.status is commands.ServerStatus.STOPPED
     else:
         # Keep a real existing listener and (for desktop reuse) its singleton lock.
-        from anyroute.core.interprocess_lock import InterprocessFileLock
+        from gravityroute.core.interprocess_lock import InterprocessFileLock
 
         with ServerSockets.reserve("127.0.0.1", 0) as owner:
             settings = Settings.model_validate(
@@ -539,12 +539,12 @@ def _run_browser_shutdown_probe(
             finally:
                 lock.release()
     patcher.undo()
-    print("AnyRoute exited while preserving its resource ownership", flush=True)
+    print("GravityRoute exited while preserving its resource ownership", flush=True)
 
 
 @pytest.mark.parametrize("mode", ["server", "desktop"])
 @pytest.mark.parametrize("outcome", ["automatic", "tray"])
-def test_owned_ar_process_exits_with_stalled_browser(
+def test_owned_gr_process_exits_with_stalled_browser(
     tmp_path: Path, mode: str, outcome: str
 ) -> None:
     _assert_browser_probe_exits(tmp_path, mode, outcome)
@@ -587,7 +587,7 @@ def _assert_browser_probe_exits(
         check=False,
     )
     assert completed.returncode == 0, completed.stdout + completed.stderr
-    assert "AnyRoute exited while preserving its resource ownership" in completed.stdout
+    assert "GravityRoute exited while preserving its resource ownership" in completed.stdout
 
 
 def test_external_probe_is_cancelled_before_any_request(

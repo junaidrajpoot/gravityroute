@@ -3,7 +3,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from fastapi import HTTPException, Request
 
-from anyroute.api.dependencies import (
+from gravityroute.api.dependencies import (
     app_services,
     get_services,
     get_settings,
@@ -11,17 +11,17 @@ from anyroute.api.dependencies import (
     require_proxy_auth,
     resolve_provider,
 )
-from anyroute.api.ports import ApiServices
-from anyroute.application.errors import ApplicationUnavailableError
-from anyroute.application.ports import RequestRuntimeLease
-from anyroute.config.settings import Settings
+from gravityroute.api.ports import ApiServices
+from gravityroute.application.errors import ApplicationUnavailableError
+from gravityroute.application.ports import RequestRuntimeLease
+from gravityroute.config.settings import Settings
 from tests.api.support import create_test_app
 
 
 def _request(
     *,
     headers: dict[str, str],
-    token: str = "anyroute",
+    token: str = "gravityroute",
     enabled: bool = True,
 ) -> tuple[Request, Settings]:
     request = Request(
@@ -67,7 +67,7 @@ def test_get_settings_reads_current_request_runtime_settings() -> None:
         Settings.model_construct(
             model="deepseek/test-model",
             proxy_auth_enabled=False,
-            proxy_auth_token="anyroute",
+            proxy_auth_token="gravityroute",
         )
     )
 
@@ -81,7 +81,7 @@ async def test_resolve_provider_uses_retained_lease_and_logs_first_initializatio
     provider = MagicMock()
     lease = _lease(provider=provider)
 
-    with patch("anyroute.api.dependencies.logger.info") as log_info:
+    with patch("gravityroute.api.dependencies.logger.info") as log_info:
         result = await resolve_provider("nvidia_nim", lease=lease)
 
     assert result is provider
@@ -94,7 +94,7 @@ async def test_resolve_provider_skips_initialization_log_for_cached_provider() -
     lease = _lease()
     lease.is_provider_cached.return_value = True
 
-    with patch("anyroute.api.dependencies.logger.info") as log_info:
+    with patch("gravityroute.api.dependencies.logger.info") as log_info:
         await resolve_provider("nvidia_nim", lease=lease)
 
     log_info.assert_not_called()

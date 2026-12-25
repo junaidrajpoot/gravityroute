@@ -3,7 +3,7 @@ requires = ["hatchling", "hatch-vcs>=0.5.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "anyroute"
+name = "gravityroute"
 dynamic = ["version"]
 description = "Use Claude Code free with OpenRouter, NVIDIA NIM, Gemini and 60+ providers: map Fable 5.2, Opus 5.6, Sonnet 5.6, GPT 6 Astra and GPT 6 Luna to any model, with auto fallback and a 1M context window"
 keywords = [
@@ -43,25 +43,25 @@ dependencies = [
 ]
 
 [project.scripts]
-ar-server = "anyroute.cli.entrypoints:serve"
-ar-doctor = "anyroute.cli.entrypoints:doctor"
-ar-claude = "anyroute.cli.launchers.claude:launch"
+gr-server = "gravityroute.cli.entrypoints:serve"
+gr-doctor = "gravityroute.cli.entrypoints:doctor"
+gr-claude = "gravityroute.cli.launchers.claude:launch"
 
 [project.gui-scripts]
-ar-desktop = "anyroute.cli.desktop_entrypoint:launch"
+gr-desktop = "gravityroute.cli.desktop_entrypoint:launch"
 
 [tool.hatch.version]
 source = "vcs"
 
 [tool.hatch.build]
-artifacts = ["src/anyroute/assets/macos/ar-desktop-*"]
+artifacts = ["src/gravityroute/assets/macos/gr-desktop-*"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/anyroute"]
+packages = ["src/gravityroute"]
 
 [tool.hatch.build.targets.wheel.shared-scripts]
-"scripts/update/ar-update" = "ar-update"
-"scripts/update/ar-update.cmd" = "ar-update.cmd"
+"scripts/update/gr-update" = "gr-update"
+"scripts/update/gr-update.cmd" = "gr-update.cmd"
 
 [tool.uv]
 required-version = ">=0.13.7"
@@ -111,7 +111,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["anyroute", "smoke"]
+known-first-party = ["gravityroute", "smoke"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -137,7 +137,7 @@ markers = [
     "cli: CLI integration checks",
     "clients: client compatibility checks",
     "contract: deterministic feature contract checks",
-    "smoke_target(name): route a smoke test behind AR_SMOKE_TARGETS",
+    "smoke_target(name): route a smoke test behind GR_SMOKE_TARGETS",
     "xdist_group(name): group smoke provider items under pytest-xdist --dist=loadgroup",
 ]
 

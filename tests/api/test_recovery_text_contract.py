@@ -8,18 +8,18 @@ import pytest
 from openai import AsyncOpenAI
 from pydantic import BaseModel, ConfigDict
 
-from anyroute.application.response_collection import WireProtocol
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.anthropic.passthrough import NativeMessagesRequest
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.core.openai_responses import OpenAIResponsesRequest
-from anyroute.core.reasoning import ReasoningPolicy
-from anyroute.providers.anthropic_messages.transport import (
+from gravityroute.application.response_collection import WireProtocol
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.anthropic.passthrough import NativeMessagesRequest
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.core.openai_responses import OpenAIResponsesRequest
+from gravityroute.core.reasoning import ReasoningPolicy
+from gravityroute.providers.anthropic_messages.transport import (
     AnthropicMessagesTransport,
 )
-from anyroute.providers.openai_chat.provider import OpenAIChatProvider
-from anyroute.providers.openai_responses.transport import (
+from gravityroute.providers.openai_chat.provider import OpenAIChatProvider
+from gravityroute.providers.openai_responses.transport import (
     OpenAIResponsesTransport,
 )
 from tests.api.test_delivered_stream_recovery import (

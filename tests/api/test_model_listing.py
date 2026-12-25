@@ -2,13 +2,13 @@ import pytest
 from fastapi.applications import FastAPI
 from fastapi.testclient import TestClient
 
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.application.routing import ModelRouter
-from anyroute.config.custom_providers import CustomProviderDefinition
-from anyroute.config.loader import settings_from_env
-from anyroute.config.model_refs import ModelFallback
-from anyroute.config.settings import Settings
-from anyroute.core.model_capabilities import ModelInputModality
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.application.routing import ModelRouter
+from gravityroute.config.custom_providers import CustomProviderDefinition
+from gravityroute.config.loader import settings_from_env
+from gravityroute.config.model_refs import ModelFallback
+from gravityroute.config.settings import Settings
+from gravityroute.core.model_capabilities import ModelInputModality
 from tests.api.support import create_test_app, provider_manager_for_app
 from tests.wire_payload import (
     array_payload,
@@ -37,11 +37,11 @@ def _settings(
             "MODEL_HAIKU": model_haiku,
             "MODEL_FALLBACKS": model_fallbacks,
             "PROXY_AUTH_ENABLED": False,
-            "ANTHROPIC_AUTH_TOKEN": "anyroute",
+            "ANTHROPIC_AUTH_TOKEN": "gravityroute",
             "DEEPSEEK_API_KEY": "deepseek-key",
             "OPENROUTER_API_KEY": "open-router-key",
             "WAFER_API_KEY": "wafer-key",
-            "AR_CUSTOM_PROVIDERS": custom_providers,
+            "GR_CUSTOM_PROVIDERS": custom_providers,
         }
     )
 
@@ -121,7 +121,7 @@ def test_sorted_catalog_retains_an_explicit_no_thinking_server_default(
         "open_router/Zulu",
         "wafer/z-fallback",
     ]
-    assert payload["default_model_id"] == "claude-3-ar-no-thinking/open_router/Zulu"
+    assert payload["default_model_id"] == "claude-3-gr-no-thinking/open_router/Zulu"
     assert payload["first_id"] == "deepseek/a-fallback"
     assert payload["last_id"] == "wafer/z-fallback"
     assert settings.model_fallbacks == (
@@ -150,11 +150,11 @@ def test_models_list_includes_configured_refs_cached_provider_models_and_aliases
     assert ids[0] == "claude-fable-5-2"
     assert [model_id for model_id in ids if "/" in string_payload(model_id)] == [
         "anthropic/deepseek/deepseek-chat",
-        "claude-3-ar-no-thinking/deepseek/deepseek-chat",
+        "claude-3-gr-no-thinking/deepseek/deepseek-chat",
         "anthropic/open_router/anthropic/claude-opus",
-        "claude-3-ar-no-thinking/open_router/anthropic/claude-opus",
+        "claude-3-gr-no-thinking/open_router/anthropic/claude-opus",
         "anthropic/open_router/meta/llama-3.3",
-        "claude-3-ar-no-thinking/open_router/meta/llama-3.3",
+        "claude-3-gr-no-thinking/open_router/meta/llama-3.3",
     ]
     assert ids.count("anthropic/deepseek/deepseek-chat") == 1
     assert ids.count("anthropic/open_router/anthropic/claude-opus") == 1
@@ -167,7 +167,7 @@ def test_models_list_includes_configured_refs_cached_provider_models_and_aliases
         == "open_router/meta/llama-3.3"
     )
     assert (
-        display_names["claude-3-ar-no-thinking/open_router/meta/llama-3.3"]
+        display_names["claude-3-gr-no-thinking/open_router/meta/llama-3.3"]
         == "open_router/meta/llama-3.3 (no thinking)"
     )
     assert "claude-sonnet-5-5" in ids
@@ -215,11 +215,11 @@ def test_claude_models_use_custom_provider_display_name_without_changing_ids() -
     assert object_payload(rows[f"anthropic/{model_ref}"])["display_name"] == (
         "Phoenix/deepseek-v4.1-flash"
     )
-    assert object_payload(rows[f"claude-3-ar-no-thinking/{model_ref}"])[
+    assert object_payload(rows[f"claude-3-gr-no-thinking/{model_ref}"])[
         "display_name"
     ] == ("Phoenix/deepseek-v4.1-flash (no thinking)")
     plain_ref = f"{provider_id}/deepseek-plain"
-    assert object_payload(rows[f"claude-3-ar-no-thinking/{plain_ref}"])[
+    assert object_payload(rows[f"claude-3-gr-no-thinking/{plain_ref}"])[
         "display_name"
     ] == ("Phoenix/deepseek-plain (no thinking)")
 
@@ -244,9 +244,9 @@ def test_models_list_uses_thinking_metadata_for_cached_models() -> None:
         for item in array_payload(response_object(response)["data"])
     ]
     assert "anthropic/open_router/reasoning-model" in ids
-    assert "claude-3-ar-no-thinking/open_router/reasoning-model" in ids
+    assert "claude-3-gr-no-thinking/open_router/reasoning-model" in ids
     assert "anthropic/open_router/plain-model" not in ids
-    assert "claude-3-ar-no-thinking/open_router/plain-model" in ids
+    assert "claude-3-gr-no-thinking/open_router/plain-model" in ids
 
 
 def test_models_list_uses_cached_metadata_for_configured_refs() -> None:
@@ -269,7 +269,7 @@ def test_models_list_uses_cached_metadata_for_configured_refs() -> None:
         for item in array_payload(response_object(response)["data"])
     ]
     assert "anthropic/open_router/plain-model" not in ids
-    assert ids[-1] == "claude-3-ar-no-thinking/open_router/plain-model"
+    assert ids[-1] == "claude-3-gr-no-thinking/open_router/plain-model"
 
 
 def test_models_list_includes_cached_wafer_models() -> None:
@@ -289,9 +289,9 @@ def test_models_list_includes_cached_wafer_models() -> None:
         for item in array_payload(response_object(response)["data"])
     ]
     assert "anthropic/wafer/DeepSeek-V4-Pro" in ids
-    assert "claude-3-ar-no-thinking/wafer/DeepSeek-V4-Pro" in ids
+    assert "claude-3-gr-no-thinking/wafer/DeepSeek-V4-Pro" in ids
     assert "anthropic/wafer/MiniMax-M2.7" in ids
-    assert "claude-3-ar-no-thinking/wafer/MiniMax-M2.7" in ids
+    assert "claude-3-gr-no-thinking/wafer/MiniMax-M2.7" in ids
 
 
 def test_models_list_includes_fallback_refs_without_cached_discovery() -> None:
@@ -311,7 +311,7 @@ def test_models_list_includes_fallback_refs_without_cached_discovery() -> None:
         for item in array_payload(response_object(response)["data"])
     ]
     assert "anthropic/wafer/DeepSeek-V4-Pro" in ids
-    assert "claude-3-ar-no-thinking/wafer/DeepSeek-V4-Pro" in ids
+    assert "claude-3-gr-no-thinking/wafer/DeepSeek-V4-Pro" in ids
 
 
 def test_models_list_works_with_empty_discovery_catalog() -> None:
@@ -327,9 +327,9 @@ def test_models_list_works_with_empty_discovery_catalog() -> None:
     assert ids[0] == "claude-fable-5-2"
     assert [model_id for model_id in ids if "/" in string_payload(model_id)] == [
         "anthropic/deepseek/deepseek-chat",
-        "claude-3-ar-no-thinking/deepseek/deepseek-chat",
+        "claude-3-gr-no-thinking/deepseek/deepseek-chat",
         "anthropic/open_router/anthropic/claude-opus",
-        "claude-3-ar-no-thinking/open_router/anthropic/claude-opus",
+        "claude-3-gr-no-thinking/open_router/anthropic/claude-opus",
     ]
     assert "claude-sonnet-5-5" in ids
 
@@ -350,7 +350,7 @@ def test_direct_model_views_exclude_claude_aliases_and_duplicate_variants() -> N
 
     assert [object_payload(row)["id"] for row in array_payload(messages["data"])] == [
         "deepseek/deepseek-chat",
-        "claude-3-ar-no-thinking/open_router/plain-model",
+        "claude-3-gr-no-thinking/open_router/plain-model",
         "open_router/reasoning-model",
     ]
     assert "claude-sonnet-5-5" not in {
@@ -363,7 +363,7 @@ def test_direct_model_views_exclude_claude_aliases_and_duplicate_variants() -> N
     assert array_payload(responses["data"])[0] == {
         "object": "model",
         "created": 0,
-        "owned_by": "anyroute",
+        "owned_by": "gravityroute",
         "created_at": "1970-01-01T00:00:00Z",
         "display_name": "deepseek/deepseek-chat",
         "id": "deepseek/deepseek-chat",

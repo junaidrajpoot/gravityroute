@@ -4,14 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from anyroute.core.json_types import JsonObject
-from anyroute.harnesses import (
+from gravityroute.core.json_types import JsonObject
+from gravityroute.harnesses import (
     claude_desktop_integration as desktop,
 )
-from anyroute.harnesses import (
+from gravityroute.harnesses import (
     claude_integration as claude,
 )
-from anyroute.harnesses import (
+from gravityroute.harnesses import (
     jetbrains_acp_integration as jetbrains,
 )
 from tests.fixture_parameters import fixture_parameter

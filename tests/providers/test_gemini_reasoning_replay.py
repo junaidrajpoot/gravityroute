@@ -6,10 +6,10 @@ import httpx2
 import pytest
 from openai import AsyncOpenAI
 
-from anyroute.core.gemini.replay import decode_bundle
-from anyroute.core.history_replay import readable_reasoning
-from anyroute.core.reasoning import ReasoningPolicy
-from anyroute.providers.deepseek.client import _PROFILE, DeepSeekChatBehavior
+from gravityroute.core.gemini.replay import decode_bundle
+from gravityroute.core.history_replay import readable_reasoning
+from gravityroute.core.reasoning import ReasoningPolicy
+from gravityroute.providers.deepseek.client import _PROFILE, DeepSeekChatBehavior
 from tests.provider_calls import provider_call
 from tests.providers.test_gemini_review_regressions import transport
 from tests.providers.test_gemini_transport import chat_response, collect, gemini_request

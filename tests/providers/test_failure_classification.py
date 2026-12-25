@@ -16,10 +16,10 @@ import httpx2
 import openai
 import pytest
 
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.providers.failure_classification import classify
-from anyroute.providers.failure_reporting import finalize_provider_failure
-from anyroute.providers.recovery_errors import (
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.providers.failure_classification import classify
+from gravityroute.providers.failure_reporting import finalize_provider_failure
+from gravityroute.providers.recovery_errors import (
     ProviderRecoveryExhausted,
     RetryableProviderProtocolError,
 )

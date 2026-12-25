@@ -1,9 +1,9 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from anyroute.config.loader import compose_settings_snapshot
-from anyroute.config.provider_catalog import PROVIDER_CATALOG
-from anyroute.providers.runtime.config import build_provider_config
+from gravityroute.config.loader import compose_settings_snapshot
+from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+from gravityroute.providers.runtime.config import build_provider_config
 from tests.api.support import create_test_app
 from tests.wire_payload import array_payload, object_payload, response_object
 

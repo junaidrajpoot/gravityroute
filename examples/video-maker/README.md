@@ -1,7 +1,7 @@
 # Make a short video from one idea
 
 Type an idea, and Claude Code plans the video. The page in this folder draws it and
-saves a vertical MP4 with music, 30 seconds to 3 minutes long. You need AnyRoute CC,
+saves a vertical MP4 with music, 30 seconds to 3 minutes long. You need GravityRoute,
 Claude Code, and Chrome or Edge. No FFmpeg and no editing app.
 
 One video can mix all of these:
@@ -22,13 +22,13 @@ One video can mix all of these:
 macOS (Terminal):
 
 ```bash
-mkdir -p ~/Downloads/my-video && cd ~/Downloads/my-video && curl -fsSLO "https://raw.githubusercontent.com/junaidrajpoot/anyroute/main/examples/video-maker/index.html" -O "https://raw.githubusercontent.com/junaidrajpoot/anyroute/main/examples/video-maker/save.py"
+mkdir -p ~/Downloads/my-video && cd ~/Downloads/my-video && curl -fsSLO "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/examples/video-maker/index.html" -O "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/examples/video-maker/save.py"
 ```
 
 Windows (PowerShell):
 
 ```powershell
-mkdir "$HOME\Downloads\my-video" -Force; cd "$HOME\Downloads\my-video"; irm "https://raw.githubusercontent.com/junaidrajpoot/anyroute/main/examples/video-maker/index.html" -OutFile index.html; irm "https://raw.githubusercontent.com/junaidrajpoot/anyroute/main/examples/video-maker/save.py" -OutFile save.py
+mkdir "$HOME\Downloads\my-video" -Force; cd "$HOME\Downloads\my-video"; irm "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/examples/video-maker/index.html" -OutFile index.html; irm "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/examples/video-maker/save.py" -OutFile save.py
 ```
 
 ## 2. Open the folder in Claude Code
@@ -115,7 +115,7 @@ your words and images into a video with a spoken voice.
   give every video its own folder.
 - **Claude stops early or keeps asking questions?** Press Stop and send: "Write all
   5 scenes into index.html now, with the Edit tool. Choose everything yourself and
-  do not ask me anything." Run `ar-update` if it says "Asking Failed".
+  do not ask me anything." Run `gr-update` if it says "Asking Failed".
 - **The page is blank or broken?** Claude may have replaced the whole file.
   Download the starter page again and start over: that is much faster than letting
   Claude rebuild it.

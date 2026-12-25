@@ -1430,7 +1430,7 @@ wheels = [
 ]
 
 [[package]]
-name = "anyroute"
+name = "gravityroute"
 source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },

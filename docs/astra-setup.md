@@ -2,7 +2,7 @@
 
 GPT 6.x Astra models plan with a large model, edit with a fast coder, look at
 screenshots natively and keep going for hours. You can get close to that with
-Claude Code and free models by giving each AnyRoute slot a **role**, ending
+Claude Code and free models by giving each GravityRoute slot a **role**, ending
 every chain with a provider that rarely runs out, and setting Claude Code up
 for long unattended runs.
 
@@ -39,7 +39,7 @@ NVIDIA NIM and OpenRouter, so it is rarely down at the same time.
 1. Create an API token with *Workers AI* access at
    [dash.cloudflare.com/profile/api-tokens](https://dash.cloudflare.com/profile/api-tokens),
    and copy your **Account ID** from the Cloudflare dashboard.
-2. In AnyRoute, open **Providers → Cloudflare**, add the token and the Account ID,
+2. In GravityRoute, open **Providers → Cloudflare**, add the token and the Account ID,
    and click **Save**.
 3. Add a Cloudflare model, for example
    `cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast`, as the **last** entry of
@@ -138,7 +138,7 @@ Then register it in `.claude/settings.json` (on Windows use `python` instead of
 To run a task unattended from a terminal, use headless mode:
 
 ```bash
-ar-claude -p "Migrate the API client to the new SDK. Follow PROGRESS.md."
+gr-claude -p "Migrate the API client to the new SDK. Follow PROGRESS.md."
 ```
 
 ## 5. Screenshots and rendered output

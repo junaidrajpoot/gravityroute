@@ -2,11 +2,11 @@
 
 import pytest
 
-from anyroute.application.errors import InvalidRequestError
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.anthropic.streaming import format_sse_event
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.core.json_types import JsonObject
+from gravityroute.application.errors import InvalidRequestError
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.anthropic.streaming import format_sse_event
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.json_types import JsonObject
 from tests.api.model_fallback_support import (
     ControlledFallbackProvider,
     execution_failure,

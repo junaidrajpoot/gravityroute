@@ -1,6 +1,6 @@
 """Safe connected-account capabilities preserve provider identity semantics."""
 
-from anyroute.application.connected_accounts import (
+from gravityroute.application.connected_accounts import (
     ConnectedAccountLoginMode,
     ConnectedAccountState,
     ConnectedAccountStatus,

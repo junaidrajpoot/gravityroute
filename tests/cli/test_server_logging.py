@@ -15,12 +15,12 @@ import pytest
 import uvicorn
 from loguru import logger
 
-from anyroute.cli.commands import ServerSupervisor
-from anyroute.cli.uvicorn_server import RuntimeServer
-from anyroute.config.logging_config import configure_logging
-from anyroute.config.settings import Settings
-from anyroute.core.json_types import load_json_value
-from anyroute.runtime.application import ApplicationRuntime
+from gravityroute.cli.commands import ServerSupervisor
+from gravityroute.cli.uvicorn_server import RuntimeServer
+from gravityroute.config.logging_config import configure_logging
+from gravityroute.config.settings import Settings
+from gravityroute.core.json_types import load_json_value
+from gravityroute.runtime.application import ApplicationRuntime
 from tests.wire_payload import object_payload, string_payload
 
 
@@ -68,7 +68,7 @@ def _exercise_server_logging(
         logging.getLogger("test.dependency").warning("dependency warning")
 
     with (
-        patch("anyroute.runtime.bootstrap.build_asgi_app", build_app),
+        patch("gravityroute.runtime.bootstrap.build_asgi_app", build_app),
         patch.object(RuntimeServer, "run", run),
         patch.multiple(sys, stdout=None, stderr=None)
         if without_streams

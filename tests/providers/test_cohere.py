@@ -5,10 +5,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from anyroute.application.errors import InvalidRequestError
-from anyroute.config.provider_catalog import COHERE_DEFAULT_BASE
-from anyroute.providers.base import ProviderConfig
-from anyroute.providers.openai_chat import OpenAIChatProvider
+from gravityroute.application.errors import InvalidRequestError
+from gravityroute.config.provider_catalog import COHERE_DEFAULT_BASE
+from gravityroute.providers.base import ProviderConfig
+from gravityroute.providers.openai_chat import OpenAIChatProvider
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
@@ -44,7 +44,7 @@ def test_default_base_url_constant() -> None:
 
 
 def test_init_uses_default_base_url_and_api_key(cohere_config: ProviderConfig) -> None:
-    with patch("anyroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
+    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
         provider = profiled_provider(
             "cohere", cohere_config, admission=immediate_admission()
         )
@@ -57,7 +57,7 @@ def test_init_uses_default_base_url_and_api_key(cohere_config: ProviderConfig) -
 def test_init_strips_trailing_slash(cohere_config: ProviderConfig) -> None:
     config = replace(cohere_config, base_url=f"{COHERE_DEFAULT_BASE}/")
 
-    with patch("anyroute.providers.openai_chat.client.AsyncOpenAI"):
+    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI"):
         provider = profiled_provider("cohere", config, admission=immediate_admission())
 
     assert provider._base_url == COHERE_DEFAULT_BASE
@@ -67,7 +67,7 @@ def test_build_request_body_sanitizes_documented_unsupported_fields(
     cohere_provider: OpenAIChatProvider,
 ) -> None:
     with patch(
-        "anyroute.providers.openai_chat.request_policy.build_base_request_body"
+        "gravityroute.providers.openai_chat.request_policy.build_base_request_body"
     ) as mock_convert:
         mock_convert.return_value = {
             "model": "command-a-plus-05-2026",
@@ -120,7 +120,7 @@ def test_build_request_body_preserves_replayed_reasoning_content(
     cohere_provider: OpenAIChatProvider,
 ) -> None:
     with patch(
-        "anyroute.providers.openai_chat.request_policy.build_base_request_body"
+        "gravityroute.providers.openai_chat.request_policy.build_base_request_body"
     ) as mock_convert:
         mock_convert.return_value = {
             "model": "command-a-plus-05-2026",

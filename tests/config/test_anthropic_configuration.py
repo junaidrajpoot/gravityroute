@@ -1,10 +1,10 @@
 """Anthropic settings share the standard masked configuration boundary."""
 
-from anyroute.config.admin.manifest import FIELD_BY_KEY
-from anyroute.config.loader import ManagedConfigStore, settings_from_env
-from anyroute.config.provider_catalog import PROVIDER_CATALOG
-from anyroute.harnesses.claude import build_claude_proxy_env
-from anyroute.providers.runtime.config import (
+from gravityroute.config.admin.manifest import FIELD_BY_KEY
+from gravityroute.config.loader import ManagedConfigStore, settings_from_env
+from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+from gravityroute.harnesses.claude import build_claude_proxy_env
+from gravityroute.providers.runtime.config import (
     build_provider_config,
     has_provider_configuration,
 )

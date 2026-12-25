@@ -8,19 +8,19 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from openai.types.chat import ChatCompletionChunk
 
-from anyroute.application.errors import InvalidRequestError
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.application.response_collection import collect_response
-from anyroute.config.provider_catalog import KILO_DEFAULT_BASE
-from anyroute.core.anthropic.models import Message, MessagesRequest
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.json_types import JsonValue
-from anyroute.core.model_capabilities import ModelInputModality
-from anyroute.core.reasoning import ReasoningPolicy
-from anyroute.providers.base import ProviderConfig
-from anyroute.providers.kilo import KiloProvider
-from anyroute.providers.model_listing import ModelListResponseError
-from anyroute.providers.openai_chat import OpenAIChatProvider
+from gravityroute.application.errors import InvalidRequestError
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.application.response_collection import collect_response
+from gravityroute.config.provider_catalog import KILO_DEFAULT_BASE
+from gravityroute.core.anthropic.models import Message, MessagesRequest
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.json_types import JsonValue
+from gravityroute.core.model_capabilities import ModelInputModality
+from gravityroute.core.reasoning import ReasoningPolicy
+from gravityroute.providers.base import ProviderConfig
+from gravityroute.providers.kilo import KiloProvider
+from gravityroute.providers.model_listing import ModelListResponseError
+from gravityroute.providers.openai_chat import OpenAIChatProvider
 from tests.provider_calls import provider_call
 from tests.providers.support import (
     SDKStreamDouble,
@@ -300,7 +300,7 @@ async def test_stream_uses_reasoning_field_without_duplicating_plain_details(
     events = parse_sse_text(event_text)
     assert thinking_content(events) == "plan "
     assert text_content(events) == "done"
-    from anyroute.core.history_replay import decode_replay, is_replay
+    from gravityroute.core.history_replay import decode_replay, is_replay
 
     records = []
     for event in events:

@@ -10,7 +10,7 @@ slug, regenerates the wordmarks and refreshes the upstream attribution block in
 README.md. The current brand is recorded in branding.toml, so running it again
 with new values renames from whatever is current.
 
-Not touched: the Python package ``anyroute``, the ``ar-*`` commands, the
+Not touched: the Python package ``gravityroute``, the ``ar-*`` commands, the
 ``AR_*`` environment variables and LICENSE (the AGPL text and upstream
 copyright stay verbatim).
 """
@@ -136,7 +136,7 @@ def main() -> int:
     old = current_brand()
     pairs = replacements(old, new)
     # Wheel/sdist file names (<stem>-<version>...); the import package
-    # anyroute is never followed by "-<version>".
+    # gravityroute is never followed by "-<version>".
     stem_pattern = re.compile(
         rf"(?<![A-Za-z0-9_]){re.escape(wheel_stem(old['slug']))}(?=-[0-9{{$])"
     )
@@ -154,8 +154,8 @@ def main() -> int:
         for before, after in pairs:
             updated = updated.replace(before, after)
         updated = updated.replace(
-            f'AR_WHEEL_STEM="{wheel_stem(old["slug"])}"',
-            f'AR_WHEEL_STEM="{wheel_stem(new["slug"])}"',
+            f'GR_WHEEL_STEM="{wheel_stem(old["slug"])}"',
+            f'GR_WHEEL_STEM="{wheel_stem(new["slug"])}"',
         )
         updated = stem_pattern.sub(wheel_stem(new["slug"]), updated)
         if kept is not None:

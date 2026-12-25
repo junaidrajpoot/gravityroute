@@ -3,14 +3,14 @@
 import httpx
 import pytest
 
-from anyroute.config.loader import settings_from_env
-from anyroute.config.provider_catalog import PROVIDER_CATALOG
-from anyroute.config.settings import Settings
-from anyroute.providers.admission_registry import ProviderAdmissionRegistry
-from anyroute.providers.anthropic import AnthropicProvider
-from anyroute.providers.runtime import ProviderRuntime
-from anyroute.providers.runtime.config import build_provider_config
-from anyroute.runtime.provider_manager import ProviderRuntimeManager
+from gravityroute.config.loader import settings_from_env
+from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+from gravityroute.config.settings import Settings
+from gravityroute.providers.admission_registry import ProviderAdmissionRegistry
+from gravityroute.providers.anthropic import AnthropicProvider
+from gravityroute.providers.runtime import ProviderRuntime
+from gravityroute.providers.runtime.config import build_provider_config
+from gravityroute.runtime.provider_manager import ProviderRuntimeManager
 from tests.providers.support import immediate_admission
 from tests.providers.test_anthropic_discovery import metadata
 

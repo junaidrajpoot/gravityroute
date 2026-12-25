@@ -9,23 +9,23 @@ from unittest.mock import patch
 import httpx2
 import pytest
 
-from anyroute.api.response_streams import (
+from gravityroute.api.response_streams import (
     ManagedStreamingResponse,
     gemini_sse_streaming_response,
 )
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.core.gemini import GeminiRequest
-from anyroute.core.gemini.replay import ReplayBundle, encode_bundle
-from anyroute.core.history_replay import (
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.gemini import GeminiRequest
+from gravityroute.core.gemini.replay import ReplayBundle, encode_bundle
+from gravityroute.core.history_replay import (
     ReplayOrigin,
     ReplayRecord,
     encode_replay,
 )
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.core.openai_responses import OpenAIResponsesRequest
-from anyroute.providers.history_replay import replay_origin
-from anyroute.providers.recovery_policy import RecoveryTiming
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.core.openai_responses import OpenAIResponsesRequest
+from gravityroute.providers.history_replay import replay_origin
+from gravityroute.providers.recovery_policy import RecoveryTiming
 from tests.api.test_response_streams import _json_error
 from tests.provider_calls import provider_call
 from tests.providers.test_gemini_transport import chat_response, gemini_request
@@ -276,7 +276,7 @@ async def test_internal_continuation_is_rechecked_before_another_inference() -> 
 async def test_direct_and_tool_result_images_are_counted_once(
     wire: str, tool_result: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from anyroute.providers.lmstudio import tokens
+    from gravityroute.providers.lmstudio import tokens
 
     data = "A" * 900000
     sizes: list[int] = []

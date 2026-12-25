@@ -4,14 +4,14 @@ from copy import deepcopy
 
 import pytest
 
-from anyroute.core.anthropic import (
+from gravityroute.core.anthropic import (
     MessagesRequest,
     NativeTokenCountRequest,
     get_token_count,
 )
-from anyroute.core.anthropic.native import NativeMessagesError
-from anyroute.core.anthropic.passthrough import NativeMessagesPassthrough
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.anthropic.native import NativeMessagesError
+from gravityroute.core.anthropic.passthrough import NativeMessagesPassthrough
+from gravityroute.core.json_types import JsonObject
 
 
 @pytest.mark.parametrize(

@@ -10,12 +10,12 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from anyroute.application.routing import ModelRouter
-from anyroute.config.model_refs import ModelFallback
-from anyroute.config.settings import Settings
-from anyroute.core.anthropic import get_token_count
-from anyroute.core.anthropic.tokens import CountMessages
-from anyroute.core.json_types import JsonObject
+from gravityroute.application.routing import ModelRouter
+from gravityroute.config.model_refs import ModelFallback
+from gravityroute.config.settings import Settings
+from gravityroute.core.anthropic import get_token_count
+from gravityroute.core.anthropic.tokens import CountMessages
+from gravityroute.core.json_types import JsonObject
 from tests.api.support import create_test_app, provider_manager_for_app
 from tests.wire_payload import (
     array_payload,
@@ -70,7 +70,7 @@ def test_native_count_accepts_and_estimates_opaque_payload_without_provider(
     original = deepcopy(body)
     with (
         patch(
-            "anyroute.runtime.provider_manager.ProviderGenerationLease.resolve_provider",
+            "gravityroute.runtime.provider_manager.ProviderGenerationLease.resolve_provider",
             side_effect=AssertionError("Counting must not resolve a provider"),
         ),
         TestClient(app) as client,
@@ -155,10 +155,10 @@ def test_native_count_proxy_auth_and_local_estimator_failure_release() -> None:
         )
         with (
             patch(
-                "anyroute.api.routes.get_token_count",
+                "gravityroute.api.routes.get_token_count",
                 side_effect=RuntimeError("private-estimate-token"),
             ),
-            patch("anyroute.api.request_errors.logger.error") as error_log,
+            patch("gravityroute.api.request_errors.logger.error") as error_log,
         ):
             failed = client.post(
                 "/v1/messages/count_tokens",
@@ -175,7 +175,7 @@ def test_native_count_proxy_auth_and_local_estimator_failure_release() -> None:
 def test_native_count_estimator_receives_payload_without_mutation_and_traces_alias() -> (
     None
 ):
-    from anyroute.application.routing import ModelRouter
+    from gravityroute.application.routing import ModelRouter
 
     body = count_body()
     object_array(body["tools"])[0]["api_key"] = "private-tool-option"
@@ -206,8 +206,8 @@ def test_native_count_estimator_receives_payload_without_mutation_and_traces_ali
     app = create_test_app(Settings(MODEL="anthropic/selected"))
     with (
         patch.object(ModelRouter, "resolve", record_resolve),
-        patch("anyroute.api.routes.get_token_count", count),
-        patch("anyroute.api.handlers.token_count.trace_event") as trace,
+        patch("gravityroute.api.routes.get_token_count", count),
+        patch("gravityroute.api.handlers.token_count.trace_event") as trace,
         TestClient(app) as client,
     ):
         response = client.post("/v1/messages/count_tokens", json=body)
@@ -234,7 +234,7 @@ def test_native_count_estimator_receives_payload_without_mutation_and_traces_ali
 async def test_native_count_retains_generation_while_waiting_for_encoder(
     cancel: bool,
 ) -> None:
-    from anyroute.runtime.provider_manager import ProviderGenerationLease
+    from gravityroute.runtime.provider_manager import ProviderGenerationLease
 
     entered = asyncio.Event()
     proceed = asyncio.Event()

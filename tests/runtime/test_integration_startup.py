@@ -9,28 +9,28 @@ from unittest.mock import AsyncMock, MagicMock
 import httpx
 import pytest
 
-from anyroute.api.app import create_app
-from anyroute.api.ports import ApiServices
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.application.readiness import InitializationWait
-from anyroute.config.loader import ManagedConfigStore, settings_from_env
-from anyroute.config.paths import claude_desktop_disconnect_path
-from anyroute.core.gateway_model_ids import desktop_model_id
-from anyroute.harnesses import (
+from gravityroute.api.app import create_app
+from gravityroute.api.ports import ApiServices
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.application.readiness import InitializationWait
+from gravityroute.config.loader import ManagedConfigStore, settings_from_env
+from gravityroute.config.paths import claude_desktop_disconnect_path
+from gravityroute.core.gateway_model_ids import desktop_model_id
+from gravityroute.harnesses import (
     claude_desktop_integration as desktop,
 )
-from anyroute.harnesses import (
+from gravityroute.harnesses import (
     claude_integration,
     claude_onboarding,
 )
-from anyroute.harnesses import (
+from gravityroute.harnesses import (
     jetbrains_acp_integration as jb,
 )
-from anyroute.providers.base import BaseProvider
-from anyroute.providers.runtime.runtime import ProviderRuntime
-from anyroute.runtime.application import ApplicationRuntime
-from anyroute.runtime.configuration import ConfigurationService
-from anyroute.runtime.provider_manager import ProviderRuntimeManager
+from gravityroute.providers.base import BaseProvider
+from gravityroute.providers.runtime.runtime import ProviderRuntime
+from gravityroute.runtime.application import ApplicationRuntime
+from gravityroute.runtime.configuration import ConfigurationService
+from gravityroute.runtime.provider_manager import ProviderRuntimeManager
 from tests.assertions import require_present
 from tests.harnesses.test_integration_refresh import OLD_CLAUDE, TOKEN
 from tests.harnesses.test_jetbrains_acp_integration import install, write
@@ -101,9 +101,9 @@ async def test_jetbrains_startup_refresh_and_failed_discovery_allow_disconnect(
         jb.config_path(),
         {
             "agent_servers": {
-                "Claude Code (AnyRoute)": {
+                "Claude Code (GravityRoute)": {
                     "command": "old-node",
-                    "env": {"AR_JETBRAINS_ACP": "1", "ANTHROPIC_AUTH_TOKEN": "old"},
+                    "env": {"GR_JETBRAINS_ACP": "1", "ANTHROPIC_AUTH_TOKEN": "old"},
                 }
             }
         },
@@ -118,7 +118,7 @@ async def test_jetbrains_startup_refresh_and_failed_discovery_allow_disconnect(
         assert object_payload(status["update"])["changed"] is True
         entry = object_payload(
             decode_object(jb.config_path().read_text())["agent_servers"]
-        )["Claude Code (AnyRoute)"]
+        )["Claude Code (GravityRoute)"]
         assert (
             object_payload(object_payload(entry)["env"])["ANTHROPIC_AUTH_TOKEN"]
             == TOKEN
@@ -324,7 +324,7 @@ async def test_desktop_startup_rotates_selected_profile_and_disconnect_stays_off
         True,
         disconnect_path=claude_desktop_disconnect_path(),
     )
-    profile = root / "configLibrary" / f"{desktop.AR_ID}.json"
+    profile = root / "configLibrary" / f"{desktop.GR_ID}.json"
     config = decode_object(profile.read_text())
     models = [
         {"name": desktop_model_id("nvidia_nim/one"), "labelOverride": "Pinned model"},

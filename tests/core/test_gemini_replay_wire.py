@@ -8,16 +8,16 @@ from typing import cast
 import pytest
 from pydantic import ValidationError
 
-from anyroute.core.continuation_request import ContinuationRequest
-from anyroute.core.history_replay import (
+from gravityroute.core.continuation_request import ContinuationRequest
+from gravityroute.core.history_replay import (
     HistoryReplayError,
     decode_gemini_replay,
     encode_gemini_replay,
     encode_replay,
     prepare_history,
 )
-from anyroute.core.json_types import JsonObject
-from anyroute.core.stream_recovery import ContinuationSeed
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.stream_recovery import ContinuationSeed
 from tests.core.test_gemini_continuation_records import recovered, request
 from tests.core.test_native_gemini_history import ORIGIN
 from tests.wire_payload import object_array
@@ -62,7 +62,7 @@ def test_recognized_malformed_native_replay_is_rejected(raw: bytes) -> None:
         base64.b64encode(b"provider-owned bytes").decode(),
     ],
 )
-def test_non_ar_signature_is_not_reinterpreted(value: str) -> None:
+def test_non_gr_signature_is_not_reinterpreted(value: str) -> None:
     assert decode_gemini_replay(value) is None
 
 
@@ -73,7 +73,7 @@ def test_final_wrapped_size_is_bounded_on_encode_and_decode(
     inner = encode_replay(record)
     wrapped = encode_gemini_replay(record)
     monkeypatch.setattr(
-        "anyroute.core.history_replay.RECOVERY_RETENTION_BYTES",
+        "gravityroute.core.history_replay.RECOVERY_RETENTION_BYTES",
         len(wrapped) - 1,
     )
     assert encode_replay(record) == inner

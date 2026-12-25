@@ -8,7 +8,7 @@ import pytest
 def test_other_platforms_do_not_load_windows_ui(
     monkeypatch: pytest.MonkeyPatch, platform: str
 ) -> None:
-    from anyroute.core import windows_dpi
+    from gravityroute.core import windows_dpi
 
     def load_windows(*_args, **_kwargs):
         pytest.fail("Windows UI library loaded on another platform")
@@ -43,7 +43,7 @@ expected = -2 if sys.argv[1] == 'system' else -4
 if sys.argv[1] != 'none':
     assert user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(expected))
 
-from anyroute.core.windows_dpi import enable_dpi_awareness
+from gravityroute.core.windows_dpi import enable_dpi_awareness
 enable_dpi_awareness()
 enable_dpi_awareness()
 

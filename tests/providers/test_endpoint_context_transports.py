@@ -11,22 +11,22 @@ import httpx2
 import pytest
 from openai import AsyncOpenAI
 
-from anyroute.core.anthropic import ReasoningReplayMode
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.failures import ExecutionFailure
-from anyroute.core.json_types import JsonObject
-from anyroute.core.openai_responses import OpenAIResponsesRequest
-from anyroute.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
-from anyroute.core.stream_output import StreamOutput
-from anyroute.providers.endpoint_types import HttpEndpoint
-from anyroute.providers.openai_chat import (
+from gravityroute.core.anthropic import ReasoningReplayMode
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.openai_responses import OpenAIResponsesRequest
+from gravityroute.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
+from gravityroute.core.stream_output import StreamOutput
+from gravityroute.providers.endpoint_types import HttpEndpoint
+from gravityroute.providers.openai_chat import (
     NO_REASONING,
     NamedEffortReasoning,
     OpenAIChatProfile,
     OpenAIChatProvider,
     OpenAIChatRequestPolicy,
 )
-from anyroute.providers.openai_responses import OpenAIResponsesTransport
+from gravityroute.providers.openai_responses import OpenAIResponsesTransport
 from tests.provider_calls import provider_call
 from tests.providers.support import immediate_admission, make_provider_config
 from tests.wire_payload import decode_object

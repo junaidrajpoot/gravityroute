@@ -9,20 +9,20 @@ from unittest.mock import Mock
 import httpx2
 import pytest
 
-from anyroute.application.response_collection import WireProtocol
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.failures import ExecutionFailure
-from anyroute.core.gemini.replay import decode_bundle
-from anyroute.core.history_replay import (
+from gravityroute.application.response_collection import WireProtocol
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.core.gemini.replay import decode_bundle
+from gravityroute.core.history_replay import (
     responses_reasoning_blocks,
 )
-from anyroute.core.reasoning import ReasoningPolicy
-from anyroute.core.stream_output import StreamOutput
-from anyroute.providers.anthropic_messages.transport import (
+from gravityroute.core.reasoning import ReasoningPolicy
+from gravityroute.core.stream_output import StreamOutput
+from gravityroute.providers.anthropic_messages.transport import (
     AnthropicMessagesTransport,
 )
-from anyroute.providers.continuation import SourceRecoveryState
-from anyroute.providers.openai_responses.transport import (
+from gravityroute.providers.continuation import SourceRecoveryState
+from gravityroute.providers.openai_responses.transport import (
     OpenAIResponsesTransport,
 )
 from tests.provider_calls import provider_call

@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock, _Call, patch
 import pytest
 from fastapi.testclient import TestClient
 
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.providers.open_router import OpenRouterProvider
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.providers.open_router import OpenRouterProvider
 from tests.api.support import create_test_app
 from tests.providers.support import (
     SDKStreamDouble,
@@ -86,7 +86,7 @@ def post(
 ):
     try:
         with (
-            patch("anyroute.api.routes.resolve_provider", return_value=provider),
+            patch("gravityroute.api.routes.resolve_provider", return_value=provider),
             patch.object(provider._client.chat.completions, "create", create),
             TestClient(create_test_app()) as client,
         ):

@@ -2,9 +2,9 @@
 
 import pytest
 
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.json_types import JsonObject
-from anyroute.providers.open_router import OpenRouterProvider
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.json_types import JsonObject
+from gravityroute.providers.open_router import OpenRouterProvider
 from tests.api.test_tool_call_buffer import _response
 from tests.providers.support import immediate_admission, make_provider_config
 from tests.providers.test_history_transports import _harness

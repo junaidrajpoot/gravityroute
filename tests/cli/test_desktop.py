@@ -7,10 +7,10 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from anyroute.cli.commands import ServerStatus, ServerSupervisor
-from anyroute.cli.desktop import DesktopController
-from anyroute.config.settings import Settings
-from anyroute.core.interprocess_lock import InterprocessFileLock
+from gravityroute.cli.commands import ServerStatus, ServerSupervisor
+from gravityroute.cli.desktop import DesktopController
+from gravityroute.config.settings import Settings
+from gravityroute.core.interprocess_lock import InterprocessFileLock
 
 
 def _settings() -> Settings:
@@ -38,11 +38,11 @@ def test_supervisor_accepts_restart_during_scheduled_startup() -> None:
 
     with (
         patch(
-            "anyroute.cli.commands.load_server_settings",
+            "gravityroute.cli.commands.load_server_settings",
             return_value=settings,
         ),
         patch.object(supervisor, "_run_once", return_value=False) as run_once,
-        patch("anyroute.cli.commands.kill_all_best_effort"),
+        patch("gravityroute.cli.commands.kill_all_best_effort"),
     ):
         assert supervisor.schedule_run() is True
         initial_status = supervisor.status
@@ -220,7 +220,7 @@ def _start_desktop_from_mock(shell: MagicMock) -> None:
 
 
 def test_second_desktop_launch_opens_existing_admin_without_new_server() -> None:
-    from anyroute.cli import desktop
+    from gravityroute.cli import desktop
 
     settings = _settings()
     instance_lock = MagicMock()
@@ -250,7 +250,7 @@ def test_second_desktop_launch_opens_existing_admin_without_new_server() -> None
 def test_automatically_started_duplicate_does_not_open_admin(
     loser: str,
 ) -> None:
-    from anyroute.cli import desktop
+    from gravityroute.cli import desktop
 
     settings = _settings()
     instance_lock = MagicMock()
@@ -283,7 +283,7 @@ def test_automatically_started_duplicate_does_not_open_admin(
 def test_desktop_attaches_to_terminal_server_instead_of_binding_twice(
     endpoint_ready: bool,
 ) -> None:
-    from anyroute.cli import desktop
+    from gravityroute.cli import desktop
 
     settings = _settings()
     instance_lock = MagicMock()
@@ -320,7 +320,7 @@ def test_desktop_attaches_to_terminal_server_instead_of_binding_twice(
 
 
 def test_fresh_desktop_launch_uses_console_free_supervisor() -> None:
-    from anyroute.cli import desktop
+    from gravityroute.cli import desktop
 
     settings = _settings()
     instance_lock = MagicMock()
@@ -345,7 +345,7 @@ def test_fresh_desktop_launch_uses_console_free_supervisor() -> None:
 
 
 def test_desktop_lock_failure_closes_tray_without_starting_server() -> None:
-    from anyroute.cli import desktop
+    from gravityroute.cli import desktop
 
     instance_lock = MagicMock()
     instance_lock.acquire.side_effect = PermissionError("locked directory")

@@ -8,15 +8,15 @@ from pathlib import Path
 import httpx
 import pytest
 
-from anyroute.cli import doctor
-from anyroute.config import paths
-from anyroute.config.loader import ManagedConfigStore, settings_from_env
-from anyroute.config.provider_catalog import PROVIDER_CATALOG
-from anyroute.config.server_urls import local_proxy_root_url
-from anyroute.config.settings import ENV_KEY_BY_SETTING, Settings, env_setting
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.providers.openai_codex import auth as openai_auth
-from anyroute.runtime import diagnostics
+from gravityroute.cli import doctor
+from gravityroute.config import paths
+from gravityroute.config.loader import ManagedConfigStore, settings_from_env
+from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+from gravityroute.config.server_urls import local_proxy_root_url
+from gravityroute.config.settings import ENV_KEY_BY_SETTING, Settings, env_setting
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.providers.openai_codex import auth as openai_auth
+from gravityroute.runtime import diagnostics
 from tests.wire_payload import decode_object, object_payload
 
 
@@ -70,7 +70,7 @@ def test_live_discovery_report_projects_only_safe_current_errors(
     assert "private-canary" not in json.dumps(result)
     assert requests == [
         (
-            "http://127.0.0.1:8462/admin/api/status",
+            "http://127.0.0.1:8463/admin/api/status",
             {
                 "timeout": 2.0,
                 "trust_env": False,
@@ -255,7 +255,7 @@ def test_collection_does_not_initialize_or_expose_validation_input(
 ) -> None:
     store = ManagedConfigStore()
     store.path.parent.mkdir(parents=True)
-    store.path.write_text("AR_CONFIG_SCHEMA=invalid\nOPENAI_API_KEY=secret-value\n")
+    store.path.write_text("GR_CONFIG_SCHEMA=invalid\nOPENAI_API_KEY=secret-value\n")
 
     def forbidden(*args: object, **kwargs: object):
         pytest.fail("doctor must not initialize configuration")
@@ -499,7 +499,7 @@ def test_probe_returns_only_version(
 def test_clipboard_adapter_maps_backend_failure(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from anyroute.cli import clipboard
+    from gravityroute.cli import clipboard
 
     def unavailable(text: object):
         raise clipboard.pyperclip.PyperclipException("no desktop")
@@ -512,7 +512,7 @@ def test_clipboard_adapter_maps_backend_failure(
 def test_doctor_version_does_not_collect_or_copy(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from anyroute.cli import entrypoints
+    from gravityroute.cli import entrypoints
 
     def forbidden():
         pytest.fail("version must not collect or copy a report")
@@ -520,7 +520,7 @@ def test_doctor_version_does_not_collect_or_copy(
     monkeypatch.setattr(doctor, "collect_report", forbidden)
     monkeypatch.setattr(entrypoints, "package_version", lambda: "1.2.3")
     entrypoints.doctor(["--version"])
-    assert capsys.readouterr().out == "anyroute 1.2.3\n"
+    assert capsys.readouterr().out == "gravityroute 1.2.3\n"
 
 
 def test_fallback_model_efforts_are_json_serializable_in_doctor_report() -> None:
@@ -546,7 +546,7 @@ def test_fallback_model_efforts_are_json_serializable_in_doctor_report() -> None
 def test_disconnect_mode_does_not_collect_or_copy_diagnostics(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from anyroute.harnesses import integration_cleanup
+    from gravityroute.harnesses import integration_cleanup
 
     calls = []
     monkeypatch.setattr(
@@ -563,7 +563,7 @@ def test_disconnect_mode_does_not_collect_or_copy_diagnostics(
     doctor.main(["--disconnect-integrations"])
     assert calls == ["disconnect"]
     assert capsys.readouterr() == (
-        "Disconnected recognized AnyRoute editor/app integrations.\n",
+        "Disconnected recognized GravityRoute editor/app integrations.\n",
         "",
     )
 
@@ -571,7 +571,7 @@ def test_disconnect_mode_does_not_collect_or_copy_diagnostics(
 def test_disconnect_mode_reports_failure_and_nonzero_exit(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from anyroute.harnesses import integration_cleanup
+    from gravityroute.harnesses import integration_cleanup
 
     def fail():
         raise integration_cleanup.IntegrationCleanupError("Could not disconnect Codex.")

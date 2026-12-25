@@ -5,12 +5,12 @@ from copy import deepcopy
 
 import pytest
 
-from anyroute.core.chat_completions.tool_calls import (
+from gravityroute.core.chat_completions.tool_calls import (
     AmbiguousToolCallIdentityError,
     ChatToolCallBuffer,
     CompletedChatCall,
 )
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.json_types import JsonObject
 from tests.core.test_chat_tool_buffer import event
 from tests.wire_payload import object_payload
 

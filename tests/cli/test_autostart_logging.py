@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from anyroute.core.interprocess_lock import InterprocessFileLock
+from gravityroute.core.interprocess_lock import InterprocessFileLock
 
 
 @pytest.mark.parametrize("automatic", [False, True])
@@ -25,12 +25,12 @@ def test_server_entrypoint_routes_logs_across_restarts(
         from types import SimpleNamespace
         from unittest.mock import patch
         from loguru import logger
-        from anyroute.config import paths
+        from gravityroute.config import paths
         paths.config_dir_path = lambda: Path(sys.argv[3])
-        from anyroute.cli import commands, entrypoints, uvicorn_server
-        from anyroute.config.logging_config import configure_logging
-        from anyroute.config.settings import Settings
-        from anyroute.runtime import bootstrap
+        from gravityroute.cli import commands, entrypoints, uvicorn_server
+        from gravityroute.config.logging_config import configure_logging
+        from gravityroute.config.settings import Settings
+        from gravityroute.runtime import bootstrap
 
         settings = Settings.model_construct(
             host="127.0.0.1", port=0, open_admin_browser=False,
@@ -68,7 +68,7 @@ def test_server_entrypoint_routes_logs_across_restarts(
         logger.complete()
         assert len(generations) == 2
     """)
-    with InterprocessFileLock(user_home / ".anyroute" / "server.owner.lock"):
+    with InterprocessFileLock(user_home / ".gravityroute" / "server.owner.lock"):
         result = subprocess.run(
             [
                 sys.executable,

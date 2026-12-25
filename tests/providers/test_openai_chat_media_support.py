@@ -6,15 +6,15 @@ import httpx2
 import openai
 import pytest
 
-from anyroute.core.json_types import JsonObject
-from anyroute.core.openai_chat import ChatToolResultImages
-from anyroute.providers.openai_chat.media_support import (
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.openai_chat import ChatToolResultImages
+from gravityroute.providers.openai_chat.media_support import (
     TextOnlyModels,
     is_media_rejection,
     omitted_media_note,
     without_media,
 )
-from anyroute.providers.request_correction import Rejection
+from gravityroute.providers.request_correction import Rejection
 from tests.wire_payload import array_payload, object_array
 
 VLLM = (

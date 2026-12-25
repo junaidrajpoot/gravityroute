@@ -11,7 +11,7 @@ from typing import Any, override
 import httpx
 import pytest
 
-from anyroute.config.provider_catalog import PROVIDER_CATALOG
+from gravityroute.config.provider_catalog import PROVIDER_CATALOG
 from smoke.lib.config import SmokeConfig
 from smoke.lib.server import RunningServer, start_server
 from tests.wire_payload import (
@@ -177,7 +177,7 @@ def _message_payload(*, stream: bool) -> dict[str, Any]:
 
 
 def _write_initial_managed_config(home: Path, upstream: FakeOpenAIUpstream) -> None:
-    config_path = home / ".anyroute" / ".env"
+    config_path = home / ".gravityroute" / ".env"
     config_path.parent.mkdir(parents=True, exist_ok=True)
     config_path.write_text(
         "\n".join(
@@ -237,7 +237,7 @@ def test_provider_hot_swap_preserves_inflight_stream_e2e(
                 | {
                     "ANTHROPIC_AUTH_TOKEN",
                     "ENABLE_MODEL_THINKING",
-                    "AR_ENV_FILE",
+                    "GR_ENV_FILE",
                     "LM_STUDIO_BASE_URL",
                     "LOG_LEVEL",
                     "MODEL",
@@ -254,7 +254,7 @@ def test_provider_hot_swap_preserves_inflight_stream_e2e(
             )
         )
 
-        managed_config = (home / ".anyroute" / ".env").read_text(encoding="utf-8")
+        managed_config = (home / ".gravityroute" / ".env").read_text(encoding="utf-8")
         assert "REASONING_POLICY=off" in managed_config
         assert "ENABLE_MODEL_THINKING" not in managed_config
 

@@ -79,16 +79,16 @@ runs:
         cache_root="${CI_TEMP//\\//}"
         identity="$CI_RUNNER-$CI_OS-$CI_ARCH-py-$version-uv-$uv_version"
         {
-          echo "UV_CACHE_DIR=$cache_root/ar-uv-cache"
-          echo "UV_PYTHON_INSTALL_DIR=$cache_root/ar-uv-python"
+          echo "UV_CACHE_DIR=$cache_root/gr-uv-cache"
+          echo "UV_PYTHON_INSTALL_DIR=$cache_root/gr-uv-python"
           echo "UV_PYTHON_PREFERENCE=only-managed"
         } >> "$GITHUB_ENV"
         {
           echo "python-version=$version"
           echo "uv-version=$uv_version"
-          echo "python-path=$cache_root/ar-uv-python"
+          echo "python-path=$cache_root/gr-uv-python"
           echo "python-key=uv-python-v2-$identity"
-          echo "dependencies-path=$cache_root/ar-uv-cache"
+          echo "dependencies-path=$cache_root/gr-uv-cache"
           echo "dependencies-prefix=uv-deps-v2-$identity-"
         } >> "$GITHUB_OUTPUT"
 

@@ -6,21 +6,21 @@ from weakref import ref
 
 import pytest
 
-from anyroute.api.stream_delivery import PublicResponseStream
-from anyroute.application.response_collection import WireProtocol
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.continuation_stream import ContinuationStream
-from anyroute.core.json_types import JsonObject
-from anyroute.core.stream_delivery import (
+from gravityroute.api.stream_delivery import PublicResponseStream
+from gravityroute.application.response_collection import WireProtocol
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.continuation_stream import ContinuationStream
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.stream_delivery import (
     StreamDeliveryState,
     current_stream_delivery,
 )
-from anyroute.core.stream_output import completed_output
-from anyroute.providers.request_correction import (
+from gravityroute.core.stream_output import completed_output
+from gravityroute.providers.request_correction import (
     Correction,
     RequestCorrector,
 )
-from anyroute.providers.request_correction.rejection import Rejection
+from gravityroute.providers.request_correction.rejection import Rejection
 from tests.api.test_delivered_stream_recovery import public_text, text_events
 from tests.api.test_hidden_stream_retries import delivered
 from tests.api.test_tool_call_buffer import _call, _frames, _response, _start

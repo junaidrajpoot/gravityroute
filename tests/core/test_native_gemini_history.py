@@ -6,8 +6,8 @@ from typing import Any, cast
 
 import pytest
 
-from anyroute.application.response_collection import WireProtocol
-from anyroute.core.history_replay import (
+from gravityroute.application.response_collection import WireProtocol
+from gravityroute.core.history_replay import (
     HistoryMode,
     HistoryReplayError,
     ReplayOrigin,
@@ -16,7 +16,7 @@ from anyroute.core.history_replay import (
     encode_replay,
     prepare_history,
 )
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.json_types import JsonObject
 from tests.wire_payload import object_array
 
 ORIGIN = ReplayOrigin(
@@ -261,7 +261,7 @@ def test_native_signed_call_accepts_only_declared_default_additions(
 
 def test_history_from_another_provider_gets_placeholder_signatures() -> None:
     """Tool calls OpenRouter produced replay on Gemini thinking models."""
-    from anyroute.core.history_replay import GEMINI_SKIP_SIGNATURE
+    from gravityroute.core.history_replay import GEMINI_SKIP_SIGNATURE
 
     value = prepare_history(
         {

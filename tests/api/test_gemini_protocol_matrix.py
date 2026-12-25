@@ -1,4 +1,4 @@
-"""Real AnyRoute HTTP requests dispatch directly through each custom transport."""
+"""Real GravityRoute HTTP requests dispatch directly through each custom transport."""
 
 import base64
 import json
@@ -8,13 +8,13 @@ import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
-from anyroute.config.model_refs import ModelFallback
-from anyroute.config.settings import Settings
-from anyroute.core.gemini.response import GeminiResponseAccumulator
-from anyroute.core.json_types import JsonObject, load_json_value
-from anyroute.providers.base import BaseProvider
-from anyroute.providers.custom import CustomProvider
-from anyroute.providers.runtime.config import build_custom_provider_config
+from gravityroute.config.model_refs import ModelFallback
+from gravityroute.config.settings import Settings
+from gravityroute.core.gemini.response import GeminiResponseAccumulator
+from gravityroute.core.json_types import JsonObject, load_json_value
+from gravityroute.providers.base import BaseProvider
+from gravityroute.providers.custom import CustomProvider
+from gravityroute.providers.runtime.config import build_custom_provider_config
 from tests.api.support import create_test_app, provider_manager_for_app
 from tests.api.test_delivered_stream_recovery import text_events
 from tests.providers.support import immediate_admission
@@ -81,7 +81,7 @@ def test_caller_native_signature_is_rejected_before_inference(
     "wire", ["openai_chat", "openai_responses", "anthropic_messages"]
 )
 def test_skip_validator_signature_on_a_tool_call_reaches_inference(wire: str) -> None:
-    # Antigravity CLI 1.5.20 signs calls AnyRoute left unsigned with Google's placeholder.
+    # Antigravity CLI 1.5.20 signs calls GravityRoute left unsigned with Google's placeholder.
     placeholder = base64.b64encode(b"skip_thought_signature_validator").decode()
     sent = []
 

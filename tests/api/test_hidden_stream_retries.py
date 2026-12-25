@@ -11,21 +11,21 @@ import httpx
 import pytest
 from openai.types.chat import ChatCompletionChunk
 
-from anyroute.api.response_streams import bind_response_lifetime
-from anyroute.application.model_fallback import stream_model_candidates
-from anyroute.application.response_collection import WireProtocol
-from anyroute.application.routing import ProviderModelCandidate
-from anyroute.core.anthropic import aggregate_anthropic_sse_to_message
-from anyroute.core.anthropic.passthrough import NativeMessagesRequest
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.json_types import JsonObject, load_json_value
-from anyroute.core.stream_delivery import current_stream_delivery
-from anyroute.core.stream_output import StreamOutput
-from anyroute.providers.nvidia_nim import NvidiaNimProvider
-from anyroute.providers.nvidia_nim.client import NvidiaNimChatBehavior
-from anyroute.providers.openai_chat.presentation import ChatStreamPresenter
-from anyroute.providers.openai_stream import OpenAIStreamAdapter
-from anyroute.providers.recovery_errors import RetryableProviderProtocolError
+from gravityroute.api.response_streams import bind_response_lifetime
+from gravityroute.application.model_fallback import stream_model_candidates
+from gravityroute.application.response_collection import WireProtocol
+from gravityroute.application.routing import ProviderModelCandidate
+from gravityroute.core.anthropic import aggregate_anthropic_sse_to_message
+from gravityroute.core.anthropic.passthrough import NativeMessagesRequest
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.json_types import JsonObject, load_json_value
+from gravityroute.core.stream_delivery import current_stream_delivery
+from gravityroute.core.stream_output import StreamOutput
+from gravityroute.providers.nvidia_nim import NvidiaNimProvider
+from gravityroute.providers.nvidia_nim.client import NvidiaNimChatBehavior
+from gravityroute.providers.openai_chat.presentation import ChatStreamPresenter
+from gravityroute.providers.openai_stream import OpenAIStreamAdapter
+from gravityroute.providers.recovery_errors import RetryableProviderProtocolError
 from tests.api.test_response_streams import _serve
 from tests.api.test_tool_call_buffer import _response
 from tests.api.test_tool_call_buffer_transports import _tools

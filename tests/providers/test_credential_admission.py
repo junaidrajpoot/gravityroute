@@ -5,15 +5,15 @@ import asyncio
 import httpx
 import pytest
 
-from anyroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
-from anyroute.config.loader import settings_from_env
-from anyroute.core.json_types import JsonObject
-from anyroute.providers.admission import ProviderOperationKind
-from anyroute.providers.admission_policy import ProviderAdmissionLimits
-from anyroute.providers.admission_registry import ProviderAdmissionRegistry
-from anyroute.providers.groq import GroqProvider
-from anyroute.providers.recovery_errors import ProviderRecoveryExhausted
-from anyroute.providers.runtime import ProviderRuntime
+from gravityroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
+from gravityroute.config.loader import settings_from_env
+from gravityroute.core.json_types import JsonObject
+from gravityroute.providers.admission import ProviderOperationKind
+from gravityroute.providers.admission_policy import ProviderAdmissionLimits
+from gravityroute.providers.admission_registry import ProviderAdmissionRegistry
+from gravityroute.providers.groq import GroqProvider
+from gravityroute.providers.recovery_errors import ProviderRecoveryExhausted
+from gravityroute.providers.runtime import ProviderRuntime
 
 
 @pytest.mark.asyncio

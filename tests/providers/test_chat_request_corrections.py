@@ -11,16 +11,16 @@ from unittest.mock import patch
 import httpx2
 import pytest
 
-from anyroute.config.provider_catalog import GROQ_DEFAULT_BASE
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.failures import ExecutionFailure
-from anyroute.core.json_types import JsonObject
-from anyroute.core.reasoning import ReasoningEffort, ReasoningPolicy
-from anyroute.core.stream_delivery import (
+from gravityroute.config.provider_catalog import GROQ_DEFAULT_BASE
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.reasoning import ReasoningEffort, ReasoningPolicy
+from gravityroute.core.stream_delivery import (
     StreamDeliveryState,
     bind_stream_delivery,
 )
-from anyroute.providers.groq import GroqProvider
+from gravityroute.providers.groq import GroqProvider
 from tests.provider_calls import provider_call
 from tests.providers.support import immediate_admission, make_provider_config
 from tests.providers.test_openai_responses_transport import _client
@@ -95,7 +95,7 @@ def _groq(reply: Reply, bodies: list[JsonObject]) -> GroqProvider:
         return reply(bodies)
 
     with patch(
-        "anyroute.providers.openai_chat.client.AsyncOpenAI",
+        "gravityroute.providers.openai_chat.client.AsyncOpenAI",
         return_value=_client(handle),
     ):
         return GroqProvider(

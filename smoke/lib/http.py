@@ -5,7 +5,7 @@ from typing import Any
 
 import httpx
 
-from anyroute.core.anthropic.sse import SSEEvent, parse_sse_lines
+from gravityroute.core.anthropic.sse import SSEEvent, parse_sse_lines
 
 from .config import SmokeConfig, auth_headers, redacted
 from .server import RunningServer
@@ -16,7 +16,7 @@ def conversation_headers(
 ) -> dict[str, str]:
     """Identify a smoke conversation while preserving explicit caller headers."""
     result = httpx.Headers(auth_headers() if headers is None else headers)
-    result.setdefault("user-agent", "ar-smoke/1.0")
+    result.setdefault("user-agent", "gr-smoke/1.0")
     result.setdefault("x-opencode-session", session_id or str(uuid.uuid4()))
     return dict(result)
 

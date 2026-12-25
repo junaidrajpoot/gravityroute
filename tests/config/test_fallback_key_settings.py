@@ -6,16 +6,16 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from anyroute.config.admin.persistence import prepare_admin_update
-from anyroute.config.admin.values import load_config_response
-from anyroute.config.loader import (
+from gravityroute.config.admin.persistence import prepare_admin_update
+from gravityroute.config.admin.values import load_config_response
+from gravityroute.config.loader import (
     ManagedConfigSnapshot,
     compose_settings_snapshot,
     settings_from_env,
 )
-from anyroute.config.model_refs import configured_chat_model_refs
-from anyroute.config.settings import Settings
-from anyroute.core.json_types import JsonValue
+from gravityroute.config.model_refs import configured_chat_model_refs
+from gravityroute.config.settings import Settings
+from gravityroute.core.json_types import JsonValue
 
 KEYS = ["synthetic-first", "synthetic-second", "synthetic-third"]
 REVISION_KEY = b"test-fallback-revision"
@@ -156,20 +156,20 @@ def test_custom_provider_key_selection_and_unauthenticated_default() -> None:
         "api_keys": KEYS,
     }
     selected = Settings(
-        AR_CUSTOM_PROVIDERS=[definition],
+        GR_CUSTOM_PROVIDERS=[definition],
         MODEL_FALLBACKS=[{"model": f"{CUSTOM_ID}/one", "api_key_number": 2}],
     )
     assert selected.model_fallbacks is not None
     assert selected.model_fallbacks[0].api_key_number == 2
     anonymous = Settings(
-        AR_CUSTOM_PROVIDERS=[definition | {"api_keys": []}],
+        GR_CUSTOM_PROVIDERS=[definition | {"api_keys": []}],
         MODEL_FALLBACKS=[{"model": f"{CUSTOM_ID}/one"}],
     )
     assert anonymous.model_fallbacks is not None
     assert anonymous.model_fallbacks[0].api_key_number == 1
     with pytest.raises(ValidationError, match="Key 2"):
         Settings(
-            AR_CUSTOM_PROVIDERS=[definition | {"api_keys": []}],
+            GR_CUSTOM_PROVIDERS=[definition | {"api_keys": []}],
             MODEL_FALLBACKS=[{"model": f"{CUSTOM_ID}/one", "api_key_number": 2}],
         )
 

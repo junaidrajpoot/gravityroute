@@ -12,14 +12,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from anyroute.config.loader import settings_from_env
-from anyroute.config.settings import Settings
+from gravityroute.config.loader import settings_from_env
+from gravityroute.config.settings import Settings
 
 
 def _launcher_settings(
     *,
     port: int = 8082,
-    token: str = "anyroute",
+    token: str = "gravityroute",
     open_admin_browser: bool = True,
 ) -> Settings:
     return Settings(
@@ -40,12 +40,12 @@ def test_cli_scripts_are_registered() -> None:
     )
 
     assert pyproject["project"]["scripts"] == {
-        "ar-server": "anyroute.cli.entrypoints:serve",
-        "ar-doctor": "anyroute.cli.entrypoints:doctor",
-        "ar-claude": "anyroute.cli.launchers.claude:launch",
+        "gr-server": "gravityroute.cli.entrypoints:serve",
+        "gr-doctor": "gravityroute.cli.entrypoints:doctor",
+        "gr-claude": "gravityroute.cli.launchers.claude:launch",
     }
     assert pyproject["project"]["gui-scripts"] == {
-        "ar-desktop": "anyroute.cli.desktop_entrypoint:launch",
+        "gr-desktop": "gravityroute.cli.desktop_entrypoint:launch",
     }
 
 
@@ -53,16 +53,16 @@ def test_cli_scripts_are_registered() -> None:
     "argv",
     [("--version",), ("--version", "--help"), ("--help", "--version")],
 )
-def test_ar_server_reports_version_without_side_effects(
+def test_gr_server_reports_version_without_side_effects(
     argv: tuple[str, ...],
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    from anyroute.cli import entrypoints
+    from gravityroute.cli import entrypoints
 
     with patch.object(entrypoints, "package_version", return_value="9.8.7"):
         entrypoints.serve(argv)
 
-    assert capsys.readouterr() == ("anyroute 9.8.7\n", "")
+    assert capsys.readouterr() == ("gravityroute 9.8.7\n", "")
 
 
 def test_version_entrypoint_does_not_import_command_runtime() -> None:
@@ -70,11 +70,11 @@ def test_version_entrypoint_does_not_import_command_runtime() -> None:
         (
             "import json",
             "import sys",
-            "from anyroute.cli.entrypoints import serve",
+            "from gravityroute.cli.entrypoints import serve",
             "serve(['--version'])",
             "forbidden = ('uvicorn', 'fastapi', 'openai', "
-            "'anyroute.cli.commands', "
-            "'anyroute.runtime.bootstrap')",
+            "'gravityroute.cli.commands', "
+            "'gravityroute.runtime.bootstrap')",
             "print(json.dumps([name for name in forbidden if name in sys.modules]))",
         )
     )
@@ -91,7 +91,7 @@ def test_version_entrypoint_does_not_import_command_runtime() -> None:
 
 
 def test_non_version_entrypoint_delegates_to_server_command() -> None:
-    from anyroute.cli import commands, entrypoints
+    from gravityroute.cli import commands, entrypoints
 
     with patch.object(commands, "serve") as command:
         entrypoints.serve(())
@@ -100,7 +100,7 @@ def test_non_version_entrypoint_delegates_to_server_command() -> None:
 
 
 def test_explicit_open_admin_waits_for_owned_http_ready() -> None:
-    from anyroute.cli.commands import ServerSupervisor
+    from gravityroute.cli.commands import ServerSupervisor
 
     supervisor = ServerSupervisor()
     with patch.object(supervisor, "_open_admin") as open_admin:
@@ -115,7 +115,7 @@ def test_explicit_open_admin_waits_for_owned_http_ready() -> None:
 
 @pytest.mark.parametrize("open_admin_browser", (False, True))
 def test_serve_respects_admin_browser_setting(open_admin_browser: bool) -> None:
-    from anyroute.cli import commands
+    from gravityroute.cli import commands
 
     settings = _launcher_settings(open_admin_browser=open_admin_browser)
     get_settings = MagicMock(return_value=settings)
@@ -140,9 +140,9 @@ def test_server_startup_repairs_invalid_managed_provider_proxy(
     caplog: pytest.LogCaptureFixture,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from anyroute.cli import commands
-    from anyroute.config.env_files import dotenv_values_from_file
-    from anyroute.config.paths import managed_env_path
+    from gravityroute.cli import commands
+    from gravityroute.config.env_files import dotenv_values_from_file
+    from gravityroute.config.paths import managed_env_path
 
     monkeypatch.delenv("OPENAI_PROXY", raising=False)
     invalid_proxy = "invalid://user:leaked-secret@proxy.example:8080"
@@ -151,7 +151,7 @@ def test_server_startup_repairs_invalid_managed_provider_proxy(
     managed.write_text(
         "\n".join(
             (
-                "AR_CONFIG_SCHEMA=3",
+                "GR_CONFIG_SCHEMA=3",
                 "MODEL=nvidia_nim/test-model",
                 f"OPENAI_PROXY={invalid_proxy}",
                 "",
@@ -191,7 +191,7 @@ def test_server_startup_repairs_invalid_managed_provider_proxy(
 def test_load_server_settings_skips_reload_when_no_repair_occurs(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    from anyroute.cli import commands
+    from gravityroute.cli import commands
 
     settings = _launcher_settings()
     with (
@@ -216,8 +216,8 @@ def test_load_server_settings_skips_reload_when_no_repair_occurs(
 def test_load_server_settings_reloads_once_and_warns_after_repair(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    from anyroute.cli import commands
-    from anyroute.config.paths import managed_env_path
+    from gravityroute.cli import commands
+    from gravityroute.config.paths import managed_env_path
 
     invalid_proxy = "invalid://user:leaked-secret@proxy.example:8080"
     stale = settings_from_env({"OPENAI_PROXY": invalid_proxy})
@@ -254,15 +254,15 @@ def test_load_server_settings_leaves_process_owned_invalid_proxy_explicit(
     caplog: pytest.LogCaptureFixture,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from anyroute.cli import commands
-    from anyroute.config.paths import managed_env_path
+    from gravityroute.cli import commands
+    from gravityroute.config.paths import managed_env_path
 
     process_proxy = "invalid://process-proxy"
     monkeypatch.setenv("OPENAI_PROXY", process_proxy)
     managed = managed_env_path()
     managed.parent.mkdir(parents=True)
     managed.write_text(
-        "AR_CONFIG_SCHEMA=3\nOPENAI_PROXY=invalid://managed-proxy\n",
+        "GR_CONFIG_SCHEMA=3\nOPENAI_PROXY=invalid://managed-proxy\n",
         encoding="utf-8",
     )
     baseline = managed.read_bytes()
@@ -276,7 +276,7 @@ def test_load_server_settings_leaves_process_owned_invalid_proxy_explicit(
 
 
 def test_serve_supervisor_restarts_when_app_requests_restart() -> None:
-    from anyroute.cli import commands
+    from gravityroute.cli import commands
 
     settings = _launcher_settings(port=0)
     get_settings = MagicMock(side_effect=[settings, settings])
@@ -339,9 +339,9 @@ def test_serve_supervisor_restarts_when_app_requests_restart() -> None:
     with (
         patch.object(commands, "get_settings", get_settings),
         patch("uvicorn.Config", side_effect=fake_config),
-        patch("anyroute.cli.uvicorn_server.RuntimeServer", side_effect=FakeServer),
+        patch("gravityroute.cli.uvicorn_server.RuntimeServer", side_effect=FakeServer),
         patch(
-            "anyroute.runtime.bootstrap.build_asgi_app",
+            "gravityroute.runtime.bootstrap.build_asgi_app",
             side_effect=build_asgi_app,
         ),
         patch.object(commands.ServerSupervisor, "_open_admin") as open_admin,
@@ -357,7 +357,7 @@ def test_serve_supervisor_restarts_when_app_requests_restart() -> None:
 
 
 def test_serve_supervisor_refuses_restart_after_incomplete_shutdown() -> None:
-    from anyroute.cli import commands
+    from gravityroute.cli import commands
 
     settings = _launcher_settings(port=0)
     get_settings = MagicMock(return_value=settings)
@@ -402,9 +402,9 @@ def test_serve_supervisor_refuses_restart_after_incomplete_shutdown() -> None:
     with (
         patch.object(commands, "get_settings", get_settings),
         patch("uvicorn.Config", side_effect=fake_config),
-        patch("anyroute.cli.uvicorn_server.RuntimeServer", side_effect=FakeServer),
+        patch("gravityroute.cli.uvicorn_server.RuntimeServer", side_effect=FakeServer),
         patch(
-            "anyroute.runtime.bootstrap.build_asgi_app",
+            "gravityroute.runtime.bootstrap.build_asgi_app",
             side_effect=build_asgi_app,
         ),
         patch.object(commands.ServerSupervisor, "_open_admin"),
@@ -419,7 +419,7 @@ def test_serve_supervisor_refuses_restart_after_incomplete_shutdown() -> None:
 
 
 def test_serve_handles_keyboard_interrupt_without_traceback() -> None:
-    from anyroute.cli import commands
+    from gravityroute.cli import commands
 
     settings = _launcher_settings()
     get_settings = MagicMock(return_value=settings)
@@ -442,7 +442,7 @@ def test_serve_handles_keyboard_interrupt_without_traceback() -> None:
 
 @pytest.mark.parametrize("auto_mode_server", ["0", "1"])
 def test_claude_child_env_targets_current_proxy_config(auto_mode_server: str) -> None:
-    from anyroute.harnesses.claude import build_claude_proxy_env
+    from gravityroute.harnesses.claude import build_claude_proxy_env
 
     env = build_claude_proxy_env(
         proxy_root_url="http://127.0.0.1:9090",

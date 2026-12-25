@@ -9,8 +9,8 @@ import httpx
 import pytest
 from aiohttp.abc import AbstractResolver
 
-from anyroute.core.web_tools import WebSearchResult
-from anyroute.runtime.web_tools import client as web_client
+from gravityroute.core.web_tools import WebSearchResult
+from gravityroute.runtime.web_tools import client as web_client
 
 
 def _httpx_clients(
@@ -44,7 +44,7 @@ async def test_search_request_parsing_limit_and_client_closure(
     def handle(request: httpx.Request):
         assert str(request.url).startswith("https://lite.duckduckgo.com/lite/")
         assert request.url.params["q"] == "query & details"
-        assert "anyroute/" in request.headers["User-Agent"]
+        assert "gravityroute/" in request.headers["User-Agent"]
         links = [
             f'<a href="/l/?uddg=https%3A%2F%2Fexample.com%2F{index}">Title {index}</a>'
             for index in range(12)
@@ -146,7 +146,7 @@ async def test_fetch_cancellation_closes_response_session_and_connector(
     from contextlib import asynccontextmanager
     from types import SimpleNamespace
 
-    from anyroute.application.web_tools.ports import WebFetchEgressPolicy
+    from gravityroute.application.web_tools.ports import WebFetchEgressPolicy
 
     entered = asyncio.Event()
     response_closed: list[bool] = []
@@ -333,7 +333,7 @@ async def test_fetch_charset_and_content_type_handling(
     from contextlib import asynccontextmanager
     from types import SimpleNamespace
 
-    from anyroute.application.web_tools.ports import WebFetchEgressPolicy
+    from gravityroute.application.web_tools.ports import WebFetchEgressPolicy
 
     async def chunks(_size):
         yield body

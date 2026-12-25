@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from anyroute.application.model_metadata import ProviderModelInfo
+from gravityroute.application.model_metadata import ProviderModelInfo
 from tests.providers.support import (
     immediate_admission,
     make_provider_config,

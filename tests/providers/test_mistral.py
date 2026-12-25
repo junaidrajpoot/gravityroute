@@ -7,14 +7,14 @@ import openai
 import pytest
 from httpx2 import Request, Response
 
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.config.provider_catalog import MISTRAL_DEFAULT_BASE
-from anyroute.core.failures import ExecutionFailure
-from anyroute.core.history_replay import ReplayOrigin
-from anyroute.core.json_types import JsonObject
-from anyroute.core.model_capabilities import ModelInputModality
-from anyroute.providers.base import ProviderConfig
-from anyroute.providers.mistral import MistralProvider
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.config.provider_catalog import MISTRAL_DEFAULT_BASE
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.core.history_replay import ReplayOrigin
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.model_capabilities import ModelInputModality
+from gravityroute.providers.base import ProviderConfig
+from gravityroute.providers.mistral import MistralProvider
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
@@ -47,7 +47,7 @@ def mistral_provider(mistral_config: ProviderConfig):
 
 def test_init(mistral_config: ProviderConfig) -> None:
     """Test provider initialization."""
-    with patch("anyroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
+    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
         provider = MistralProvider(mistral_config, admission=immediate_admission())
         assert provider._api_key == "test_mistral_key"
         assert provider._base_url == MISTRAL_DEFAULT_BASE
@@ -695,7 +695,7 @@ async def test_stream_messages_retries_without_mistral_reasoning_on_rejection(
                         "type": "tool_use",
                         "id": "toolu_reasoning",
                         "name": "echo",
-                        "input": {"value": "AR_TOOL"},
+                        "input": {"value": "GR_TOOL"},
                     },
                 ],
             },
@@ -769,7 +769,7 @@ async def test_stream_messages_reasoning_retry_preserves_visible_text_and_tools(
                         "type": "tool_use",
                         "id": "toolu_reasoning",
                         "name": "echo",
-                        "input": {"value": "AR_TOOL"},
+                        "input": {"value": "GR_TOOL"},
                     },
                 ],
             },

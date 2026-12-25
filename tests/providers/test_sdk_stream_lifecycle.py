@@ -13,28 +13,28 @@ from openai import AsyncOpenAI, AsyncStream
 from openai.types.chat import ChatCompletionChunk
 from starlette.responses import StreamingResponse
 
-from anyroute.api.response_streams import (
+from gravityroute.api.response_streams import (
     anthropic_sse_streaming_response,
     openai_responses_sse_streaming_response,
 )
-from anyroute.core.async_iterators import AsyncCloseable
-from anyroute.core.chat_completions.response import chat_failure
-from anyroute.core.failures import ExecutionFailure
-from anyroute.core.json_types import JsonObject
-from anyroute.core.openai_responses import OpenAIResponsesRequest
-from anyroute.core.reasoning import DEFAULT_REASONING_POLICY
-from anyroute.core.stream_output import StreamOutput
-from anyroute.providers.admission import (
+from gravityroute.core.async_iterators import AsyncCloseable
+from gravityroute.core.chat_completions.response import chat_failure
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.openai_responses import OpenAIResponsesRequest
+from gravityroute.core.reasoning import DEFAULT_REASONING_POLICY
+from gravityroute.core.stream_output import StreamOutput
+from gravityroute.providers.admission import (
     ProviderAdmissionController,
     ProviderOperationKind,
 )
-from anyroute.providers.mistral import MistralProvider
-from anyroute.providers.mistral.reasoning import normalize_mistral_stream
-from anyroute.providers.nvidia_nim import NvidiaNimProvider
-from anyroute.providers.openai_chat.provider import OpenAIChatProvider
-from anyroute.providers.openai_responses import OpenAIResponsesTransport
-from anyroute.providers.openai_stream import OpenAIStreamAdapter
-from anyroute.providers.recovery_errors import RetryableProviderProtocolError
+from gravityroute.providers.mistral import MistralProvider
+from gravityroute.providers.mistral.reasoning import normalize_mistral_stream
+from gravityroute.providers.nvidia_nim import NvidiaNimProvider
+from gravityroute.providers.openai_chat.provider import OpenAIChatProvider
+from gravityroute.providers.openai_responses import OpenAIResponsesTransport
+from gravityroute.providers.openai_stream import OpenAIStreamAdapter
+from gravityroute.providers.recovery_errors import RetryableProviderProtocolError
 from tests.api.test_response_streams import _json_error, _serve
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
@@ -248,7 +248,7 @@ async def _harness(
                 endpoint, "create", side_effect=retaining_streams(endpoint.create)
             ),
             patch(
-                "anyroute.providers.openai_chat.provider.create_chat_client",
+                "gravityroute.providers.openai_chat.provider.create_chat_client",
                 return_value=client,
             ),
         ):
@@ -493,10 +493,10 @@ async def test_mistral_cleanup_preserves_normalization_error() -> None:
     try:
         with (
             patch(
-                "anyroute.providers.mistral.reasoning.normalize_mistral_chunk",
+                "gravityroute.providers.mistral.reasoning.normalize_mistral_chunk",
                 side_effect=original,
             ),
-            patch("anyroute.providers.http.trace_event") as trace,
+            patch("gravityroute.providers.http.trace_event") as trace,
             pytest.raises(ValueError) as caught,
         ):
             await anext(stream)

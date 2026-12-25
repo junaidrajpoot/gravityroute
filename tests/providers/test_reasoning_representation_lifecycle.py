@@ -5,15 +5,15 @@ from copy import deepcopy
 
 import pytest
 
-from anyroute.application.response_collection import WireProtocol
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.history_replay import decode_replay
-from anyroute.core.json_types import JsonObject
-from anyroute.providers.kilo import KiloProvider
-from anyroute.providers.openai_chat.reasoning_details import (
+from gravityroute.application.response_collection import WireProtocol
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.history_replay import decode_replay
+from gravityroute.core.json_types import JsonObject
+from gravityroute.providers.kilo import KiloProvider
+from gravityroute.providers.openai_chat.reasoning_details import (
     StructuredReasoningStream,
 )
-from anyroute.providers.openai_chat.stream_output import (
+from gravityroute.providers.openai_chat.stream_output import (
     AnthropicChatStreamOutput,
     ChatStreamUsage,
 )

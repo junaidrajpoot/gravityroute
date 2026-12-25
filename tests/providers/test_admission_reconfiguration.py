@@ -7,15 +7,15 @@ from types import SimpleNamespace
 import pytest
 from pydantic import ValidationError
 
-from anyroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
-from anyroute.config.settings import Settings
-from anyroute.providers import admission_capacity as capacity_module
-from anyroute.providers.admission import (
+from gravityroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
+from gravityroute.config.settings import Settings
+from gravityroute.providers import admission_capacity as capacity_module
+from gravityroute.providers.admission import (
     ProviderAdmissionController,
     ProviderOperationKind,
 )
-from anyroute.providers.admission_policy import ProviderAdmissionLimits
-from anyroute.providers.admission_registry import ProviderAdmissionRegistry
+from gravityroute.providers.admission_policy import ProviderAdmissionLimits
+from gravityroute.providers.admission_registry import ProviderAdmissionRegistry
 
 
 async def admit(controller: ProviderAdmissionController):

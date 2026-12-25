@@ -2,7 +2,7 @@ import asyncio
 
 import pytest
 
-from anyroute.core.async_rwlock import AsyncReadWriteLock
+from gravityroute.core.async_rwlock import AsyncReadWriteLock
 
 
 @pytest.mark.asyncio

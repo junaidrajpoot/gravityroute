@@ -7,18 +7,18 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from fastapi.testclient import TestClient
 
-from anyroute.api.generation_paths import generation_api
-from anyroute.application.ports import ProviderCall
-from anyroute.cli.uvicorn_server import (
+from gravityroute.api.generation_paths import generation_api
+from gravityroute.application.ports import ProviderCall
+from gravityroute.cli.uvicorn_server import (
     QueryCredentialFilter,
     uvicorn_log_config,
 )
-from anyroute.config.settings import Settings
-from anyroute.core.gemini.models import GeminiRequest
-from anyroute.core.gemini.native_request import native_gemini_body
-from anyroute.core.json_types import JsonObject
-from anyroute.core.reasoning import ReasoningEffort
-from anyroute.core.stream_output import StreamOutput
+from gravityroute.config.settings import Settings
+from gravityroute.core.gemini.models import GeminiRequest
+from gravityroute.core.gemini.native_request import native_gemini_body
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.reasoning import ReasoningEffort
+from gravityroute.core.stream_output import StreamOutput
 from tests.api.support import create_test_app, provider_manager_for_app
 from tests.wire_payload import object_array, object_payload, response_object
 
@@ -61,7 +61,7 @@ def fixture_provider():
                         "data: "
                         + json.dumps(
                             {
-                                "responseId": "ar_test",
+                                "responseId": "gr_test",
                                 "modelVersion": call.response_model,
                                 "candidates": [
                                     {
@@ -81,7 +81,7 @@ def fixture_provider():
                     "data: "
                     + json.dumps(
                         {
-                            "responseId": "ar_test",
+                            "responseId": "gr_test",
                             "modelVersion": call.response_model,
                             "candidates": [{"index": 0, "finishReason": "STOP"}],
                             "usageMetadata": {
@@ -142,18 +142,18 @@ def test_gemini_credentials_authenticate_the_proxy_not_the_upstream(
         Settings(
             MODEL="groq/backend",
             PROXY_AUTH_ENABLED=True,
-            proxy_auth_token="ar-test-token",
+            proxy_auth_token="gr-test-token",
         ),
         providers={"groq": provider},
     )
     headers = (
-        {"x-goog-api-key": "ar-test-token"}
+        {"x-goog-api-key": "gr-test-token"}
         if credential == "header"
-        else {"authorization": "Bearer ar-test-token"}
+        else {"authorization": "Bearer gr-test-token"}
         if credential == "bearer"
         else {}
     )
-    query = "?key=ar-test-token" if credential == "query" else ""
+    query = "?key=gr-test-token" if credential == "query" else ""
     with TestClient(app) as client:
         response = client.post(
             f"{prefix}/model:generateContent" + query, headers=headers, json=body()
@@ -168,9 +168,9 @@ def test_gemini_credentials_authenticate_the_proxy_not_the_upstream(
     "headers,query",
     [
         ({}, ""),
-        ({"x-goog-api-key": "wrong"}, "?key=ar-test-token"),
-        ({"authorization": "Bearer wrong", "x-goog-api-key": "ar-test-token"}, ""),
-        ({}, "?key=ar-test-token&key=other"),
+        ({"x-goog-api-key": "wrong"}, "?key=gr-test-token"),
+        ({"authorization": "Bearer wrong", "x-goog-api-key": "gr-test-token"}, ""),
+        ({}, "?key=gr-test-token&key=other"),
     ],
 )
 @pytest.mark.parametrize("prefix", PREFIXES)
@@ -182,7 +182,7 @@ def test_invalid_auth_is_a_google_error_before_inference(
         Settings(
             MODEL="groq/backend",
             PROXY_AUTH_ENABLED=True,
-            proxy_auth_token="ar-test-token",
+            proxy_auth_token="gr-test-token",
         ),
         providers={"groq": provider},
     )

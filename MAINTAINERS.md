@@ -1,6 +1,6 @@
 # Maintainers
 
-These people maintain AnyRoute CC.
+These people maintain GravityRoute.
 
 | Name | GitHub | Role | Areas of responsibility |
 |---|---|---|---|

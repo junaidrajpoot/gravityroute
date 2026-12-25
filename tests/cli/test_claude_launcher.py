@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.json_types import JsonObject
 from tests.cli.conftest import LaunchCapture
 from tests.cli.test_launcher_workflow import launch
 from tests.wire_payload import decode_object
@@ -101,7 +101,7 @@ def test_claude_overrides_settings_env_that_routes_elsewhere(
     ]
     assert path.read_text(encoding="utf-8") == original  # Never edited.
     error = capsys.readouterr().err
-    assert "this session uses AnyRoute CC instead" in error
+    assert "this session uses GravityRoute instead" in error
     assert f"{path}: ANTHROPIC_BASE_URL" in error
 
 

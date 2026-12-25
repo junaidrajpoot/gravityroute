@@ -8,21 +8,21 @@ from unittest.mock import AsyncMock, MagicMock
 import httpx
 import pytest
 
-from anyroute.application.model_catalog import read_model_catalog
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.config.loader import compose_settings_snapshot, settings_from_env
-from anyroute.config.model_refs import ModelFallback
-from anyroute.config.provider_catalog import PROVIDER_CATALOG
-from anyroute.config.settings import Settings
-from anyroute.providers.admission import (
+from gravityroute.application.model_catalog import read_model_catalog
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.config.loader import compose_settings_snapshot, settings_from_env
+from gravityroute.config.model_refs import ModelFallback
+from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+from gravityroute.config.settings import Settings
+from gravityroute.providers.admission import (
     ProviderAdmissionController,
     ProviderOperationKind,
 )
-from anyroute.providers.base import BaseProvider
-from anyroute.providers.model_listing import ModelListResponseError
-from anyroute.providers.runtime import ProviderRuntime
-from anyroute.runtime import provider_manager
-from anyroute.runtime.provider_manager import (
+from gravityroute.providers.base import BaseProvider
+from gravityroute.providers.model_listing import ModelListResponseError
+from gravityroute.providers.runtime import ProviderRuntime
+from gravityroute.runtime import provider_manager
+from gravityroute.runtime.provider_manager import (
     ModelCatalogPublisher,
     ProviderRuntimeManager,
 )

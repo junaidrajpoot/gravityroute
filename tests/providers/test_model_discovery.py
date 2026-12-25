@@ -6,28 +6,28 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from anyroute.application.model_catalog import read_model_catalog
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.application.ports import ProviderCall
-from anyroute.config.loader import compose_settings_snapshot, settings_from_env
-from anyroute.config.model_refs import ModelFallback
-from anyroute.config.provider_catalog import (
+from gravityroute.application.model_catalog import read_model_catalog
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.application.ports import ProviderCall
+from gravityroute.config.loader import compose_settings_snapshot, settings_from_env
+from gravityroute.config.model_refs import ModelFallback
+from gravityroute.config.provider_catalog import (
     DEEPSEEK_DEFAULT_BASE,
     NVIDIA_NIM_DEFAULT_BASE,
     OPENROUTER_DEFAULT_BASE,
     WAFER_DEFAULT_BASE,
 )
-from anyroute.config.settings import Settings
-from anyroute.core.stream_output import StreamOutput
-from anyroute.providers.base import BaseProvider
-from anyroute.providers.deepseek import DeepSeekProvider
-from anyroute.providers.model_listing import ModelListResponseError
-from anyroute.providers.nvidia_nim import NvidiaNimProvider
-from anyroute.providers.open_router import OpenRouterProvider
-from anyroute.providers.openai_chat import OpenAIChatProvider
-from anyroute.providers.runtime import ProviderRuntime
-from anyroute.providers.runtime.model_cache import ProviderModelCache
-from anyroute.runtime.provider_manager import ProviderRuntimeManager
+from gravityroute.config.settings import Settings
+from gravityroute.core.stream_output import StreamOutput
+from gravityroute.providers.base import BaseProvider
+from gravityroute.providers.deepseek import DeepSeekProvider
+from gravityroute.providers.model_listing import ModelListResponseError
+from gravityroute.providers.nvidia_nim import NvidiaNimProvider
+from gravityroute.providers.open_router import OpenRouterProvider
+from gravityroute.providers.openai_chat import OpenAIChatProvider
+from gravityroute.providers.runtime import ProviderRuntime
+from gravityroute.providers.runtime.model_cache import ProviderModelCache
+from gravityroute.runtime.provider_manager import ProviderRuntimeManager
 from tests.mock_calls import positional_arguments
 from tests.providers.support import (
     immediate_admission,
@@ -97,7 +97,7 @@ def test_provider_catalog_contract_is_metadata_only() -> None:
 @pytest.mark.asyncio
 async def test_nim_lists_openai_compatible_model_infos() -> None:
     config = make_provider_config(api_key="test-key", base_url=NVIDIA_NIM_DEFAULT_BASE)
-    with patch("anyroute.providers.openai_chat.client.AsyncOpenAI"):
+    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI"):
         provider = NvidiaNimProvider(config, admission=immediate_admission())
 
     with patch.object(
@@ -123,7 +123,7 @@ async def test_nim_exclusions_apply_only_to_hosted_nim_discovery(
     provider_id: str, provider_base_url: str, filtered: bool
 ) -> None:
     config = make_provider_config(api_key="test-key", base_url=provider_base_url)
-    with patch("anyroute.providers.openai_chat.client.AsyncOpenAI"):
+    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI"):
         provider = (
             NvidiaNimProvider(config, admission=immediate_admission())
             if provider_id == "nvidia_nim"
@@ -166,7 +166,7 @@ async def test_super_migration_and_hosted_discovery_publish_ultra_catalog() -> N
     old = "nvidia/nemotron-3-super-120b-a12b"
     new = "nvidia/nemotron-3-ultra-550b-a55b"
     config = make_provider_config(api_key="test-key", base_url=NVIDIA_NIM_DEFAULT_BASE)
-    with patch("anyroute.providers.openai_chat.client.AsyncOpenAI"):
+    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI"):
         provider = NvidiaNimProvider(config, admission=immediate_admission())
     with patch.object(
         provider._client.models,
@@ -190,7 +190,7 @@ async def test_super_migration_and_hosted_discovery_publish_ultra_catalog() -> N
 @pytest.mark.asyncio
 async def test_nim_exclusions_preserve_retained_metadata() -> None:
     config = make_provider_config(api_key="test-key", base_url=NVIDIA_NIM_DEFAULT_BASE)
-    with patch("anyroute.providers.openai_chat.client.AsyncOpenAI"):
+    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI"):
         provider = NvidiaNimProvider(config, admission=immediate_admission())
     retained = ProviderModelInfo(
         "nvidia/future-chat-model",
@@ -211,7 +211,7 @@ async def test_nim_exclusions_preserve_retained_metadata() -> None:
 @pytest.mark.asyncio
 async def test_nim_exclusions_preserve_discovery_errors() -> None:
     config = make_provider_config(api_key="test-key", base_url=NVIDIA_NIM_DEFAULT_BASE)
-    with patch("anyroute.providers.openai_chat.client.AsyncOpenAI"):
+    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI"):
         provider = NvidiaNimProvider(config, admission=immediate_admission())
     with (
         patch.object(
@@ -570,7 +570,7 @@ async def test_runtime_warm_reports_query_failures_without_blocking() -> None:
         },
     )
 
-    with patch("anyroute.runtime.provider_manager.logger.warning") as warning:
+    with patch("gravityroute.runtime.provider_manager.logger.warning") as warning:
         result = await runtime.refresh_model_list_cache()
 
     assert result.refreshed_provider_ids == ("nvidia_nim",)

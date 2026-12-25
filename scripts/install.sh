@@ -6,16 +6,16 @@ PYTHON_VERSION="<release-python>"
 MIN_UV_VERSION="<release-uv-minimum>"
 CLAUDE_INSTALL_URL="https://claude.ai/install.sh"
 RTK_VERSION="0.44.2"
-AR_WHEEL_STEM="anyroute"
+GR_WHEEL_STEM="gravityroute"
 HEADROOM_PACKAGE="headroom-ai[mcp]==0.40.0"
 RTK_RELEASE_BASE_URL="https://github.com/rtk-ai/rtk/releases/download/v$RTK_VERSION"
 UV_INSTALL_URL="https://astral.sh/uv/install.sh"
-# Include retired entry points so updates reject older AnyRoute processes before replacement.
-AR_COMMANDS="ar-desktop ar-server ar-claude ar-doctor ar-update anyroute"
+# Include retired entry points so updates reject older GravityRoute processes before replacement.
+GR_COMMANDS="gr-desktop gr-server gr-claude gr-doctor gr-update gravityroute"
 
 dry_run=0
 update_only=0
-ar_install_version=${AR_INSTALL_VERSION:-}
+gr_install_version=${GR_INSTALL_VERSION:-}
 install_claude=1
 enable_rtk_headroom=0
 temporary_file=""
@@ -33,7 +33,7 @@ install_step_outcome=Completed
 install_stage_number=0
 install_stage_count=0
 install_cancelled=0
-ar_verified=0
+gr_verified=0
 desktop_ready=0
 installer_path=$0
 # With a piped installer, $0 names the shell, which may be an existing binary.
@@ -45,11 +45,11 @@ show_usage() {
     cat <<'USAGE'
 Usage: install.sh [options]
 
-Installs or updates AnyRoute CC and installs or verifies Claude Code.
+Installs or updates GravityRoute and installs or verifies Claude Code.
 
 Options:
   --rtk-headroom           Install and configure RTK + Headroom token optimization.
-  --update                 Skip when AnyRoute is already this release or newer.
+  --update                 Skip when GravityRoute is already this release or newer.
   --dry-run                Print commands without running them.
   --help                   Show this help text.
 USAGE
@@ -76,9 +76,9 @@ write_install_log() {
 initialize_install_log() {
     [ "$dry_run" -eq 0 ] || return 0
     log_timestamp=$(date '+%Y%m%d-%H%M%S' 2>/dev/null) || log_timestamp=unknown
-    install_log="${HOME:-}/.anyroute/logs/install-$log_timestamp-$$.log"
-    if [ -n "${HOME:-}" ] && (umask 077; mkdir -p "$HOME/.anyroute/logs" && set -C && : >"$install_log") 2>/dev/null; then
-        write_install_log "Starting AnyRoute CC installer"
+    install_log="${HOME:-}/.gravityroute/logs/install-$log_timestamp-$$.log"
+    if [ -n "${HOME:-}" ] && (umask 077; mkdir -p "$HOME/.gravityroute/logs" && set -C && : >"$install_log") 2>/dev/null; then
+        write_install_log "Starting GravityRoute installer"
     else
         install_log=""
         install_log_warning=1
@@ -118,20 +118,20 @@ start_install_step() {
 print_installer_retry() {
     printf 'Retry: '
     if [ -f "$installer_path" ]; then
-        if [ -n "$ar_install_version" ]; then
-            printf 'AR_INSTALL_VERSION='
-            shell_quote "$ar_install_version"
+        if [ -n "$gr_install_version" ]; then
+            printf 'GR_INSTALL_VERSION='
+            shell_quote "$gr_install_version"
             printf ' '
         fi
         printf 'sh '
         shell_quote "$installer_path"
     else
         installer_ref=main
-        [ -z "$ar_install_version" ] || installer_ref="v$ar_install_version"
-        printf "curl -fsSL 'https://raw.githubusercontent.com/junaidrajpoot/anyroute/%s/scripts/install.sh' | " "$installer_ref"
-        if [ -n "$ar_install_version" ]; then
-            printf 'AR_INSTALL_VERSION='
-            shell_quote "$ar_install_version"
+        [ -z "$gr_install_version" ] || installer_ref="v$gr_install_version"
+        printf "curl -fsSL 'https://raw.githubusercontent.com/junaidrajpoot/gravityroute/%s/scripts/install.sh' | " "$installer_ref"
+        if [ -n "$gr_install_version" ]; then
+            printf 'GR_INSTALL_VERSION='
+            shell_quote "$gr_install_version"
             printf ' '
         fi
         printf 'sh -s --'
@@ -171,7 +171,7 @@ finish_install() {
             fi
         fi
         [ -z "$install_log" ] || printf 'Installer log: %s\n' "$install_log"
-        if [ "$ar_verified" -eq 1 ]; then show_installer_next_steps; fi
+        if [ "$gr_verified" -eq 1 ]; then show_installer_next_steps; fi
     fi
     cleanup
     exit "$install_exit_code"
@@ -218,11 +218,11 @@ choose_installer_options() {
     if command -v claude >/dev/null 2>&1; then
         printf 'Claude Code already installed; will verify.\n' >&4
         install_claude=1
-    elif prompt_yes_no "Install Claude Code for ar-claude?" yes; then
+    elif prompt_yes_no "Install Claude Code for gr-claude?" yes; then
         install_claude=1
     else
         install_claude=0
-        printf 'Skipping Claude Code. Install it later to use ar-claude; Claude Desktop and IDE extensions can still use AnyRoute CC.\n' >&4
+        printf 'Skipping Claude Code. Install it later to use gr-claude; Claude Desktop and IDE extensions can still use GravityRoute.\n' >&4
     fi
 
     if [ "$enable_rtk_headroom" -eq 0 ]; then
@@ -335,11 +335,11 @@ add_uv_tool_bin_directory() {
     hash -r 2>/dev/null || true
 }
 
-ar_process_ids() {
+gr_process_ids() {
     command_name=$1
 
     # Match the program itself (or the script Python runs), never a mention of the
-    # name elsewhere on a command line, such as a GitHub URL ending in /anyroute.
+    # name elsewhere on a command line, such as a GitHub URL ending in /gravityroute.
     if command -v pgrep >/dev/null 2>&1; then
         {
             pgrep -x "$command_name" 2>/dev/null || true
@@ -363,23 +363,23 @@ ar_process_ids() {
         ' || true
 }
 
-# An update stops AnyRoute's own background server first (Claude sessions,
-# which ar-claude runs, are left alone) and reopens the app afterwards.
-AR_SERVER_COMMANDS="ar-desktop ar-server"
+# An update stops GravityRoute's own background server first (Claude sessions,
+# which gr-claude runs, are left alone) and reopens the app afterwards.
+GR_SERVER_COMMANDS="gr-desktop gr-server"
 restart_desktop_after_update=0
 
-stop_ar_servers_for_update() {
+stop_gr_servers_for_update() {
     [ "$update_only" -eq 1 ] || return 0
     stopped=""
-    for command_name in $AR_SERVER_COMMANDS; do
-        for process_id in $(ar_process_ids "$command_name"); do
+    for command_name in $GR_SERVER_COMMANDS; do
+        for process_id in $(gr_process_ids "$command_name"); do
             kill "$process_id" 2>/dev/null || continue
             stopped="$stopped $process_id"
-            [ "$command_name" != ar-desktop ] || restart_desktop_after_update=1
+            [ "$command_name" != gr-desktop ] || restart_desktop_after_update=1
         done
     done
     [ -n "$stopped" ] || return 0
-    step "Stopping the running AnyRoute CC so it can be updated"
+    step "Stopping the running GravityRoute so it can be updated"
     waited=0
     while [ "$waited" -lt 15 ]; do
         alive=""
@@ -395,24 +395,24 @@ stop_ar_servers_for_update() {
 restart_desktop_app_after_update() {
     [ "$restart_desktop_after_update" -eq 1 ] || return 0
     [ "$(uname -s)" = "Darwin" ] || return 0
-    for app in "/Applications/AnyRoute CC.app" "$HOME/Applications/AnyRoute CC.app"; do
+    for app in "/Applications/GravityRoute.app" "$HOME/Applications/GravityRoute.app"; do
         # On a shared Mac, the first one can be another user's copy.
-        if [ "$app" = "/Applications/AnyRoute CC.app" ] &&
-            [ "$(cat "$app/Contents/Resources/.anyroute-home" 2>/dev/null)" != "$HOME" ]; then
+        if [ "$app" = "/Applications/GravityRoute.app" ] &&
+            [ "$(cat "$app/Contents/Resources/.gravityroute-home" 2>/dev/null)" != "$HOME" ]; then
             continue
         fi
         if [ -d "$app" ]; then
-            step "Reopening AnyRoute CC"
+            step "Reopening GravityRoute"
             open "$app" 2>/dev/null || true
             return 0
         fi
     done
 }
 
-assert_no_ar_processes_running() {
+assert_no_gr_processes_running() {
     running=""
-    for command_name in $AR_COMMANDS; do
-        process_ids=$(ar_process_ids "$command_name")
+    for command_name in $GR_COMMANDS; do
+        process_ids=$(gr_process_ids "$command_name")
         [ -n "$process_ids" ] || continue
 
         for process_id in $process_ids; do
@@ -426,7 +426,7 @@ assert_no_ar_processes_running() {
     done
 
     if [ -n "$running" ]; then
-        fail "AnyRoute CC is still running ($running). Stop those processes, then rerun the installer."
+        fail "GravityRoute is still running ($running). Stop those processes, then rerun the installer."
     fi
 }
 
@@ -448,7 +448,7 @@ download_and_run() {
         return 0
     fi
 
-    temporary_file=$(mktemp "${TMPDIR:-/tmp}/ar-install.XXXXXX") || fail "Unable to create a temporary file for $label."
+    temporary_file=$(mktemp "${TMPDIR:-/tmp}/gr-install.XXXXXX") || fail "Unable to create a temporary file for $label."
     print_command curl -fsSL "$url" -o "$temporary_file"
     if curl -fsSL "$url" -o "$temporary_file"; then
         :
@@ -545,7 +545,7 @@ install_rtk() {
     fi
 
     [ -n "${HOME:-}" ] || fail "HOME is required to install RTK."
-    temporary_file=$(mktemp "${TMPDIR:-/tmp}/ar-rtk.XXXXXX") || fail "Unable to create a temporary RTK archive."
+    temporary_file=$(mktemp "${TMPDIR:-/tmp}/gr-rtk.XXXXXX") || fail "Unable to create a temporary RTK archive."
     print_command curl -fsSL "$rtk_archive_url" -o "$temporary_file"
     if curl -fsSL "$rtk_archive_url" -o "$temporary_file"; then
         :
@@ -847,29 +847,29 @@ parse_args() {
 }
 
 validate_args() {
-    if [ -n "$ar_install_version" ]; then
-        case "$ar_install_version" in
-            *[!0-9.]*) fail "AR_INSTALL_VERSION must be a canonical major.minor.patch release." ;;
+    if [ -n "$gr_install_version" ]; then
+        case "$gr_install_version" in
+            *[!0-9.]*) fail "GR_INSTALL_VERSION must be a canonical major.minor.patch release." ;;
         esac
-        printf '%s\n' "$ar_install_version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' ||
-            fail "AR_INSTALL_VERSION must be a canonical major.minor.patch release."
+        printf '%s\n' "$gr_install_version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' ||
+            fail "GR_INSTALL_VERSION must be a canonical major.minor.patch release."
     fi
 }
 
 package_spec() {
     # This fork is not on PyPI: install the release tag straight from GitHub.
-    printf '%s' 'anyroute'
+    printf '%s' 'gravityroute'
     # The wheel attached to the GitHub release includes the macOS launcher.
-    version=${ar_install_version:-<selected-release>}
-    printf ' @ https://github.com/junaidrajpoot/anyroute/releases/download/v%s/%s-%s-py3-none-any.whl' \
-        "$version" "$AR_WHEEL_STEM" "$version"
+    version=${gr_install_version:-<selected-release>}
+    printf ' @ https://github.com/junaidrajpoot/gravityroute/releases/download/v%s/%s-%s-py3-none-any.whl' \
+        "$version" "$GR_WHEEL_STEM" "$version"
 }
 
-install_anyroute() {
-    assert_no_ar_processes_running
+install_gravityroute() {
+    assert_no_gr_processes_running
     spec=$(package_spec)
 
-    set -- uv tool install --refresh-package anyroute
+    set -- uv tool install --refresh-package gravityroute
     if [ "$(uname -s)" = "Darwin" ]; then
         # Keep interpreter discovery outside the caller's project. uv can select
         # an installed +gil build but needs the plain version to download it.
@@ -884,26 +884,26 @@ install_anyroute() {
     run "$@" "$spec"
 }
 
-configure_and_verify_anyroute() {
+configure_and_verify_gravityroute() {
     start_install_step "PATH configuration"
     run uv tool update-shell
 
     if [ "$dry_run" -eq 1 ]; then
         print_command uv tool dir --bin
-        printf '+ verify ar-desktop, ar-server, ar-claude, ar-doctor, and ar-update in the uv tool bin directory\n'
-        print_command ar-server --version
+        printf '+ verify gr-desktop, gr-server, gr-claude, gr-doctor, and gr-update in the uv tool bin directory\n'
+        print_command gr-server --version
         return 0
     fi
 
     add_uv_tool_bin_directory
-    start_install_step "AnyRoute verification"
+    start_install_step "GravityRoute verification"
 
-    for command_name in ar-desktop ar-server ar-claude ar-doctor ar-update; do
-        [ -x "$tool_bin/$command_name" ] || fail "AnyRoute CC installation did not create $tool_bin/$command_name."
+    for command_name in gr-desktop gr-server gr-claude gr-doctor gr-update; do
+        [ -x "$tool_bin/$command_name" ] || fail "GravityRoute installation did not create $tool_bin/$command_name."
     done
 
-    run "$tool_bin/ar-server" --version
-    ar_verified=1
+    run "$tool_bin/gr-server" --version
+    gr_verified=1
 }
 
 shell_quote() {
@@ -914,42 +914,42 @@ shell_quote() {
 install_macos_desktop_app() {
     [ "$(uname -s)" = "Darwin" ] || return 0
     if [ "$dry_run" -eq 1 ]; then
-        print_command ar-desktop --install-macos-app
+        print_command gr-desktop --install-macos-app
         return 0
     fi
-    run "$tool_bin/ar-desktop" --install-macos-app
+    run "$tool_bin/gr-desktop" --install-macos-app
 }
 
 show_installer_next_steps() {
     if [ "$desktop_ready" -eq 1 ]; then
-        printf '\nAnyRoute CC is installed and verified.\n\n'
-        printf 'To start it: press Cmd+Space, type AnyRoute CC, and press Return.\n'
+        printf '\nGravityRoute is installed and verified.\n\n'
+        printf 'To start it: press Cmd+Space, type GravityRoute, and press Return.\n'
         printf 'It is also in your Applications folder, with a shortcut on your desktop.\n'
         printf 'It has no window: look for its icon in the menu bar, at the top right of\n'
         printf 'the screen. Click the icon to open Admin, restart, or quit.\n\n'
-        printf 'For terminal use, start the proxy with: ar-server\n'
+        printf 'For terminal use, start the proxy with: gr-server\n'
     else
-        printf '\nAnyRoute CC is installed and verified. Start the proxy with: ar-server\n'
+        printf '\nGravityRoute is installed and verified. Start the proxy with: gr-server\n'
     fi
     if [ "$install_claude" -eq 1 ]; then
-        printf 'Run Claude Code with: ar-claude\n'
+        printf 'Run Claude Code with: gr-claude\n'
     fi
-    printf 'Connect Claude Desktop, VS Code, or JetBrains from the AnyRoute CC Admin UI.\n'
+    printf 'Connect Claude Desktop, VS Code, or JetBrains from the GravityRoute Admin UI.\n'
 }
 
-installed_ar_version() {
+installed_gr_version() {
     # Look where uv usually lives without changing the PATH the installer preserves.
     listing=$(
         add_known_bin_directories
         command -v uv >/dev/null 2>&1 || exit 1
         uv tool list 2>/dev/null
     ) || return 1
-    version=$(printf '%s\n' "$listing" | awk '$1 == "anyroute" && $2 ~ /^v/ { print substr($2, 2); exit }')
+    version=$(printf '%s\n' "$listing" | awk '$1 == "gravityroute" && $2 ~ /^v/ { print substr($2, 2); exit }')
     [ -n "$version" ] || return 1
     printf '%s\n' "$version"
 }
 
-compare_ar_versions() {
+compare_gr_versions() {
     # Prints older, current, or newer for an installed version against a release.
     printf '%s %s\n' "$1" "$2" | awk '
         function parse(value, parts) {
@@ -972,41 +972,41 @@ compare_ar_versions() {
     '
 }
 
-ar_update_is_needed() {
-    installed=$(installed_ar_version) || return 0
-    comparison=$(compare_ar_versions "$installed" "$ar_install_version") || return 0
+gr_update_is_needed() {
+    installed=$(installed_gr_version) || return 0
+    comparison=$(compare_gr_versions "$installed" "$gr_install_version") || return 0
     case "$comparison" in
         current)
-            printf 'AnyRoute %s is already up to date.\n' "$installed"
+            printf 'GravityRoute %s is already up to date.\n' "$installed"
             return 1
             ;;
         newer)
-            printf 'AnyRoute %s is newer than the published version %s. No update needed.\n' "$installed" "$ar_install_version"
+            printf 'GravityRoute %s is newer than the published version %s. No update needed.\n' "$installed" "$gr_install_version"
             return 1
             ;;
     esac
-    printf 'AnyRoute update available: %s -> %s.\n' "$installed" "$ar_install_version"
+    printf 'GravityRoute update available: %s -> %s.\n' "$installed" "$gr_install_version"
 }
 
 dispatch_release() {
-    release_base="https://github.com/junaidrajpoot/anyroute/releases"
-    if [ -z "$ar_install_version" ]; then
+    release_base="https://github.com/junaidrajpoot/gravityroute/releases"
+    if [ -z "$gr_install_version" ]; then
         selected_url=$(curl -fsSL --max-time 10 --max-redirs 5 -o /dev/null -w '%{url_effective}' "$release_base/latest") ||
-            fail "Could not resolve the latest completed AnyRoute release."
+            fail "Could not resolve the latest completed GravityRoute release."
         case "$selected_url" in
-            "$release_base/tag/v"[0-9]*) ar_install_version=${selected_url#"$release_base/tag/v"} ;;
+            "$release_base/tag/v"[0-9]*) gr_install_version=${selected_url#"$release_base/tag/v"} ;;
             # GitHub sends /releases/latest back to /releases until a release exists.
-            "$release_base" | "$release_base/") fail "No AnyRoute release has been published yet. Try again in a few minutes." ;;
-            *) fail "GitHub returned an unexpected AnyRoute release URL." ;;
+            "$release_base" | "$release_base/") fail "No GravityRoute release has been published yet. Try again in a few minutes." ;;
+            *) fail "GitHub returned an unexpected GravityRoute release URL." ;;
         esac
         validate_args
     fi
-    if ! selected_installer=$(curl -fsSL --max-time 10 --max-redirs 5 "https://raw.githubusercontent.com/junaidrajpoot/anyroute/v$ar_install_version/scripts/install.sh") ||
+    if ! selected_installer=$(curl -fsSL --max-time 10 --max-redirs 5 "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/v$gr_install_version/scripts/install.sh") ||
         [ -z "$selected_installer" ] || ! sh -n -c "$selected_installer"; then
         print_installer_retry >&2
-        fail "Could not load the installer for AnyRoute $ar_install_version."
+        fail "Could not load the installer for GravityRoute $gr_install_version."
     fi
-    AR_INSTALL_VERSION=$ar_install_version _AR_INSTALLER_RELEASE=$ar_install_version exec sh -c "$selected_installer" sh "$@"
+    GR_INSTALL_VERSION=$gr_install_version _GR_INSTALLER_RELEASE=$gr_install_version exec sh -c "$selected_installer" sh "$@"
 }
 
 parse_toolchain_requirements() {
@@ -1048,14 +1048,14 @@ parse_toolchain_requirements() {
 }
 
 load_toolchain() {
-    metadata_url="https://raw.githubusercontent.com/junaidrajpoot/anyroute/v$ar_install_version/pyproject.toml"
+    metadata_url="https://raw.githubusercontent.com/junaidrajpoot/gravityroute/v$gr_install_version/pyproject.toml"
     if ! toolchain_text=$(curl -fsSL --max-time 10 --max-redirs 5 "$metadata_url"); then
         print_installer_retry >&2
-        fail "Could not fetch toolchain requirements for AnyRoute $ar_install_version."
+        fail "Could not fetch toolchain requirements for GravityRoute $gr_install_version."
     fi
     if ! toolchain_versions=$(printf '%s\n' "$toolchain_text" | parse_toolchain_requirements); then
         print_installer_retry >&2
-        fail "Invalid Python or uv requirement in AnyRoute $ar_install_version pyproject.toml."
+        fail "Invalid Python or uv requirement in GravityRoute $gr_install_version pyproject.toml."
     fi
     PYTHON_VERSION=${toolchain_versions%% *}
     MIN_UV_VERSION=${toolchain_versions#* }
@@ -1065,11 +1065,11 @@ parse_args "$@"
 validate_args
 if [ "$dry_run" -eq 0 ]; then
     # Consume this invocation's handoff before any prerequisite processes run.
-    installer_release=${_AR_INSTALLER_RELEASE:-}
-    [ -z "$installer_release" ] || [ "$installer_release" = "$ar_install_version" ] || fail "Invalid AnyRoute release handoff."
-    unset _AR_INSTALLER_RELEASE
+    installer_release=${_GR_INSTALLER_RELEASE:-}
+    [ -z "$installer_release" ] || [ "$installer_release" = "$gr_install_version" ] || fail "Invalid GravityRoute release handoff."
+    unset _GR_INSTALLER_RELEASE
     [ -n "$installer_release" ] || dispatch_release "$@"
-    if [ "$update_only" -eq 1 ] && ! ar_update_is_needed; then
+    if [ "$update_only" -eq 1 ] && ! gr_update_is_needed; then
         exit 0
     fi
     load_toolchain
@@ -1078,23 +1078,23 @@ initialize_install_log
 if [ "$dry_run" -eq 0 ]; then install_report_started=1; fi
 start_install_step Preflight
 add_known_bin_directories
-step "Checking for running AnyRoute CC processes"
-[ "$dry_run" -eq 1 ] || stop_ar_servers_for_update
-assert_no_ar_processes_running
+step "Checking for running GravityRoute processes"
+[ "$dry_run" -eq 1 ] || stop_gr_servers_for_update
+assert_no_gr_processes_running
 
 if installer_is_interactive; then
     step "Choosing installer options"
     choose_installer_options /dev/tty /dev/tty
 fi
 
-printf '\nInstallation plan:\n  Install or update AnyRoute CC.\n'
+printf '\nInstallation plan:\n  Install or update GravityRoute.\n'
 [ "$install_claude" -eq 0 ] || printf '  Verify or install: Claude Code\n'
 [ "$enable_rtk_headroom" -eq 0 ] || printf '  Run RTK + Headroom setup for Claude Code.\n'
 printf 'Press Ctrl+C to cancel. You can rerun the installer afterward.\n'
 pending_steps=$(
     printf 'uv\n'
     [ "$install_claude" -eq 0 ] || printf 'Claude Code\n'
-    printf 'AnyRoute package\nPATH configuration\nAnyRoute verification\n'
+    printf 'GravityRoute package\nPATH configuration\nGravityRoute verification\n'
     [ "$(uname -s)" != Darwin ] || printf 'Desktop integration\n'
     [ "$enable_rtk_headroom" -eq 0 ] || printf 'Headroom verification\nRTK configuration\nHeadroom configuration\n'
 )
@@ -1128,13 +1128,13 @@ if [ "$install_claude" -eq 1 ]; then
     ensure_claude
 fi
 
-start_install_step "AnyRoute package" "Installing or updating AnyRoute CC"
-install_anyroute
+start_install_step "GravityRoute package" "Installing or updating GravityRoute"
+install_gravityroute
 
-configure_and_verify_anyroute
+configure_and_verify_gravityroute
 
 if [ "$(uname -s)" = "Darwin" ]; then
-    start_install_step "Desktop integration" "Installing the AnyRoute CC desktop launcher"
+    start_install_step "Desktop integration" "Installing the GravityRoute desktop launcher"
     install_macos_desktop_app
     desktop_ready=1
 fi

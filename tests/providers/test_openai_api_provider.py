@@ -1,4 +1,4 @@
-"""Direct OpenAI Platform API provider wiring across both AnyRoute request protocols."""
+"""Direct OpenAI Platform API provider wiring across both GravityRoute request protocols."""
 
 import json
 from collections.abc import AsyncIterator
@@ -7,16 +7,16 @@ from typing import Any
 import httpx2
 import pytest
 
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.config.loader import settings_from_env
-from anyroute.config.provider_catalog import PROVIDER_CATALOG
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.failures import ExecutionFailure
-from anyroute.core.openai_responses import OpenAIResponsesRequest
-from anyroute.core.stream_output import StreamOutput
-from anyroute.providers.openai_api.provider import OpenAIAPIProvider
-from anyroute.providers.runtime.config import build_provider_config
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.config.loader import settings_from_env
+from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.core.openai_responses import OpenAIResponsesRequest
+from gravityroute.core.stream_output import StreamOutput
+from gravityroute.providers.openai_api.provider import OpenAIAPIProvider
+from gravityroute.providers.runtime.config import build_provider_config
 from tests.provider_calls import provider_call
 from tests.providers.support import immediate_admission, make_provider_config
 from tests.stream_contracts import text_content

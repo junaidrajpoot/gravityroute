@@ -7,17 +7,17 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from anyroute.application.errors import InvalidRequestError
-from anyroute.application.ports import ProviderCall
-from anyroute.config.model_refs import ModelFallback
-from anyroute.config.settings import Settings
-from anyroute.core.anthropic import MessagesRequest
-from anyroute.core.anthropic.streaming import format_sse_event
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.core.json_types import JsonObject
-from anyroute.core.openai_responses import OpenAIResponsesRequest
-from anyroute.core.reasoning import ReasoningPolicy
-from anyroute.core.stream_output import StreamOutput
+from gravityroute.application.errors import InvalidRequestError
+from gravityroute.application.ports import ProviderCall
+from gravityroute.config.model_refs import ModelFallback
+from gravityroute.config.settings import Settings
+from gravityroute.core.anthropic import MessagesRequest
+from gravityroute.core.anthropic.streaming import format_sse_event
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.openai_responses import OpenAIResponsesRequest
+from gravityroute.core.reasoning import ReasoningPolicy
+from gravityroute.core.stream_output import StreamOutput
 from tests.api.support import create_test_app
 
 
@@ -284,7 +284,7 @@ def fallback_client(
 
     with (
         patch(
-            "anyroute.api.routes.resolve_provider",
+            "gravityroute.api.routes.resolve_provider",
             side_effect=resolve,
         ),
         TestClient(app) as client,

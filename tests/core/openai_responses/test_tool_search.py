@@ -3,8 +3,8 @@ from copy import deepcopy
 import pytest
 from jsonschema import Draft202012Validator
 
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.core.openai_responses.tool_search import (
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.core.openai_responses.tool_search import (
     ClientSearchHistory,
     active_client_tools,
     normalize_tool_search,

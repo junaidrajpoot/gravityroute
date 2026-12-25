@@ -5,11 +5,11 @@ import json
 import pytest
 from pydantic import SecretStr
 
-from anyroute.config.admin.custom_providers import CustomProviderMutation
-from anyroute.config.loader import ManagedConfigStore
-from anyroute.config.provider_catalog import PROVIDER_CATALOG
-from anyroute.core.json_types import JsonObject
-from anyroute.runtime.configuration import ConfigurationService
+from gravityroute.config.admin.custom_providers import CustomProviderMutation
+from gravityroute.config.loader import ManagedConfigStore
+from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+from gravityroute.core.json_types import JsonObject
+from gravityroute.runtime.configuration import ConfigurationService
 from tests.assertions import require_present
 from tests.wire_payload import (
     array_payload,

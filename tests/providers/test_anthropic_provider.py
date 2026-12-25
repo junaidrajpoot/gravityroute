@@ -4,12 +4,12 @@ from collections.abc import Callable, Coroutine
 import httpx
 import pytest
 
-from anyroute.config.provider_catalog import PROVIDER_CATALOG
-from anyroute.core.anthropic.passthrough import NativeMessagesRequest
-from anyroute.core.failures import ExecutionFailure
-from anyroute.core.json_types import JsonObject, load_json_value
-from anyroute.core.stream_delivery import current_stream_delivery
-from anyroute.providers.anthropic import AnthropicProvider
+from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+from gravityroute.core.anthropic.passthrough import NativeMessagesRequest
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.core.json_types import JsonObject, load_json_value
+from gravityroute.core.stream_delivery import current_stream_delivery
+from gravityroute.providers.anthropic import AnthropicProvider
 from tests.provider_calls import provider_call
 from tests.providers.support import (
     immediate_admission,

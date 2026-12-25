@@ -5,12 +5,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from anyroute.application.errors import InvalidRequestError
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.config.provider_catalog import KIMI_CODE_DEFAULT_BASE
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.providers.openai_chat import OpenAIChatProvider
+from gravityroute.application.errors import InvalidRequestError
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.config.provider_catalog import KIMI_CODE_DEFAULT_BASE
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (
     immediate_admission,
     make_provider_config,
@@ -47,7 +47,7 @@ def test_init_uses_subscription_endpoint_and_identifies_fcc(
     assert kimi_code_provider._api_key == "test-subscription-key"
     assert kimi_code_provider._base_url == "https://api.kimi.com/coding/v1"
     assert kimi_code_provider._provider_name == "KIMI_CODE"
-    assert kimi_code_provider._client.default_headers["User-Agent"] == ("anyroute")
+    assert kimi_code_provider._client.default_headers["User-Agent"] == ("gravityroute")
 
 
 def test_explicit_output_limit_uses_max_completion_tokens(

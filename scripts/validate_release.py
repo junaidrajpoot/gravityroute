@@ -1,4 +1,4 @@
-"""Check the exact AnyRoute distributions that will be published."""
+"""Check the exact GravityRoute distributions that will be published."""
 
 import argparse
 import configparser
@@ -11,7 +11,7 @@ from email.parser import BytesParser
 from pathlib import Path
 
 MACOS_TEMPLATES = {
-    f"src/anyroute/assets/macos/ar-desktop-{architecture}"
+    f"src/gravityroute/assets/macos/gr-desktop-{architecture}"
     for architecture in ("arm64", "x86_64")
 }
 
@@ -50,15 +50,15 @@ def validate(directory: Path, version: str) -> None:
             "Release directory must contain only the current wheel and sdist"
         )
     tracked = subprocess.run(
-        ["git", "ls-files", "-z", "src/anyroute"],
+        ["git", "ls-files", "-z", "src/gravityroute"],
         check=True,
         capture_output=True,
         text=True,
         encoding="utf-8",
     ).stdout
     sources = set(filter(None, tracked.split("\0")))
-    if "src/anyroute/__init__.py" not in sources:
-        raise ValueError("Missing tracked AnyRoute package sources")
+    if "src/gravityroute/__init__.py" not in sources:
+        raise ValueError("Missing tracked GravityRoute package sources")
     sources |= MACOS_TEMPLATES
     with zipfile.ZipFile(wheel_path) as archive:
         wheel = {
@@ -73,7 +73,7 @@ def validate(directory: Path, version: str) -> None:
             if stream is not None:
                 source[file.name] = stream.read()
     wheel_info = f"{stem}.dist-info"
-    updater_names = {"ar-update", "ar-update.cmd"}
+    updater_names = {"gr-update", "gr-update.cmd"}
     require_files(
         set(wheel),
         {file.removeprefix("src/") for file in sources}

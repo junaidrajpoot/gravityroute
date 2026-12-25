@@ -18,19 +18,19 @@ from tests.wire_payload import object_payload
 if TYPE_CHECKING:
     from loguru import Message
 
-from anyroute.config.provider_catalog import GEMINI_DEFAULT_BASE
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.core.json_types import JsonObject
-from anyroute.core.reasoning import ReasoningPolicy
-from anyroute.core.stream_delivery import (
+from gravityroute.config.provider_catalog import GEMINI_DEFAULT_BASE
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.reasoning import ReasoningPolicy
+from gravityroute.core.stream_delivery import (
     StreamDeliveryState,
     bind_stream_delivery,
 )
-from anyroute.core.stream_output import StreamOutput
-from anyroute.core.trace import TRACE_PAYLOAD_BINDING
-from anyroute.providers.gemini import GeminiProvider
-from anyroute.providers.gemini.transport import GeminiTransport
-from anyroute.providers.history_negotiation import HistoryModeCache
+from gravityroute.core.stream_output import StreamOutput
+from gravityroute.core.trace import TRACE_PAYLOAD_BINDING
+from gravityroute.providers.gemini import GeminiProvider
+from gravityroute.providers.gemini.transport import GeminiTransport
+from gravityroute.providers.history_negotiation import HistoryModeCache
 from tests.api.test_delivered_stream_recovery import text_events
 from tests.api.test_hidden_stream_retries import delivered
 from tests.providers.support import immediate_admission, make_provider_config

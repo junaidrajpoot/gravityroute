@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Page, Route, expect
 
-from anyroute.config.settings import DEFAULT_PORT
-from anyroute.harnesses import claude_integration, claude_onboarding
+from gravityroute.config.settings import DEFAULT_PORT
+from gravityroute.harnesses import claude_integration, claude_onboarding
 from e2e.layout import visible_bounds
 from tests.wire_payload import (
     array_payload,

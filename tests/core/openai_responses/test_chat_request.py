@@ -1,11 +1,11 @@
 import pytest
 
-from anyroute.core.anthropic import ReasoningReplayMode
-from anyroute.core.openai_responses.chat_request import (
+from gravityroute.core.anthropic import ReasoningReplayMode
+from gravityroute.core.openai_responses.chat_request import (
     build_responses_chat_request,
 )
-from anyroute.core.openai_responses.errors import ResponsesConversionError
-from anyroute.core.openai_responses.models import OpenAIResponsesRequest
+from gravityroute.core.openai_responses.errors import ResponsesConversionError
+from gravityroute.core.openai_responses.models import OpenAIResponsesRequest
 
 
 def _request(**overrides: object) -> OpenAIResponsesRequest:
@@ -49,12 +49,12 @@ def test_build_responses_chat_request_preserves_rich_supported_semantics() -> No
                     "call_id": "call_1",
                     "namespace": "mcp.shell",
                     "name": "echo value",
-                    "arguments": '{"value":"AnyRoute"}',
+                    "arguments": '{"value":"GravityRoute"}',
                 },
                 {
                     "type": "function_call_output",
                     "call_id": "call_1",
-                    "output": "AnyRoute",
+                    "output": "GravityRoute",
                 },
                 {"type": "message", "role": "user", "content": "Continue"},
             ],
@@ -149,12 +149,12 @@ def test_build_responses_chat_request_preserves_rich_supported_semantics() -> No
                         "type": "function",
                         "function": {
                             "name": namespace_name,
-                            "arguments": '{"value":"AnyRoute"}',
+                            "arguments": '{"value":"GravityRoute"}',
                         },
                     }
                 ],
             },
-            {"role": "tool", "tool_call_id": "call_1", "content": "AnyRoute"},
+            {"role": "tool", "tool_call_id": "call_1", "content": "GravityRoute"},
             {"role": "assistant", "content": " "},
             {"role": "user", "content": "Continue"},
         ],

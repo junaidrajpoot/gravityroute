@@ -8,20 +8,20 @@ from unittest.mock import AsyncMock, MagicMock
 import httpx
 import pytest
 
-from anyroute.api.app import create_app
-from anyroute.api.ports import ApiServices
-from anyroute.application.errors import ApplicationUnavailableError
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.application.readiness import InitializationWait
-from anyroute.config.loader import ManagedConfigStore, settings_from_env
-from anyroute.config.settings import Settings
-from anyroute.core.async_tasks import run_sync_owned
-from anyroute.providers.admission_registry import ProviderAdmissionRegistry
-from anyroute.providers.base import BaseProvider
-from anyroute.providers.runtime.runtime import ProviderRuntime
-from anyroute.runtime.application import ApplicationRuntime
-from anyroute.runtime.configuration import ConfigurationService
-from anyroute.runtime.provider_manager import ProviderRuntimeManager
+from gravityroute.api.app import create_app
+from gravityroute.api.ports import ApiServices
+from gravityroute.application.errors import ApplicationUnavailableError
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.application.readiness import InitializationWait
+from gravityroute.config.loader import ManagedConfigStore, settings_from_env
+from gravityroute.config.settings import Settings
+from gravityroute.core.async_tasks import run_sync_owned
+from gravityroute.providers.admission_registry import ProviderAdmissionRegistry
+from gravityroute.providers.base import BaseProvider
+from gravityroute.providers.runtime.runtime import ProviderRuntime
+from gravityroute.runtime.application import ApplicationRuntime
+from gravityroute.runtime.configuration import ConfigurationService
+from gravityroute.runtime.provider_manager import ProviderRuntimeManager
 from tests.runtime.catalog_support import FileCatalogPublisher, finish_discovery
 from tests.web_tools_support import StubWebToolsClient
 
@@ -252,7 +252,7 @@ async def test_recovery_wait_uses_remaining_budget_without_orphaning_waiter(
     )
     wait = InitializationWait(1 if cancel else 0.01)
     monkeypatch.setattr(
-        "anyroute.runtime.provider_manager.InitializationWait", lambda: wait
+        "gravityroute.runtime.provider_manager.InitializationWait", lambda: wait
     )
     lease = await manager.acquire()
     waiting = None
@@ -523,7 +523,7 @@ async def test_catalog_waiter_exit_preserves_shared_discovery(
     )
     wait = InitializationWait(1 if cancel else 0.01)
     monkeypatch.setattr(
-        "anyroute.runtime.provider_manager.InitializationWait", lambda: wait
+        "gravityroute.runtime.provider_manager.InitializationWait", lambda: wait
     )
     waiting = asyncio.create_task(manager.wait_for_model_catalog("nvidia_nim/one"))
     try:
@@ -536,7 +536,7 @@ async def test_catalog_waiter_exit_preserves_shared_discovery(
             with pytest.raises(ApplicationUnavailableError, match="still starting"):
                 await waiting
         monkeypatch.setattr(
-            "anyroute.runtime.provider_manager.InitializationWait",
+            "gravityroute.runtime.provider_manager.InitializationWait",
             InitializationWait,
         )
         release.set()

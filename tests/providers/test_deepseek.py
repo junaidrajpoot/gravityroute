@@ -10,21 +10,21 @@ import httpx2
 import pytest
 from openai import BadRequestError
 
-from anyroute.application.errors import InvalidRequestError
-from anyroute.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
-from anyroute.config.provider_catalog import DEEPSEEK_DEFAULT_BASE
-from anyroute.core.anthropic.models import (
+from gravityroute.application.errors import InvalidRequestError
+from gravityroute.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
+from gravityroute.config.provider_catalog import DEEPSEEK_DEFAULT_BASE
+from gravityroute.core.anthropic.models import (
     ContentBlockDocument,
     ContentBlockImage,
     Message,
     MessagesRequest,
     Tool,
 )
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.core.openai_responses.models import OpenAIResponsesRequest
-from anyroute.providers.base import ProviderConfig
-from anyroute.providers.deepseek import DeepSeekProvider
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.core.openai_responses.models import OpenAIResponsesRequest
+from gravityroute.providers.base import ProviderConfig
+from gravityroute.providers.deepseek import DeepSeekProvider
 from tests.provider_calls import provider_call
 from tests.providers.support import (
     REASONING_OFF,
@@ -62,7 +62,7 @@ def test_default_base_url_alias() -> None:
 
 
 def test_init(deepseek_config: ProviderConfig) -> None:
-    with patch("anyroute.providers.openai_chat.client.AsyncOpenAI") as mock_client:
+    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI") as mock_client:
         provider = DeepSeekProvider(deepseek_config, admission=immediate_admission())
     assert provider._api_key == "test_deepseek_key"
     assert provider._base_url == "https://api.deepseek.com"

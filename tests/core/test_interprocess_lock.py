@@ -4,7 +4,7 @@ from typing import BinaryIO
 
 import pytest
 
-from anyroute.core import interprocess_lock
+from gravityroute.core import interprocess_lock
 
 
 @pytest.mark.parametrize("stage", ["acquire", "wait"])

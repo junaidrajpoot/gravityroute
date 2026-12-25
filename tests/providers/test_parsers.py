@@ -1,6 +1,6 @@
 import pytest
 
-from anyroute.core.anthropic import (
+from gravityroute.core.anthropic import (
     ContentType,
     ThinkTagParser,
 )

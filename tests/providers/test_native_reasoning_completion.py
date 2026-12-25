@@ -1,4 +1,4 @@
-"""Native reasoning survives conversion without trailing AnyRoute replay records."""
+"""Native reasoning survives conversion without trailing GravityRoute replay records."""
 
 import asyncio
 import json
@@ -9,27 +9,27 @@ from typing import override
 import httpx2
 import pytest
 
-from anyroute.application.response_collection import WireProtocol
-from anyroute.core.anthropic import ReasoningReplayMode
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.history_replay import ReplayOrigin, decode_replay
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.core.openai_responses.chat_request import (
+from gravityroute.application.response_collection import WireProtocol
+from gravityroute.core.anthropic import ReasoningReplayMode
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.history_replay import ReplayOrigin, decode_replay
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.core.openai_responses.chat_request import (
     build_responses_chat_request,
 )
-from anyroute.core.openai_responses.models import OpenAIResponsesRequest
-from anyroute.core.openai_responses.provider_input import (
+from gravityroute.core.openai_responses.models import OpenAIResponsesRequest
+from gravityroute.core.openai_responses.provider_input import (
     build_responses_provider_request,
 )
-from anyroute.core.openai_responses.provider_stream import (
+from gravityroute.core.openai_responses.provider_stream import (
     ResponsesProviderStream,
 )
-from anyroute.core.reasoning import ReasoningPolicy
-from anyroute.core.stream_output import StreamOutput
-from anyroute.providers.google_openai import GoogleOpenAIProvider
-from anyroute.providers.openai_chat.provider import OpenAIChatProvider
-from anyroute.providers.vertex.client import _PROFILE as GOOGLE_PROFILE
+from gravityroute.core.reasoning import ReasoningPolicy
+from gravityroute.core.stream_output import StreamOutput
+from gravityroute.providers.google_openai import GoogleOpenAIProvider
+from gravityroute.providers.openai_chat.provider import OpenAIChatProvider
+from gravityroute.providers.vertex.client import _PROFILE as GOOGLE_PROFILE
 from tests.api.test_hidden_stream_retries import delivered
 from tests.provider_calls import provider_call
 from tests.providers.support import immediate_admission, make_provider_config
@@ -366,7 +366,7 @@ async def test_public_failure_after_partial_answer_withholds_unfinished_cipher(
         and (delta := object_payload(event.data["delta"])).get("type") == "text_delta"
     ]
     assert len(bodies) == 1
-    # AnyRoute replay records are base64, so check their prefix as well as the raw cipher.
+    # GravityRoute replay records are base64, so check their prefix as well as the raw cipher.
     assert "partial-cipher" not in raw
     assert "ar:history" not in raw
     assert names[-1] == failure

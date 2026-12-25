@@ -10,11 +10,11 @@ import httpx2
 import pytest
 from openai import AsyncOpenAI
 
-from anyroute.application.response_collection import WireProtocol
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.json_types import JsonObject
-from anyroute.core.stream_delivery import current_stream_delivery
-from anyroute.core.stream_output import completed_output
+from gravityroute.application.response_collection import WireProtocol
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.stream_delivery import current_stream_delivery
+from gravityroute.core.stream_output import completed_output
 from tests.api.test_delivered_stream_recovery import public_text, text_events
 from tests.api.test_hidden_stream_retries import delivered
 from tests.api.test_stream_delivery import drained

@@ -9,10 +9,10 @@ import pytest
 from fastapi.applications import FastAPI
 from fastapi.testclient import TestClient
 
-from anyroute.config.admin.credentials import CredentialSubmission
-from anyroute.config.loader import ManagedConfigStore
-from anyroute.core.json_types import JsonObject
-from anyroute.providers.credential_validation import (
+from gravityroute.config.admin.credentials import CredentialSubmission
+from gravityroute.config.loader import ManagedConfigStore
+from gravityroute.core.json_types import JsonObject
+from gravityroute.providers.credential_validation import (
     CredentialCheck,
     CredentialStatus,
 )
@@ -57,7 +57,7 @@ def test_rejected_inactive_key_prevents_all_writes_and_checks_keep_row_identity(
             CredentialCheck("GROQ_API_KEY", CredentialStatus.REJECTED, "Rejected", 1),
         )
     )
-    monkeypatch.setattr("anyroute.runtime.application.check_credentials", checks)
+    monkeypatch.setattr("gravityroute.runtime.application.check_credentials", checks)
     payload = {
         "values": {
             "GROQ_API_KEY": edit(
@@ -94,7 +94,7 @@ def test_stale_revision_returns_conflict_without_checking_or_writing(
     app = create_test_app()
     client = client_for(app)
     checks = AsyncMock(return_value=())
-    monkeypatch.setattr("anyroute.runtime.application.check_credentials", checks)
+    monkeypatch.setattr("gravityroute.runtime.application.check_credentials", checks)
     stale = edit(client, "OPENAI_API_KEY", [{"value": "old-draft-private"}])
     current = edit(client, "OPENAI_API_KEY", [{"value": "saved-private"}])
     assert client.post(
@@ -124,7 +124,7 @@ async def test_intervening_managed_write_during_probe_cannot_publish_or_overwrit
         await release.wait()
         return ()
 
-    monkeypatch.setattr("anyroute.runtime.application.check_credentials", held_checks)
+    monkeypatch.setattr("gravityroute.runtime.application.check_credentials", held_checks)
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app), base_url="http://127.0.0.1"
     ) as client:

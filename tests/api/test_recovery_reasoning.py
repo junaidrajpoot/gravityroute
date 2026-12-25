@@ -4,10 +4,10 @@ from copy import deepcopy
 
 import pytest
 
-from anyroute.application.response_collection import WireProtocol
-from anyroute.core.anthropic import aggregate_anthropic_sse_to_message
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.json_types import JsonObject
+from gravityroute.application.response_collection import WireProtocol
+from gravityroute.core.anthropic import aggregate_anthropic_sse_to_message
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.json_types import JsonObject
 from tests.api.test_delivered_stream_recovery import (
     assert_completed,
     public_text,

@@ -7,10 +7,10 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-from anyroute.config.admin.credentials import CredentialSubmission
-from anyroute.config.loader import settings_from_env
-from anyroute.config.settings import Settings
-from anyroute.providers import credential_validation as validation
+from gravityroute.config.admin.credentials import CredentialSubmission
+from gravityroute.config.loader import settings_from_env
+from gravityroute.config.settings import Settings
+from gravityroute.providers import credential_validation as validation
 
 
 def mock_http(

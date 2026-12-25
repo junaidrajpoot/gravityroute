@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve AnyRoute CC. Keep changes focused, test the behavior you change, and preserve the public Claude Code workflows (CLI, Claude Desktop, and the VS Code / JetBrains extensions).
+Thanks for helping improve GravityRoute. Keep changes focused, test the behavior you change, and preserve the public Claude Code workflows (CLI, Claude Desktop, and the VS Code / JetBrains extensions).
 
 ## Before Opening A Pull Request
 
@@ -21,9 +21,9 @@ PRs without changes to those paths must not use a release prefix. Do not edit ve
 Install [uv](https://docs.astral.sh/uv/), then run directly from the checkout. uv automatically installs the Python version required by the project.
 
 ```bash
-git clone https://github.com/junaidrajpoot/anyroute.git
-cd anyroute
-uv run ar-server
+git clone https://github.com/junaidrajpoot/gravityroute.git
+cd gravityroute
+uv run gr-server
 ```
 
 Use `uv run` for Python commands. Do not run the project with a global Python interpreter.
@@ -57,6 +57,6 @@ Pyrefly warnings fail the check. GitHub CI runs Ruff in check-only mode and also
 
 - Target Python 3.14 and rely on native lazy annotations; do not add `from __future__ import annotations`.
 - Python 3.14 supports multiple exception types without parentheses, such as `except TypeError, ValueError:`.
-- Keep shared Anthropic protocol behavior under `src/anyroute/core/anthropic/` rather than importing utilities from another provider.
+- Keep shared Anthropic protocol behavior under `src/gravityroute/core/anthropic/` rather than importing utilities from another provider.
 - Keep provider-specific configuration in the provider that owns it.
 - Remove dead compatibility code when completing migrations unless preserving a published interface is explicitly required.

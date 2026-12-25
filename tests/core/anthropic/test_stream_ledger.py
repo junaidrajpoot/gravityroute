@@ -5,12 +5,12 @@ from unittest.mock import patch
 
 import pytest
 
-from anyroute.core.anthropic.streaming import (
+from gravityroute.core.anthropic.streaming import (
     AnthropicStreamLedger,
     StreamBlockLedger,
     map_stop_reason,
 )
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.json_types import JsonObject
 from tests.stream_contracts import ScriptedLedger
 from tests.wire_payload import object_payload
 
@@ -78,7 +78,7 @@ def test_output_token_estimate_combines_shared_estimates_and_block_overhead() ->
     ledger.emit_tool_delta(0, "{}")
 
     with patch(
-        "anyroute.core.anthropic.streaming.ledger.estimate_text_tokens",
+        "gravityroute.core.anthropic.streaming.ledger.estimate_text_tokens",
         side_effect=len,
     ):
         assert ledger.estimate_output_tokens() == 40

@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from anyroute.config.settings import Settings
-from anyroute.harnesses import claude_user_settings
-from anyroute.harnesses.claude import (
+from gravityroute.config.settings import Settings
+from gravityroute.harnesses import claude_user_settings
+from gravityroute.harnesses.claude import (
     build_claude_proxy_env,
     claude_ide_values,
 )
@@ -78,7 +78,7 @@ def test_invalid_settings_file_is_left_alone(tmp_path: Path) -> None:
 def test_startup_sync_writes_and_removes_the_window(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from anyroute.runtime.integration_service import sync_claude_context
+    from gravityroute.runtime.integration_service import sync_claude_context
 
     claude_dir = tmp_path / "claude"
     claude_dir.mkdir()

@@ -4,9 +4,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from anyroute.config.settings import Settings
-from anyroute.harnesses import claude_integration, claude_onboarding
-from anyroute.runtime.application import ApplicationRuntime
+from gravityroute.config.settings import Settings
+from gravityroute.harnesses import claude_integration, claude_onboarding
+from gravityroute.runtime.application import ApplicationRuntime
 from tests.api.support import create_test_app, runtime_for_app
 from tests.wire_payload import (
     array_payload,

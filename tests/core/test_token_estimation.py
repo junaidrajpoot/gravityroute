@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from anyroute.core import token_estimation
+from gravityroute.core import token_estimation
 
 
 class _RecordingEncoder:

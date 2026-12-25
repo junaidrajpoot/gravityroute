@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from anyroute.harnesses.claude import build_claude_proxy_env
+from gravityroute.harnesses.claude import build_claude_proxy_env
 from smoke.lib.child_process import (
-    cmd_ar_server,
+    cmd_gr_server,
     run_captured_text,
 )
 from smoke.lib.config import SmokeConfig
@@ -16,10 +16,10 @@ from smoke.lib.skips import skip_upstream_unavailable
 pytestmark = [pytest.mark.live, pytest.mark.smoke_target("cli")]
 
 
-def test_ar_server_entrypoint_starts_server(smoke_config: SmokeConfig) -> None:
+def test_gr_server_entrypoint_starts_server(smoke_config: SmokeConfig) -> None:
     with start_server(
         smoke_config,
-        command=cmd_ar_server(),
+        command=cmd_gr_server(),
         env_overrides={},
         name="entrypoint",
     ) as server:
@@ -47,7 +47,7 @@ def test_claude_cli_prompt_when_available(
             base_env=os.environ,
         )
         result = run_captured_text(
-            [claude_bin, "-p", "Reply with exactly AR_SMOKE_PONG"],
+            [claude_bin, "-p", "Reply with exactly GR_SMOKE_PONG"],
             cwd=tmp_path,
             env=env,
             timeout=smoke_config.timeout_s,
@@ -61,7 +61,7 @@ def test_claude_cli_prompt_when_available(
     assert "POST /v1/messages" in server_log, (
         "Claude CLI did not call the local Anthropic-compatible endpoint"
     )
-    if "AR_SMOKE_PONG" not in result.stdout:
+    if "GR_SMOKE_PONG" not in result.stdout:
         skip_upstream_unavailable(
             "Claude CLI reached the local proxy but returned no smoke token"
         )

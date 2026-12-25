@@ -1,12 +1,12 @@
 """Ensure admin UI manifest exposes every catalog credential/proxy binding."""
 
-from anyroute.config.admin.manifest import FIELD_BY_KEY, FIELDS
-from anyroute.config.admin.state import ConfigValueState
-from anyroute.config.provider_catalog import (
+from gravityroute.config.admin.manifest import FIELD_BY_KEY, FIELDS
+from gravityroute.config.admin.state import ConfigValueState
+from gravityroute.config.provider_catalog import (
     PROVIDER_CATALOG,
     ProviderAuthKind,
 )
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.json_types import JsonObject
 
 
 def _test_value(value: str) -> ConfigValueState:
@@ -36,13 +36,13 @@ def test_openai_proxy_override_applies_to_catalog_proxy_field() -> None:
     entry = FIELD_BY_KEY["OPENAI_PROXY"]
 
     assert entry.restart_required is True
-    assert "restarts AnyRoute" in entry.description
+    assert "restarts GravityRoute" in entry.description
 
 
 def test_provider_catalog_display_names_are_admin_status_source() -> None:
-    from anyroute.config.admin.status import provider_config_status
-    from anyroute.config.admin.values import load_value_state
-    from anyroute.config.loader import ManagedConfigStore
+    from gravityroute.config.admin.status import provider_config_status
+    from gravityroute.config.admin.values import load_value_state
+    from gravityroute.config.loader import ManagedConfigStore
 
     store = ManagedConfigStore()
     store.initialize()
@@ -90,7 +90,7 @@ def test_qwencloud_coding_key_is_a_distinct_admin_provider_field() -> None:
 
 
 def test_cline_pass_admin_fields_use_programmatic_key_and_fixed_endpoint() -> None:
-    from anyroute.config.admin.status import provider_config_status
+    from gravityroute.config.admin.status import provider_config_status
 
     key = FIELD_BY_KEY["CLINE_API_KEY"]
     proxy = FIELD_BY_KEY["CLINE_PASS_PROXY"]
@@ -115,7 +115,7 @@ def test_cline_pass_admin_fields_use_programmatic_key_and_fixed_endpoint() -> No
 
 
 def test_zai_shared_key_configures_both_distinct_provider_surfaces() -> None:
-    from anyroute.config.admin.status import provider_config_status
+    from gravityroute.config.admin.status import provider_config_status
 
     entry = FIELD_BY_KEY["ZAI_API_KEY"]
     statuses = {
@@ -135,7 +135,7 @@ def test_zai_shared_key_configures_both_distinct_provider_surfaces() -> None:
 
 
 def test_vertex_admin_status_uses_project_configuration_not_an_api_key() -> None:
-    from anyroute.config.admin.status import provider_config_status
+    from gravityroute.config.admin.status import provider_config_status
 
     def vertex_status(project_id: str) -> JsonObject:
         statuses = provider_config_status(
@@ -154,7 +154,7 @@ def test_vertex_admin_status_uses_project_configuration_not_an_api_key() -> None
 
 
 def test_azure_openai_admin_status_distinguishes_key_and_url() -> None:
-    from anyroute.config.admin.status import provider_config_status
+    from gravityroute.config.admin.status import provider_config_status
 
     def azure_status(api_key: str, base_url: str) -> JsonObject:
         statuses = provider_config_status(

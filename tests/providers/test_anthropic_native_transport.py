@@ -9,17 +9,17 @@ from typing import override
 import httpx
 import pytest
 
-from anyroute.application.errors import InvalidRequestError
-from anyroute.core.anthropic.passthrough import NativeMessagesRequest
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.async_iterators import AsyncCloseable
-from anyroute.core.failures import ExecutionFailure
-from anyroute.core.history_replay import ReplayRecord, encode_replay
-from anyroute.core.json_types import JsonObject, load_json_value
-from anyroute.core.reasoning import ReasoningPolicy
-from anyroute.core.stream_delivery import current_stream_delivery
-from anyroute.providers.anthropic.provider import AnthropicProvider
-from anyroute.providers.history_replay import replay_origin
+from gravityroute.application.errors import InvalidRequestError
+from gravityroute.core.anthropic.passthrough import NativeMessagesRequest
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.async_iterators import AsyncCloseable
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.core.history_replay import ReplayRecord, encode_replay
+from gravityroute.core.json_types import JsonObject, load_json_value
+from gravityroute.core.reasoning import ReasoningPolicy
+from gravityroute.core.stream_delivery import current_stream_delivery
+from gravityroute.providers.anthropic.provider import AnthropicProvider
+from gravityroute.providers.history_replay import replay_origin
 from tests.provider_calls import provider_call
 from tests.providers.test_anthropic_messages_transport import Wire, _events, _sse
 from tests.providers.test_anthropic_provider import native_body, provider
@@ -451,7 +451,7 @@ async def test_cancelled_read_closes_response_without_retry(streaming: bool) -> 
 
 
 @pytest.mark.asyncio
-async def test_native_history_restores_matching_ar_carriers_and_rejects_foreign() -> (
+async def test_native_history_restores_matching_gr_carriers_and_rejects_foreign() -> (
     None
 ):
     received = []

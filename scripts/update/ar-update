@@ -1,4 +1,0 @@
-#!/bin/sh
-set -eu
-installer=$(curl -fsSL "https://raw.githubusercontent.com/junaidrajpoot/anyroute/main/scripts/install.sh")
-exec sh -c "$installer" sh --update "$@"

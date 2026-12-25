@@ -35,7 +35,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
         ("test_provider_text_multiturn_e2e",),
         ("providers",),
         ("configured provider credentials or local provider endpoint",),
-        "missing providers are missing_env unless AR_ALLOW_NO_PROVIDER_SMOKE=1",
+        "missing providers are missing_env unless GR_ALLOW_NO_PROVIDER_SMOKE=1",
     ),
     FeatureCoverage(
         "drop_in_claude_code_replacement",
@@ -59,7 +59,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
         ("api", "cli", "clients", "nvidia_nim_cli", "openrouter_free_cli"),
         (
             "configured provider",
-            "AR_SMOKE_CLAUDE_BIN for real Claude CLI",
+            "GR_SMOKE_CLAUDE_BIN for real Claude CLI",
             "NVIDIA_NIM_API_KEY",
             "OPENROUTER_API_KEY",
         ),
@@ -77,7 +77,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
         ("test_claude_cli_prompt_when_available",),
         ("test_claude_auto_mode_openai_connected_e2e",),
         ("cli",),
-        ("Claude CLI", "AR_SMOKE_MODEL_OPENAI and connected OpenAI account"),
+        ("Claude CLI", "GR_SMOKE_MODEL_OPENAI and connected OpenAI account"),
         "skip only before launch when Claude or an explicit OpenAI smoke model is absent",
     ),
     FeatureCoverage(
@@ -93,7 +93,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
         ("test_provider_responses_text_e2e",),
         ("api", "providers"),
         ("configured provider credentials or local provider endpoint",),
-        "missing providers are missing_env unless AR_ALLOW_NO_PROVIDER_SMOKE=1",
+        "missing providers are missing_env unless GR_ALLOW_NO_PROVIDER_SMOKE=1",
     ),
     FeatureCoverage(
         "provider_matrix",
@@ -102,7 +102,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
         ("test_configured_provider_models_stream_successfully",),
         ("test_provider_matrix_presence_e2e", "test_provider_text_multiturn_e2e"),
         ("providers",),
-        ("configured provider credentials/endpoints", "optional AR_SMOKE_MODEL_*"),
+        ("configured provider credentials/endpoints", "optional GR_SMOKE_MODEL_*"),
         "selected providers missing credentials are failing missing_env",
     ),
     FeatureCoverage(
@@ -119,7 +119,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
             "test_nvidia_nim_vision_function_output_e2e",
         ),
         ("nvidia_nim_vision",),
-        ("NVIDIA_NIM_API_KEY", "AR_SMOKE_MODEL_NVIDIA_NIM_VISION"),
+        ("NVIDIA_NIM_API_KEY", "GR_SMOKE_MODEL_NVIDIA_NIM_VISION"),
         "skip unless the dedicated vision target and explicit model are configured",
     ),
     FeatureCoverage(
@@ -358,7 +358,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
         "package_cli_entrypoints",
         "Installed package scripts report version and start the server",
         ("tests/cli/test_entrypoints.py", "tests/core/test_version.py"),
-        ("test_ar_server_entrypoint_starts_server",),
+        ("test_gr_server_entrypoint_starts_server",),
         (
             "test_entrypoint_server_e2e",
             "test_entrypoint_version_e2e",
@@ -381,7 +381,7 @@ FEATURE_INVENTORY: tuple[FeatureCoverage, ...] = (
         ),
         ("cli", "nvidia_nim_cli", "openrouter_free_cli"),
         (
-            "AR_SMOKE_CLAUDE_BIN",
+            "GR_SMOKE_CLAUDE_BIN",
             "configured provider",
             "NVIDIA_NIM_API_KEY",
             "OPENROUTER_API_KEY",

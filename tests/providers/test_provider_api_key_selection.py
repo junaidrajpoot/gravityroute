@@ -4,16 +4,16 @@ import asyncio
 
 import pytest
 
-from anyroute.application.errors import ApplicationUnavailableError
-from anyroute.config.custom_providers import CustomProviderDefinition
-from anyroute.config.loader import settings_from_env
-from anyroute.config.provider_catalog import PROVIDER_CATALOG
-from anyroute.config.settings import Settings
-from anyroute.providers.admission_policy import ProviderAdmissionLimits
-from anyroute.providers.admission_registry import ProviderAdmissionRegistry
-from anyroute.providers.groq import GroqProvider
-from anyroute.providers.runtime import ProviderRuntime
-from anyroute.providers.runtime.config import (
+from gravityroute.application.errors import ApplicationUnavailableError
+from gravityroute.config.custom_providers import CustomProviderDefinition
+from gravityroute.config.loader import settings_from_env
+from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+from gravityroute.config.settings import Settings
+from gravityroute.providers.admission_policy import ProviderAdmissionLimits
+from gravityroute.providers.admission_registry import ProviderAdmissionRegistry
+from gravityroute.providers.groq import GroqProvider
+from gravityroute.providers.runtime import ProviderRuntime
+from gravityroute.providers.runtime.config import (
     build_custom_provider_config,
     build_provider_config,
 )

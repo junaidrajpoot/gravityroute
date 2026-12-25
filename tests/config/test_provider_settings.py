@@ -5,8 +5,8 @@ from collections.abc import MutableMapping
 import pytest
 from pydantic import SecretStr, ValidationError
 
-from anyroute.config.admin.manifest import FIELDS
-from anyroute.config.loader import (
+from gravityroute.config.admin.manifest import FIELDS
+from gravityroute.config.loader import (
     ConfigSource,
     InvalidConfigurationError,
     ManagedConfigStore,
@@ -14,8 +14,8 @@ from anyroute.config.loader import (
     format_validation_errors,
     settings_from_env,
 )
-from anyroute.config.provider_catalog import PROVIDER_CATALOG
-from anyroute.config.settings import Settings
+from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+from gravityroute.config.settings import Settings
 
 
 def _keys(settings: Settings, provider_id: str) -> list[str]:

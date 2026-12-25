@@ -5,7 +5,7 @@ import json
 import pytest
 from httpx import ConnectError, HTTPStatusError, Request, Response
 
-from anyroute.core.diagnostics import (
+from gravityroute.core.diagnostics import (
     ERROR_DETAIL_DISPLAY_CAP_BYTES,
     UpstreamErrorDetail,
     attach_upstream_error_body,
@@ -16,7 +16,7 @@ from anyroute.core.diagnostics import (
     redact_sensitive_error_text,
     safe_exception_message,
 )
-from anyroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.failures import ExecutionFailure, FailureKind
 
 
 def test_redaction_preserves_context_and_covers_recognizable_credentials() -> None:
@@ -169,7 +169,7 @@ def test_execution_failure_format_uses_semantic_category_and_request_id() -> Non
     ],
     ids=["problem-details", "provider-type", "model-words"],
 )
-def test_category_is_ar_failure_kind_not_provider_label(
+def test_category_is_gr_failure_kind_not_provider_label(
     body: dict[str, object],
 ) -> None:
     response = Response(

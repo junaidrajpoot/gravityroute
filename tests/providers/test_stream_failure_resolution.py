@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from anyroute.providers.stream_failure_resolution import (
+from gravityroute.providers.stream_failure_resolution import (
     NextStep,
     Stage,
     can_restart,

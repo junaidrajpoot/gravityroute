@@ -5,11 +5,11 @@ from unittest.mock import patch
 import pytest
 from fastapi.testclient import TestClient
 
-from anyroute.application.errors import InvalidRequestError
-from anyroute.application.routing import ModelRouter
-from anyroute.config.settings import Settings
-from anyroute.core.gateway_model_ids import desktop_model_id, desktop_slot_model_id
-from anyroute.harnesses import claude_desktop_integration as desktop
+from gravityroute.application.errors import InvalidRequestError
+from gravityroute.application.routing import ModelRouter
+from gravityroute.config.settings import Settings
+from gravityroute.core.gateway_model_ids import desktop_model_id, desktop_slot_model_id
+from gravityroute.harnesses import claude_desktop_integration as desktop
 from tests.api.support import create_test_app
 from tests.wire_payload import (
     array_payload,
@@ -28,7 +28,7 @@ def test_pending_disconnect_survives_runtime_restart(
 ) -> None:
     settings = Settings(host="127.0.0.1", port=4321, proxy_auth_token="original")
     root = desktop.config_root()
-    profile = root / "configLibrary" / f"{desktop.AR_ID}.json"
+    profile = root / "configLibrary" / f"{desktop.GR_ID}.json"
     unlink = Path.unlink
 
     def fail(path: Path, missing_ok: bool = False):
@@ -89,7 +89,7 @@ def test_desktop_routes_connect_disconnect_and_hide_credentials(
     assert response.status_code == 200
     assert response_object(response)["connected"] is True
     assert "desktop-secret" not in response.text
-    profile = root / "configLibrary" / f"{desktop.AR_ID}.json"
+    profile = root / "configLibrary" / f"{desktop.GR_ID}.json"
     assert (
         decode_object(profile.read_text())["inferenceGatewayBaseUrl"]
         == "http://127.0.0.1:4321"
@@ -146,7 +146,7 @@ def test_desktop_model_view_preserves_labels_and_query_precedence() -> None:
         }
     )
     with TestClient(create_test_app(settings)) as client:
-        headers = {"X-AR-Model-View": "claude-desktop"}
+        headers = {"X-GR-Model-View": "claude-desktop"}
         payload = response_object(client.get("/v1/models", headers=headers))
         models = [
             row
@@ -167,7 +167,7 @@ def test_desktop_model_view_preserves_labels_and_query_precedence() -> None:
             == regular
         )
         assert (
-            client.get("/v1/models", headers={"X-AR-Model-View": "invalid"}).status_code
+            client.get("/v1/models", headers={"X-GR-Model-View": "invalid"}).status_code
             == 422
         )
     route = ModelRouter(settings).resolve(
@@ -197,8 +197,8 @@ def test_desktop_token_count_routes_to_original_provider(no_thinking: bool) -> N
     app = create_test_app(Settings(proxy_auth_enabled=False))
     with (
         TestClient(app) as client,
-        patch("anyroute.api.routes.get_token_count", return_value=7),
-        patch("anyroute.api.handlers.token_count.trace_event") as trace,
+        patch("gravityroute.api.routes.get_token_count", return_value=7),
+        patch("gravityroute.api.handlers.token_count.trace_event") as trace,
     ):
         response = client.post(
             "/v1/messages/count_tokens",
@@ -247,7 +247,7 @@ def _desktop_models(**update: object) -> list[dict[str, object]]:
         }
     )
     with TestClient(create_test_app(settings)) as client:
-        headers = {"X-AR-Model-View": "claude-desktop"}
+        headers = {"X-GR-Model-View": "claude-desktop"}
         payload = response_object(client.get("/v1/models", headers=headers))
     return [object_payload(row) for row in array_payload(payload["data"])]
 

@@ -4,15 +4,15 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.json_types import JsonObject
-from anyroute.providers.google_openai import (
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.json_types import JsonObject
+from gravityroute.providers.google_openai import (
     GOOGLE_SKIP_THOUGHT_SIGNATURE_VALIDATOR,
     GoogleOpenAIProvider,
 )
-from anyroute.providers.google_openai.provider import GoogleChatBehavior
-from anyroute.providers.history_replay import replay_origin
-from anyroute.providers.vertex.client import _PROFILE
+from gravityroute.providers.google_openai.provider import GoogleChatBehavior
+from gravityroute.providers.history_replay import replay_origin
+from gravityroute.providers.vertex.client import _PROFILE
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (

@@ -4,14 +4,14 @@ from unittest.mock import patch
 
 import pytest
 
-from anyroute.application.errors import ApplicationUnavailableError
-from anyroute.config import loader
-from anyroute.config.loader import ManagedConfigStore
-from anyroute.config.paths import config_lock_path
-from anyroute.core.interprocess_lock import InterprocessFileLock
-from anyroute.runtime.application import ApplicationRuntime
-from anyroute.runtime.configuration import ConfigurationService
-from anyroute.runtime.provider_manager import ProviderRuntimeManager
+from gravityroute.application.errors import ApplicationUnavailableError
+from gravityroute.config import loader
+from gravityroute.config.loader import ManagedConfigStore
+from gravityroute.config.paths import config_lock_path
+from gravityroute.core.interprocess_lock import InterprocessFileLock
+from gravityroute.runtime.application import ApplicationRuntime
+from gravityroute.runtime.configuration import ConfigurationService
+from gravityroute.runtime.provider_manager import ProviderRuntimeManager
 from tests.runtime.test_application_runtime import _settings
 
 

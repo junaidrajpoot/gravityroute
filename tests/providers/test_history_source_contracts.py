@@ -6,9 +6,9 @@ from typing import Any, cast
 import httpx
 import pytest
 
-from anyroute.core.anthropic.conversion import AnthropicToOpenAIConverter
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.history_replay import (
+from gravityroute.core.anthropic.conversion import AnthropicToOpenAIConverter
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.history_replay import (
     HistoryMode,
     HistoryProtocol,
     ReplayOrigin,
@@ -16,13 +16,13 @@ from anyroute.core.history_replay import (
     encode_replay,
     prepare_history,
 )
-from anyroute.core.json_types import JsonObject
-from anyroute.providers.history_negotiation import (
+from gravityroute.core.json_types import JsonObject
+from gravityroute.providers.history_negotiation import (
     HistoryModeCache,
     HistoryNegotiation,
     resolve_history_overrides,
 )
-from anyroute.providers.history_replay import (
+from gravityroute.providers.history_replay import (
     history_retry_body,
     normalize_messages_history,
 )
@@ -154,7 +154,7 @@ def test_unsigned_rejection_never_converts_thinking_into_prose() -> None:
 
 
 def test_equal_full_and_summary_text_remain_distinct_representations() -> None:
-    from anyroute.core.history_replay import readable_reasoning
+    from gravityroute.core.history_replay import readable_reasoning
 
     assert readable_reasoning(
         {
@@ -196,8 +196,8 @@ def test_aggregate_scalar_alias_keeps_each_native_part_once(separator: str) -> N
 async def test_sdk_history_override_keeps_scalar_detail_alias_once(
     scalar: str, carrier: bool
 ) -> None:
-    from anyroute.core.reasoning import ReasoningPolicy
-    from anyroute.providers.deepseek import DeepSeekProvider
+    from gravityroute.core.reasoning import ReasoningPolicy
+    from gravityroute.providers.deepseek import DeepSeekProvider
     from tests.api.test_delivered_stream_recovery import text_events
     from tests.providers.support import immediate_admission, make_provider_config
     from tests.providers.test_history_transports import _harness, _saved_reply

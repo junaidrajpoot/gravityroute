@@ -8,19 +8,19 @@ import httpx2
 import pytest
 from openai import AsyncOpenAI
 
-from anyroute.core.anthropic import MessagesRequest, ReasoningReplayMode
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.json_types import JsonObject, load_json_value
-from anyroute.core.openai_responses import OpenAIResponsesRequest
-from anyroute.core.reasoning import DEFAULT_REASONING_POLICY
-from anyroute.core.stream_output import StreamOutput
-from anyroute.providers.openai_chat import (
+from gravityroute.core.anthropic import MessagesRequest, ReasoningReplayMode
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.json_types import JsonObject, load_json_value
+from gravityroute.core.openai_responses import OpenAIResponsesRequest
+from gravityroute.core.reasoning import DEFAULT_REASONING_POLICY
+from gravityroute.core.stream_output import StreamOutput
+from gravityroute.providers.openai_chat import (
     NO_REASONING,
     OpenAIChatProfile,
     OpenAIChatProvider,
     OpenAIChatRequestPolicy,
 )
-from anyroute.providers.openai_responses import OpenAIResponsesTransport
+from gravityroute.providers.openai_responses import OpenAIResponsesTransport
 from tests.provider_calls import provider_call
 from tests.providers.support import (
     immediate_admission,
@@ -281,7 +281,7 @@ async def test_chat_upstream_accepts_both_ingress_protocols_directly() -> None:
         base_url="https://provider.invalid/v1",
     )
     with patch(
-        "anyroute.providers.openai_chat.client.AsyncOpenAI",
+        "gravityroute.providers.openai_chat.client.AsyncOpenAI",
         return_value=client,
     ):
         provider = OpenAIChatProvider(
@@ -442,7 +442,7 @@ async def test_image_tool_output_remains_visual_across_all_protocol_cells() -> N
         base_url="https://provider.invalid/v1",
     )
     with patch(
-        "anyroute.providers.openai_chat.client.AsyncOpenAI",
+        "gravityroute.providers.openai_chat.client.AsyncOpenAI",
         return_value=chat_client,
     ):
         chat_provider = OpenAIChatProvider(

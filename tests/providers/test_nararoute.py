@@ -5,9 +5,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.config.provider_catalog import NARAROUTE_DEFAULT_BASE
-from anyroute.core.reasoning import ReasoningCapability
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.config.provider_catalog import NARAROUTE_DEFAULT_BASE
+from gravityroute.core.reasoning import ReasoningCapability
 from tests.providers.support import (
     immediate_admission,
     make_provider_config,

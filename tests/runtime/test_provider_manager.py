@@ -7,16 +7,16 @@ import httpx2
 import pytest
 from pydantic import ValidationError
 
-from anyroute.application.errors import ApplicationUnavailableError
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.application.ports import ModelCatalogPort
-from anyroute.config.loader import settings_from_env
-from anyroute.config.provider_catalog import PROVIDER_CATALOG
-from anyroute.config.settings import Settings
-from anyroute.providers.base import BaseProvider
-from anyroute.providers.nvidia_nim import NvidiaNimProvider
-from anyroute.providers.runtime import ProviderRuntime
-from anyroute.runtime.provider_manager import ProviderRuntimeManager
+from gravityroute.application.errors import ApplicationUnavailableError
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.application.ports import ModelCatalogPort
+from gravityroute.config.loader import settings_from_env
+from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+from gravityroute.config.settings import Settings
+from gravityroute.providers.base import BaseProvider
+from gravityroute.providers.nvidia_nim import NvidiaNimProvider
+from gravityroute.providers.runtime import ProviderRuntime
+from gravityroute.runtime.provider_manager import ProviderRuntimeManager
 from tests.mock_calls import keyword_arguments, positional_arguments
 from tests.providers.support import bound_controller
 from tests.runtime.catalog_support import finish_discovery, finish_publication
@@ -106,7 +106,7 @@ async def test_discovery_error_follows_attempt_and_generation_without_losing_cac
     manager.cache_model_infos("nvidia_nim", {ProviderModelInfo("one")})
     provider.list_model_infos.side_effect = httpx2.ProxyError("secret-canary")
     try:
-        with patch("anyroute.runtime.provider_manager.logger.warning") as warning:
+        with patch("gravityroute.runtime.provider_manager.logger.warning") as warning:
             result = await manager.refresh_model_list_cache()
         message = result.failure_messages["nvidia_nim"]
         assert "proxy" in message
@@ -185,7 +185,7 @@ async def test_custom_tail_edit_preserves_metadata_and_first_key_change_evicts_i
     def settings(keys: list[str]):
         return Settings.model_validate(
             {
-                "AR_CUSTOM_PROVIDERS": [{**definition, "api_keys": keys}],
+                "GR_CUSTOM_PROVIDERS": [{**definition, "api_keys": keys}],
                 "MODEL": f"{provider_id}/one",
             }
         )
@@ -373,7 +373,7 @@ async def test_catalog_publication_failure_is_warning_only_and_secret_safe() -> 
         model_catalog_publisher=publisher,
     )
 
-    with patch("anyroute.runtime.provider_manager.logger.warning") as warning:
+    with patch("gravityroute.runtime.provider_manager.logger.warning") as warning:
         await manager.refresh_model_list_cache()
         await finish_publication(manager)
         manager.cache_model_infos(
@@ -446,7 +446,7 @@ async def test_hot_replacement_shares_admission_and_retires_clients() -> None:
         return client
 
     with patch(
-        "anyroute.providers.openai_chat.client.AsyncOpenAI",
+        "gravityroute.providers.openai_chat.client.AsyncOpenAI",
         side_effect=create_client,
     ):
         manager = ProviderRuntimeManager(first_settings)
@@ -1025,7 +1025,7 @@ async def test_replacement_prunes_and_rejects_removed_remote_provider_cache() ->
 async def test_generation_lifecycle_traces_contain_minimal_correlation_fields() -> None:
     factory = RuntimeFactory()
 
-    with patch("anyroute.runtime.provider_manager.trace_event") as trace:
+    with patch("gravityroute.runtime.provider_manager.trace_event") as trace:
         manager = ProviderRuntimeManager(
             _settings("nvidia_nim/one"),
             runtime_factory=factory,

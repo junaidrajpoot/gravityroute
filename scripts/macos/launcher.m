@@ -1,4 +1,4 @@
-// Keep the application executable inside its bundle while running the installed AnyRoute venv.
+// Keep the application executable inside its bundle while running the installed GravityRoute venv.
 #import <AppKit/AppKit.h>
 #include <dlfcn.h>
 #include <stdint.h>
@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#ifndef AR_PYTHON_VERSION
+#ifndef GR_PYTHON_VERSION
 #error "Build with the Python version required by pyproject.toml"
 #endif
 
@@ -14,12 +14,12 @@
 typedef struct PyInitConfig PyInitConfig;
 
 static int fail(NSString *reason) {
-    fprintf(stderr, "AnyRoute CC: %s\n", reason.UTF8String);
+    fprintf(stderr, "GravityRoute: %s\n", reason.UTF8String);
     [NSApplication sharedApplication];
     NSAlert *alert = [[NSAlert alloc] init];
-    alert.messageText = @"AnyRoute CC could not start";
+    alert.messageText = @"GravityRoute could not start";
     alert.informativeText = [reason stringByAppendingString:
-        @"\n\nRerun the AnyRoute CC installer to repair the desktop launcher."];
+        @"\n\nRerun the GravityRoute installer to repair the desktop launcher."];
     [alert addButtonWithTitle:@"OK"];
     [NSApp activateIgnoringOtherApps:YES];
     [alert runModal];
@@ -47,7 +47,7 @@ int main(int argc, char **argv) {
             !library || ![files isReadableFileAtPath:library]) {
             return fail(@"The installed Python runtime is missing or inaccessible.");
         }
-        if (![settings[@"PythonVersion"] isEqual:@AR_PYTHON_VERSION]) {
+        if (![settings[@"PythonVersion"] isEqual:@GR_PYTHON_VERSION]) {
             return fail(@"The application and its Python configuration have different versions.");
         }
         void *runtime = dlopen(library.fileSystemRepresentation, RTLD_NOW | RTLD_GLOBAL);
@@ -71,8 +71,8 @@ int main(int argc, char **argv) {
 #undef LOAD
 
         const char *version = Py_GetVersion();
-        size_t expectedLength = strlen(AR_PYTHON_VERSION);
-        if (strncmp(version, AR_PYTHON_VERSION, expectedLength) != 0 ||
+        size_t expectedLength = strlen(GR_PYTHON_VERSION);
+        if (strncmp(version, GR_PYTHON_VERSION, expectedLength) != 0 ||
             (version[expectedLength] != ' ' && version[expectedLength] != '\0')) {
             return fail(@"The installed Python version does not match this desktop launcher.");
         }
@@ -88,7 +88,7 @@ int main(int argc, char **argv) {
         if (status == 0) status = PyInitConfig_SetInt(config, "install_signal_handlers", 1);
         if (status == 0) status = PyInitConfig_SetStrList(config, "argv", (size_t)argc, argv);
         if (status == 0) status = PyInitConfig_SetStr(config, "run_command",
-            "from anyroute.cli.desktop_entrypoint import launch; launch()\n");
+            "from gravityroute.cli.desktop_entrypoint import launch; launch()\n");
         if (status == 0) status = Py_InitializeFromInitConfig(config);
         if (status < 0) {
             const char *message = NULL;
@@ -99,7 +99,7 @@ int main(int argc, char **argv) {
         }
         PyInitConfig_Free(config);
         int exitCode = Py_RunMain();
-        if (exitCode != 0) return fail(@"AnyRoute CC could not finish starting. Check its logs for details.");
+        if (exitCode != 0) return fail(@"GravityRoute could not finish starting. Check its logs for details.");
         return 0;
     }
 }

@@ -2,14 +2,14 @@
 
 import pytest
 
-from anyroute.application.model_fallback.decision import (
+from gravityroute.application.model_fallback.decision import (
     CandidateFailure,
     Fail,
     Fallback,
     Handoff,
     next_step,
 )
-from anyroute.core.stream_recovery import (
+from gravityroute.core.stream_recovery import (
     ContinuationSeed,
     DeliveredPrefix,
     RecoveryAction,

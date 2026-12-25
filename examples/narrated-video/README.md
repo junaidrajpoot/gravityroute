@@ -14,17 +14,17 @@ the model you use in Claude Code when you paste it in the chat.
 macOS (Terminal):
 
 ```bash
-mkdir -p ~/.claude/skills/narrated-video && cd ~/.claude/skills/narrated-video && curl -fsSLO "https://raw.githubusercontent.com/junaidrajpoot/anyroute/main/examples/narrated-video/SKILL.md" -O "https://raw.githubusercontent.com/junaidrajpoot/anyroute/main/examples/narrated-video/narrate.py"
+mkdir -p ~/.claude/skills/narrated-video && cd ~/.claude/skills/narrated-video && curl -fsSLO "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/examples/narrated-video/SKILL.md" -O "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/examples/narrated-video/narrate.py"
 ```
 
 Windows (PowerShell):
 
 ```powershell
-mkdir "$HOME\.claude\skills\narrated-video" -Force; cd "$HOME\.claude\skills\narrated-video"; irm "https://raw.githubusercontent.com/junaidrajpoot/anyroute/main/examples/narrated-video/SKILL.md" -OutFile SKILL.md; irm "https://raw.githubusercontent.com/junaidrajpoot/anyroute/main/examples/narrated-video/narrate.py" -OutFile narrate.py
+mkdir "$HOME\.claude\skills\narrated-video" -Force; cd "$HOME\.claude\skills\narrated-video"; irm "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/examples/narrated-video/SKILL.md" -OutFile SKILL.md; irm "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/examples/narrated-video/narrate.py" -OutFile narrate.py
 ```
 
 It then works in every folder. The first video downloads the voice, about 142 MB,
-one time only. You need `uv`, which comes with AnyRoute CC. A Mac needs an Apple
+one time only. You need `uv`, which comes with GravityRoute. A Mac needs an Apple
 chip and macOS 14 or later.
 
 ## 2. Make a video
@@ -70,6 +70,6 @@ To choose when each image appears, first run the command with `plan` instead of
 - iPhone photos are often HEIC files. Export them as JPG first.
 - Use only photos, clips and words that you are allowed to use.
 - Claude stopped halfway? Save your text as `script.txt` and use the command above.
-- "Asking questions: Failed"? Press Stop, run `ar-update`, install the skill again
+- "Asking questions: Failed"? Press Stop, run `gr-update`, install the skill again
   (step 1) and start a new chat.
 - The voice is best in English.

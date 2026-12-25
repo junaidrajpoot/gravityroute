@@ -11,19 +11,19 @@ from loguru import logger
 from starlette.responses import Response
 from starlette.types import Message, Receive, Scope, Send
 
-from anyroute.api.request_ids import RequestCorrelationMiddleware
-from anyroute.api.response_streams import (
+from gravityroute.api.request_ids import RequestCorrelationMiddleware
+from gravityroute.api.response_streams import (
     ManagedStreamingResponse,
     anthropic_sse_streaming_response,
     bind_response_lifetime,
     terminal_execution_error_response,
 )
-from anyroute.core.anthropic import (
+from gravityroute.core.anthropic import (
     anthropic_error_payload,
     anthropic_failure_payload,
 )
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.failures import ExecutionFailure, FailureKind
 from tests.assertions import record_extra, require_exception_info
 from tests.stream_packets import packets
 from tests.wire_payload import decode_object, object_payload

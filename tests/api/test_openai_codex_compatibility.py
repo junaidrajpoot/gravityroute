@@ -5,13 +5,13 @@ import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.providers.admission import ProviderAdmissionController
-from anyroute.providers.openai_codex.auth import (
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.providers.admission import ProviderAdmissionController
+from gravityroute.providers.openai_codex.auth import (
     OpenAIAccess,
     OpenAIAuthManager,
 )
-from anyroute.providers.openai_codex.provider import OpenAICodexProvider
+from gravityroute.providers.openai_codex.provider import OpenAICodexProvider
 from tests.api.support import create_test_app
 from tests.providers.support import make_provider_config
 from tests.stream_contracts import assert_anthropic_stream_contract, text_content

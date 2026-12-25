@@ -8,15 +8,15 @@ from unittest.mock import patch
 import pytest
 from httpx import HTTPStatusError
 
-from anyroute.providers import admission
-from anyroute.providers.admission import (
+from gravityroute.providers import admission
+from gravityroute.providers.admission import (
     ProviderAdmissionController,
     ProviderAttempt,
     ProviderExecution,
     ProviderExecutionState,
     ProviderOperationKind,
 )
-from anyroute.providers.recovery_errors import ProviderRecoveryExhausted
+from gravityroute.providers.recovery_errors import ProviderRecoveryExhausted
 from tests.mock_calls import keyword_arguments
 from tests.providers.test_provider_admission import _status_error
 

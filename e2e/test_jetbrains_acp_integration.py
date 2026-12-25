@@ -5,7 +5,7 @@ from collections.abc import Sequence
 import pytest
 from playwright.sync_api import Page, expect
 
-from anyroute.harnesses import jetbrains_acp_integration as jb
+from gravityroute.harnesses import jetbrains_acp_integration as jb
 from tests.harnesses.test_jetbrains_acp_integration import install
 
 
@@ -53,7 +53,7 @@ def test_connect_retry_disconnect_and_modal_dismissal(
     expect(dialog).not_to_be_visible()
     expect(opener).to_have_text("Disconnect")
     assert (
-        "Claude Code (AnyRoute)"
+        "Claude Code (GravityRoute)"
         in json.loads(jb.config_path().read_text())["agent_servers"]
     )
     page.reload()

@@ -8,11 +8,11 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from anyroute.config.loader import settings_from_env
-from anyroute.config.model_refs import ModelFallback
-from anyroute.config.settings import Settings
-from anyroute.core.json_types import JsonObject
-from anyroute.providers.base import BaseProvider
+from gravityroute.config.loader import settings_from_env
+from gravityroute.config.model_refs import ModelFallback
+from gravityroute.config.settings import Settings
+from gravityroute.core.json_types import JsonObject
+from gravityroute.providers.base import BaseProvider
 from tests.api.support import create_test_app
 from tests.providers.support import without_empty_reasoning
 from tests.providers.test_anthropic_fallback_reasoning import model_metadata
@@ -114,15 +114,15 @@ def test_native_ingress_preserves_extensions_and_bypasses_local_processing() -> 
     body["safeguards"] = [{"type": "dangerous_tool_use"}]
     with (
         patch(
-            "anyroute.runtime.provider_manager.ProviderGenerationLease.wait_for_token_estimation",
+            "gravityroute.runtime.provider_manager.ProviderGenerationLease.wait_for_token_estimation",
             side_effect=AssertionError("native token wait"),
         ),
         patch(
-            "anyroute.api.routes.get_token_count",
+            "gravityroute.api.routes.get_token_count",
             side_effect=AssertionError("native counting"),
         ),
         patch(
-            "anyroute.application.web_tools.service.WebToolService.try_stream_messages",
+            "gravityroute.application.web_tools.service.WebToolService.try_stream_messages",
             side_effect=AssertionError("local tools"),
         ),
         TestClient(app) as client,
@@ -143,7 +143,7 @@ def test_native_ingress_preserves_extensions_and_bypasses_local_processing() -> 
 def test_only_native_anthropic_relays_server_review_results(
     native: bool, stream: bool
 ) -> None:
-    from anyroute.core.anthropic.sse import parse_sse_text
+    from gravityroute.core.anthropic.sse import parse_sse_text
     from tests.api.test_four_protocol_matrix import matrix_app
     from tests.providers.test_anthropic_messages_transport import _events, _sse
 
@@ -283,7 +283,7 @@ def test_compatibility_ingress_still_rejects_unknown_blocks() -> None:
 
 
 def test_leading_pings_allow_exhausted_primary_to_reach_native_fallback() -> None:
-    from anyroute.core.anthropic.sse import parse_sse_text
+    from gravityroute.core.anthropic.sse import parse_sse_text
     from tests.providers.test_anthropic_messages_transport import Wire, _events, _sse
 
     calls = []
@@ -329,7 +329,7 @@ def test_leading_pings_allow_exhausted_primary_to_reach_native_fallback() -> Non
 
 
 def test_stream_failure_after_metadata_exhausts_then_uses_fallback() -> None:
-    from anyroute.core.anthropic.sse import parse_sse_text
+    from gravityroute.core.anthropic.sse import parse_sse_text
     from tests.providers.test_anthropic_messages_transport import _events, _sse
 
     requests = []
@@ -379,8 +379,8 @@ def test_stream_failure_after_metadata_exhausts_then_uses_fallback() -> None:
 def test_native_model_catalog_does_not_advertise_ignored_thinking_variant(
     view: str, thinking: bool | None
 ) -> None:
-    from anyroute.application.model_metadata import ProviderModelInfo
-    from anyroute.core.gateway_model_ids import decode_gateway_model_id
+    from gravityroute.application.model_metadata import ProviderModelInfo
+    from gravityroute.core.gateway_model_ids import decode_gateway_model_id
     from tests.api.support import provider_manager_for_app
 
     app = create_test_app(
@@ -493,8 +493,8 @@ def test_compatibility_primary_keeps_conversion_when_anthropic_is_fallback() -> 
 @pytest.fixture(autouse=True)
 def _single_pass_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     """These tests pin one pass over the chain; long-job rounds are tested apart."""
-    from anyroute.application.model_fallback import runner
-    from anyroute.core.failures import ExecutionFailure
+    from gravityroute.application.model_fallback import runner
+    from gravityroute.core.failures import ExecutionFailure
 
     def never(_failure: ExecutionFailure) -> bool:
         return False

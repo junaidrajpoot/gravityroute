@@ -3,18 +3,18 @@
 import subprocess
 import sys
 
-from anyroute.core.anthropic import (
+from gravityroute.core.anthropic import (
     MessagesRequest as PublicMessagesRequest,
 )
-from anyroute.core.anthropic import (
+from gravityroute.core.anthropic import (
     MessagesResponse,
     TokenCountResponse,
 )
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.openai_responses import (
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.openai_responses import (
     OpenAIResponsesRequest as PublicOpenAIResponsesRequest,
 )
-from anyroute.core.openai_responses.models import OpenAIResponsesRequest
+from gravityroute.core.openai_responses.models import OpenAIResponsesRequest
 
 
 def test_anthropic_request_model_is_core_owned_and_permissive() -> None:
@@ -26,7 +26,7 @@ def test_anthropic_request_model_is_core_owned_and_permissive() -> None:
         }
     )
 
-    assert MessagesRequest.__module__ == "anyroute.core.anthropic.models"
+    assert MessagesRequest.__module__ == "gravityroute.core.anthropic.models"
     assert PublicMessagesRequest is MessagesRequest
     assert request.model_extra == {"provider_extension": {"enabled": True}}
 
@@ -40,25 +40,25 @@ def test_responses_request_model_is_core_owned_and_permissive() -> None:
         }
     )
 
-    assert OpenAIResponsesRequest.__module__ == "anyroute.core.openai_responses.models"
+    assert OpenAIResponsesRequest.__module__ == "gravityroute.core.openai_responses.models"
     assert PublicOpenAIResponsesRequest is OpenAIResponsesRequest
     assert request.model_extra == {"provider_extension": {"enabled": True}}
 
 
 def test_anthropic_response_models_are_protocol_owned() -> None:
-    assert MessagesResponse.__module__ == "anyroute.core.anthropic.models"
-    assert TokenCountResponse.__module__ == "anyroute.core.anthropic.models"
+    assert MessagesResponse.__module__ == "gravityroute.core.anthropic.models"
+    assert TokenCountResponse.__module__ == "gravityroute.core.anthropic.models"
 
 
 def test_protocol_facades_are_import_order_independent() -> None:
     import_orders = (
         (
-            "anyroute.core.anthropic",
-            "anyroute.core.openai_responses",
+            "gravityroute.core.anthropic",
+            "gravityroute.core.openai_responses",
         ),
         (
-            "anyroute.core.openai_responses",
-            "anyroute.core.anthropic",
+            "gravityroute.core.openai_responses",
+            "gravityroute.core.anthropic",
         ),
     )
 

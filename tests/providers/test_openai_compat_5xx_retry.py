@@ -7,9 +7,9 @@ import openai
 import pytest
 from httpx2 import Request, Response
 
-from anyroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
-from anyroute.core.failures import ExecutionFailure
-from anyroute.providers.nvidia_nim import NvidiaNimProvider
+from gravityroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.providers.nvidia_nim import NvidiaNimProvider
 from tests.provider_calls import provider_call
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
@@ -153,7 +153,7 @@ async def test_nim_stream_connection_error_exhausted_emits_cause_chain() -> None
             new_callable=AsyncMock,
             side_effect=error,
         ) as mock_create,
-        patch("anyroute.providers.attempt_loop.loop.trace_event") as trace,
+        patch("gravityroute.providers.attempt_loop.loop.trace_event") as trace,
         pytest.raises(ExecutionFailure) as exc_info,
     ):
         [

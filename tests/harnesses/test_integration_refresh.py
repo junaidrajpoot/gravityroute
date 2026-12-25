@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from anyroute.harnesses import claude_integration
+from gravityroute.harnesses import claude_integration
 from tests.wire_payload import array_payload, decode_object, object_payload
 
 URL = "http://127.0.0.1:8000"

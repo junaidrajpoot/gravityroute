@@ -13,28 +13,28 @@ import httpx2
 import pytest
 from openai import AsyncOpenAI
 
-from anyroute.application.errors import InvalidRequestError
-from anyroute.application.execution import ProviderExecutor
-from anyroute.application.routing import ProviderModelTarget
-from anyroute.config.provider_catalog import LMSTUDIO_DEFAULT_BASE
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.async_iterators import AsyncCloseable
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.core.gemini import GeminiRequest
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.core.openai_responses import (
+from gravityroute.application.errors import InvalidRequestError
+from gravityroute.application.execution import ProviderExecutor
+from gravityroute.application.routing import ProviderModelTarget
+from gravityroute.config.provider_catalog import LMSTUDIO_DEFAULT_BASE
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.async_iterators import AsyncCloseable
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.gemini import GeminiRequest
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.core.openai_responses import (
     OpenAIResponsesRequest,
 )
-from anyroute.core.reasoning import (
+from gravityroute.core.reasoning import (
     DEFAULT_REASONING_POLICY,
     ReasoningEffort,
     ReasoningPolicy,
 )
-from anyroute.core.stream_output import StreamOutput
-from anyroute.core.stream_recovery import ContinuationSeed
-from anyroute.providers.admission import ProviderAdmissionController
-from anyroute.providers.base import ProviderConfig
-from anyroute.providers.lmstudio import LMStudioProvider
+from gravityroute.core.stream_output import StreamOutput
+from gravityroute.core.stream_recovery import ContinuationSeed
+from gravityroute.providers.admission import ProviderAdmissionController
+from gravityroute.providers.base import ProviderConfig
+from gravityroute.providers.lmstudio import LMStudioProvider
 from tests.application.test_execution import (
     FakeProvider,
     ResponsesFakeProvider,
@@ -119,7 +119,7 @@ async def provider_with_http(
         http_client=httpx2.AsyncClient(transport=httpx2.MockTransport(handler)),
     )
     with patch(
-        "anyroute.providers.openai_chat.provider.create_chat_client",
+        "gravityroute.providers.openai_chat.provider.create_chat_client",
         return_value=client,
     ):
         provider = LMStudioProvider(config, admission=admission or http_admission())
@@ -237,7 +237,7 @@ def completion_response():
 
 def test_init(lmstudio_config: ProviderConfig) -> None:
     """Test provider initialization."""
-    with patch("anyroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
+    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI") as mock_openai:
         provider = LMStudioProvider(lmstudio_config, admission=immediate_admission())
         assert provider._api_key == "lm-studio"
         assert provider._base_url == LMSTUDIO_DEFAULT_BASE
@@ -867,7 +867,7 @@ async def test_context_cache_expires_from_lookup_completion(
         return metadata_response(4096 * calls)
 
     monkeypatch.setattr(
-        "anyroute.providers.lmstudio.client.time",
+        "gravityroute.providers.lmstudio.client.time",
         SimpleNamespace(monotonic=lambda: now),
     )
     async with provider_with_http(handler) as provider:

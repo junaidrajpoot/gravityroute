@@ -6,17 +6,17 @@ from dataclasses import replace
 
 import pytest
 
-from anyroute.application.response_collection import WireProtocol
-from anyroute.core.history_replay import (
+from gravityroute.application.response_collection import WireProtocol
+from gravityroute.core.history_replay import (
     HistoryMode,
     ReplayOrigin,
     ReplayRecord,
     encode_replay,
     prepare_history,
 )
-from anyroute.core.json_types import JsonObject
-from anyroute.core.stream_recovery import ContinuationSeed
-from anyroute.providers.continuation import ContinuationRequest
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.stream_recovery import ContinuationSeed
+from gravityroute.providers.continuation import ContinuationRequest
 from tests.providers.support import assistant_history_text, continuation_seed
 from tests.wire_payload import array_payload, object_array, object_payload
 

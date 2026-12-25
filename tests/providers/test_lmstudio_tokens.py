@@ -4,8 +4,8 @@ from typing import override
 
 import pytest
 
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.providers.lmstudio import tokens
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.providers.lmstudio import tokens
 
 
 def estimate(body: JsonObject):

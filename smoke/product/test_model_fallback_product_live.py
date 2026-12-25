@@ -2,7 +2,7 @@
 
 import pytest
 
-from anyroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.anthropic.sse import parse_sse_text
 from tests.api.model_fallback_support import (
     ControlledFallbackProvider,
     execution_failure,

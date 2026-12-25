@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from anyroute.providers.github_copilot import login
+from gravityroute.providers.github_copilot import login
 
 
 class Pipe(asyncio.StreamReader):

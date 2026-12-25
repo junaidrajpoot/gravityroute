@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from anyroute.config.settings import Settings
-from anyroute.harnesses import jetbrains_acp_integration as jb
+from gravityroute.config.settings import Settings
+from gravityroute.harnesses import jetbrains_acp_integration as jb
 from tests.api.support import create_test_app
 from tests.harnesses.test_jetbrains_acp_integration import install
 from tests.wire_payload import object_payload, response_object

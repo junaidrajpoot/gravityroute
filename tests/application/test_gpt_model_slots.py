@@ -4,12 +4,12 @@ import json
 
 import pytest
 
-from anyroute.application.routing import ModelRouter
-from anyroute.config.model_slots import match_model_slot
-from anyroute.config.reasoning import ReasoningPreference
-from anyroute.config.settings import Settings
-from anyroute.core.anthropic import MessagesRequest
-from anyroute.core.gateway_model_ids import desktop_slot_model_id
+from gravityroute.application.routing import ModelRouter
+from gravityroute.config.model_slots import match_model_slot
+from gravityroute.config.reasoning import ReasoningPreference
+from gravityroute.config.settings import Settings
+from gravityroute.core.anthropic import MessagesRequest
+from gravityroute.core.gateway_model_ids import desktop_slot_model_id
 
 
 def _settings(**values: str) -> Settings:
@@ -118,7 +118,7 @@ def test_slot_fallbacks_reject_unknown_providers() -> None:
 
 
 def test_only_mapped_gpt_slots_are_listed_for_claude_code() -> None:
-    from anyroute.api.model_catalog import gpt_slot_models
+    from gravityroute.api.model_catalog import gpt_slot_models
 
     settings = _settings(MODEL_GPT_6_3_ASTRA="open_router/free/astra")
     cli = gpt_slot_models(settings, desktop=False)
@@ -149,7 +149,7 @@ IMAGE_TOOL_RESULT = [
 
 
 def test_newest_message_image_is_detected() -> None:
-    from anyroute.application.routing import newest_message_has_image
+    from gravityroute.application.routing import newest_message_has_image
 
     assert newest_message_has_image(IMAGE_TOOL_RESULT)
     assert newest_message_has_image(
@@ -188,7 +188,7 @@ def test_without_a_vision_model_images_stay_on_the_asked_model() -> None:
 
 
 def test_messages_request_routes_images_to_vision() -> None:
-    from anyroute.core.anthropic import MessagesRequest
+    from gravityroute.core.anthropic import MessagesRequest
 
     request = MessagesRequest.model_validate(
         {
@@ -294,7 +294,7 @@ def test_direct_model_requests_get_no_note() -> None:
 
 
 def test_identity_sentence_names_provider_model_and_fallback_kind() -> None:
-    from anyroute.application.slot_identity import identity_sentence
+    from gravityroute.application.slot_identity import identity_sentence
 
     assert identity_sentence(
         "GPT 6.3 Astra",
@@ -314,7 +314,7 @@ def test_identity_sentence_names_provider_model_and_fallback_kind() -> None:
 
 
 def test_fallback_answers_under_its_own_name() -> None:
-    from anyroute.application.slot_identity import retarget_identity_note
+    from gravityroute.application.slot_identity import retarget_identity_note
 
     router = ModelRouter(
         _settings(
@@ -331,4 +331,4 @@ def test_fallback_answers_under_its_own_name() -> None:
     )
     assert isinstance(request.system, str)
     assert "served right now by GLM 5.3 on OpenRouter" in request.system
-    assert request.system.count("AnyRoute note:") == 1
+    assert request.system.count("GravityRoute note:") == 1

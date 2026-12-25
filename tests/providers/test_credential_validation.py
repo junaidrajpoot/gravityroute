@@ -6,12 +6,12 @@ from collections.abc import Callable, Coroutine
 import httpx
 import pytest
 
-from anyroute.config.admin.credentials import CredentialSubmission
-from anyroute.config.loader import settings_from_env
-from anyroute.config.provider_catalog import PROVIDER_CATALOG
-from anyroute.config.settings import Settings, env_api_keys
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.providers import credential_validation as validation
+from gravityroute.config.admin.credentials import CredentialSubmission
+from gravityroute.config.loader import settings_from_env
+from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+from gravityroute.config.settings import Settings, env_api_keys
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.providers import credential_validation as validation
 
 # Minimal published response shapes, independent of the implementation registry.
 CASES: list[tuple[str, str, JsonValue, int | None]] = [

@@ -38,10 +38,10 @@ def powershell_module_paths(tmp_path_factory: pytest.TempPathFactory) -> dict[st
                 "-NoProfile",
                 "-NonInteractive",
                 "-Command",
-                "New-Item -ItemType Junction -Path $env:AR_TEST_MODULE_PATH "
+                "New-Item -ItemType Junction -Path $env:GR_TEST_MODULE_PATH "
                 "-Target (Join-Path $PSHOME 'Modules') | Out-Null",
             ],
-            env=os.environ | {"AR_TEST_MODULE_PATH": str(path)},
+            env=os.environ | {"GR_TEST_MODULE_PATH": str(path)},
             check=True,
             capture_output=True,
             text=True,

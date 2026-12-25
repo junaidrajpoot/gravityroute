@@ -11,19 +11,19 @@ from typing import Any
 import httpx
 import pytest
 
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.core.history_replay import (
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.history_replay import (
     ReplayOrigin,
     ReplayRecord,
     encode_replay,
 )
-from anyroute.core.json_types import JsonObject
-from anyroute.providers.history_negotiation import (
+from gravityroute.core.json_types import JsonObject
+from gravityroute.providers.history_negotiation import (
     HistoryModeCache,
     RequestHistory,
 )
-from anyroute.providers.reasoning_compatibility import ReasoningCorrection
-from anyroute.providers.request_correction import (
+from gravityroute.providers.reasoning_compatibility import ReasoningCorrection
+from gravityroute.providers.request_correction import (
     Correction,
     CorrectionStep,
     NextHistoryMode,

@@ -9,16 +9,16 @@ import httpx2
 import openai
 import pytest
 
-from anyroute.core.diagnostics import (
+from gravityroute.core.diagnostics import (
     ERROR_DETAIL_DISPLAY_CAP_BYTES,
     attach_upstream_error_body,
 )
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.core.json_types import JsonObject
-from anyroute.providers.failure_classification import classify
-from anyroute.providers.failure_reporting import finalize_provider_failure
-from anyroute.providers.recovery_errors import ProviderRecoveryExhausted
-from anyroute.providers.stream_recovery import TruncatedProviderStreamError
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.json_types import JsonObject
+from gravityroute.providers.failure_classification import classify
+from gravityroute.providers.failure_reporting import finalize_provider_failure
+from gravityroute.providers.recovery_errors import ProviderRecoveryExhausted
+from gravityroute.providers.stream_recovery import TruncatedProviderStreamError
 
 
 def _retryable_mid_stream(exc: Exception) -> bool:

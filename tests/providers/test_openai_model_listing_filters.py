@@ -2,9 +2,9 @@
 
 import pytest
 
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.core.model_capabilities import ModelInputModality
-from anyroute.providers.model_listing import (
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.core.model_capabilities import ModelInputModality
+from gravityroute.providers.model_listing import (
     ModelListResponseError,
     RequiredPathValues,
     extract_openai_model_infos,

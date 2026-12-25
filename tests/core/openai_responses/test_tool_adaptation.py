@@ -3,11 +3,11 @@ from typing import Any, cast
 
 import pytest
 
-from anyroute.core.anthropic import ReasoningReplayMode
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.core.json_types import JsonObject
-from anyroute.core.openai_responses import (
+from gravityroute.core.anthropic import ReasoningReplayMode
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.openai_responses import (
     OpenAIResponsesRequest,
     ResponsesConversionError,
     ResponsesStreamFailure,
@@ -15,7 +15,7 @@ from anyroute.core.openai_responses import (
     ResponsesToolPolicy,
     build_responses_chat_request,
 )
-from anyroute.providers.openai_responses.presentation import (
+from gravityroute.providers.openai_responses.presentation import (
     NativeResponsesPresenter,
 )
 from tests.wire_payload import array_payload, object_array, object_payload

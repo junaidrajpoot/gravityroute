@@ -5,16 +5,16 @@ from typing import Any
 
 import pytest
 
-from anyroute.core.continuation_overlap import ContinuationOverlap
-from anyroute.core.continuation_stream import ContinuationStream
-from anyroute.core.delivered_response import DeliveredResponse
-from anyroute.core.failures import ExecutionFailure
-from anyroute.core.history_replay import (
+from gravityroute.core.continuation_overlap import ContinuationOverlap
+from gravityroute.core.continuation_stream import ContinuationStream
+from gravityroute.core.delivered_response import DeliveredResponse
+from gravityroute.core.failures import ExecutionFailure
+from gravityroute.core.history_replay import (
     AssociatedReplayRecord,
     ReplayOrigin,
     encode_replay,
 )
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.json_types import JsonObject
 from tests.wire_payload import (
     array_payload,
     object_array,

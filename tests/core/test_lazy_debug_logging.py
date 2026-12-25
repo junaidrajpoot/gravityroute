@@ -9,17 +9,17 @@ import pytest
 from loguru import logger
 from openai import AsyncOpenAI
 
-from anyroute.api.handlers import token_count
-from anyroute.application import execution
-from anyroute.config.settings import Settings
-from anyroute.core import trace
-from anyroute.core.anthropic import TokenCountRequest
-from anyroute.core.json_types import load_json_value
-from anyroute.core.stream_delivery import (
+from gravityroute.api.handlers import token_count
+from gravityroute.application import execution
+from gravityroute.config.settings import Settings
+from gravityroute.core import trace
+from gravityroute.core.anthropic import TokenCountRequest
+from gravityroute.core.json_types import load_json_value
+from gravityroute.core.stream_delivery import (
     StreamDeliveryState,
     bind_stream_delivery,
 )
-from anyroute.providers.openai_chat import transport as chat_transport
+from gravityroute.providers.openai_chat import transport as chat_transport
 from tests.application.test_execution import (
     FakeProvider,
     ResponsesFakeProvider,
@@ -141,7 +141,7 @@ async def _probe(level: str, raw: bool) -> None:
         ingress_payload = next(
             payload
             for payload in payloads
-            if object_payload(payload)["event"] == "anyroute.api.request.received"
+            if object_payload(payload)["event"] == "gravityroute.api.request.received"
         )
         assert (
             object_payload(object_payload(ingress_payload)["snapshot"])["model"]

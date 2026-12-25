@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from fastapi.testclient import TestClient
 
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.json_types import JsonObject
 from tests.api.support import create_test_app
 from tests.providers.test_groq_tpm import (
     _ITPM_MESSAGE,
@@ -40,7 +40,7 @@ def test_groq_quota_failure_reaches_clients_after_correction(
         payload.update(input="Hello", max_output_tokens=_ORIGINAL_MAX)
     try:
         with (
-            patch("anyroute.api.routes.resolve_provider", return_value=provider),
+            patch("gravityroute.api.routes.resolve_provider", return_value=provider),
             patch.object(provider._client.chat.completions, "create", create),
             TestClient(create_test_app()) as client,
         ):

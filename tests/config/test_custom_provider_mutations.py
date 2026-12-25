@@ -5,16 +5,16 @@ from typing import Literal
 
 import pytest
 
-from anyroute.config.admin.custom_providers import CustomProviderMutation
-from anyroute.config.admin.persistence import prepare_admin_update
-from anyroute.config.admin.values import load_config_response
-from anyroute.config.custom_providers import CUSTOM_PROVIDERS_ENV
-from anyroute.config.loader import (
+from gravityroute.config.admin.custom_providers import CustomProviderMutation
+from gravityroute.config.admin.persistence import prepare_admin_update
+from gravityroute.config.admin.values import load_config_response
+from gravityroute.config.custom_providers import CUSTOM_PROVIDERS_ENV
+from gravityroute.config.loader import (
     ManagedConfigSnapshot,
     compose_settings_snapshot,
 )
-from anyroute.core.json_types import JsonObject
-from anyroute.runtime.diagnostics import settings_report
+from gravityroute.core.json_types import JsonObject
+from gravityroute.runtime.diagnostics import settings_report
 from tests.config.credential_support import credential_edit
 from tests.wire_payload import object_payload
 

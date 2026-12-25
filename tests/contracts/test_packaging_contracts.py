@@ -13,5 +13,5 @@ def test_pyproject_first_party_packages_match_packaged_roots() -> None:
         for item in match.group("items").split(",")
         if item.strip()
     }
-    expected = {"anyroute", "smoke"}
+    expected = {"gravityroute", "smoke"}
     assert configured == expected

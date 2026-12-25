@@ -2,14 +2,14 @@
 
 import pytest
 
-from anyroute.application.response_collection import WireProtocol
-from anyroute.core.delivered_response import DeliveredResponse
-from anyroute.core.history_replay import (
+from gravityroute.application.response_collection import WireProtocol
+from gravityroute.core.delivered_response import DeliveredResponse
+from gravityroute.core.history_replay import (
     ReplayOrigin,
     ReplayRecord,
     encode_replay,
 )
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.json_types import JsonObject
 
 
 def carrier(protocol: WireProtocol, native: JsonObject):

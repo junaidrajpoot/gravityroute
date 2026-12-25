@@ -1,4 +1,4 @@
-"""Test-only instrumentation installed in a disposable AnyRoute environment."""
+"""Test-only instrumentation installed in a disposable GravityRoute environment."""
 
 import multiprocessing
 import os
@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Protocol
 from unittest.mock import patch
 
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.json_types import JsonObject
 
 
 class _Timer(Protocol):
@@ -22,13 +22,13 @@ _installed = False
 
 
 def _spawned_child(queue: Queue[dict[str, str | None]]):
-    import anyroute
+    import gravityroute
 
     queue.put(
         {
             "executable": sys.executable,
             "prefix": sys.prefix,
-            "package": anyroute.__file__,
+            "package": gravityroute.__file__,
         }
     )
 
@@ -53,22 +53,22 @@ def subprocess_checks() -> JsonObject:
 
 def install():
     global _installed
-    case = os.environ.get("AR_NATIVE_CASE")
+    case = os.environ.get("GR_NATIVE_CASE")
     if not case or _installed:
         return
     _installed = True
-    identity = import_module("ar_identity_probe")
+    identity = import_module("gr_identity_probe")
     if case == "identity":
-        from anyroute.cli import desktop_entrypoint
+        from gravityroute.cli import desktop_entrypoint
 
         main: Callable[[], None] | None = getattr(identity, "main", None)
         if main is None:
             raise RuntimeError("The native identity probe has no main entry point")
         patch.object(desktop_entrypoint, "launch", main).start()
         return
-    from anyroute.cli.desktop_tray import PystrayDesktopTray
-    from anyroute.runtime.integration_service import IntegrationService
-    from anyroute.runtime.provider_manager import ProviderRuntimeManager
+    from gravityroute.cli.desktop_tray import PystrayDesktopTray
+    from gravityroute.runtime.integration_service import IntegrationService
+    from gravityroute.runtime.provider_manager import ProviderRuntimeManager
 
     # Keep the real tray/server lifecycle, with external discovery and harness writes disabled.
     def skip_refresh(manager: ProviderRuntimeManager) -> None:
@@ -85,7 +85,7 @@ def install():
     original_run = PystrayDesktopTray.run
 
     def observed_run(self: PystrayDesktopTray, setup: Callable[[], None]):
-        output = Path(os.environ["AR_MACOS_PROBE_OUTPUT"])
+        output = Path(os.environ["GR_MACOS_PROBE_OUTPUT"])
         control = output.with_suffix(".command")
         process_report: Callable[[], JsonObject] | None = getattr(
             identity, "process_report", None

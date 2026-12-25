@@ -1,4 +1,4 @@
 # Current public brand; scripts/rebrand.py reads and updates this file.
-name = "AnyRoute CC"
-slug = "anyroute"
+name = "GravityRoute"
+slug = "gravityroute"
 owner = "junaidrajpoot"

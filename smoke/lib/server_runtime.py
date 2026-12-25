@@ -8,12 +8,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from anyroute.config import paths
-from anyroute.config.env_migrations import atomic_write_managed_config
-from anyroute.config.loader import ManagedConfigStore
+from gravityroute.config import paths
+from gravityroute.config.env_migrations import atomic_write_managed_config
+from gravityroute.config.loader import ManagedConfigStore
 
-_CONFIG_DIR = "AR_SMOKE_CONFIG_DIR"
-_SOURCE_DIR = "AR_SMOKE_SOURCE_CONFIG_DIR"
+_CONFIG_DIR = "GR_SMOKE_CONFIG_DIR"
+_SOURCE_DIR = "GR_SMOKE_SOURCE_CONFIG_DIR"
 
 
 @contextmanager
@@ -28,7 +28,7 @@ def server_environment(
         return
 
     snapshot = ManagedConfigStore().read()
-    directory = TemporaryDirectory(prefix="ar-smoke-")
+    directory = TemporaryDirectory(prefix="gr-smoke-")
     try:
         private = Path(directory.name)
         atomic_write_managed_config(snapshot.managed, path=private / ".env")
@@ -53,7 +53,7 @@ def server_environment(
 
 
 def serve() -> None:
-    """Set AnyRoute paths before importing the real server entrypoint."""
+    """Set GravityRoute paths before importing the real server entrypoint."""
     directory = os.environ.pop(_CONFIG_DIR, None)
     with ExitStack() as stack:
         if directory is not None:
@@ -73,6 +73,6 @@ def serve() -> None:
                 )
             )
 
-        from anyroute.cli.entrypoints import serve as run_server
+        from gravityroute.cli.entrypoints import serve as run_server
 
         run_server()

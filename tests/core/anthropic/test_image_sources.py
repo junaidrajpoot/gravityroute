@@ -1,6 +1,6 @@
 import pytest
 
-from anyroute.core.anthropic.image_sources import (
+from gravityroute.core.anthropic.image_sources import (
     AnthropicImageSourceError,
     portable_anthropic_image_url,
 )

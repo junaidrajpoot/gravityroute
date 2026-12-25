@@ -6,17 +6,17 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from anyroute.config.admin.persistence import prepare_admin_update
-from anyroute.config.admin.values import load_config_response
-from anyroute.config.loader import (
+from gravityroute.config.admin.persistence import prepare_admin_update
+from gravityroute.config.admin.values import load_config_response
+from gravityroute.config.loader import (
     ConfigSource,
     ManagedConfigSnapshot,
     compose_settings_snapshot,
 )
-from anyroute.config.model_refs import configured_chat_model_refs
-from anyroute.config.reasoning import ReasoningPreference
-from anyroute.config.settings import Settings
-from anyroute.core.json_types import JsonValue
+from gravityroute.config.model_refs import configured_chat_model_refs
+from gravityroute.config.reasoning import ReasoningPreference
+from gravityroute.config.settings import Settings
+from gravityroute.core.json_types import JsonValue
 
 
 def _snapshot(

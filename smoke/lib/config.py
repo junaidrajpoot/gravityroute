@@ -5,16 +5,16 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from anyroute.config.api_keys import api_key_values, normalize_api_keys
-from anyroute.config.loader import clear_settings_cache, get_settings
-from anyroute.config.model_refs import parse_model_name, parse_provider_type
-from anyroute.config.provider_catalog import (
+from gravityroute.config.api_keys import api_key_values, normalize_api_keys
+from gravityroute.config.loader import clear_settings_cache, get_settings
+from gravityroute.config.model_refs import parse_model_name, parse_provider_type
+from gravityroute.config.provider_catalog import (
     PROVIDER_CATALOG,
     SUPPORTED_PROVIDER_IDS,
     ProviderAuthKind,
 )
-from anyroute.config.settings import Settings
-from anyroute.providers.runtime.config import has_provider_configuration
+from gravityroute.config.settings import Settings
+from gravityroute.providers.runtime.config import has_provider_configuration
 
 DEFAULT_TARGETS = frozenset(
     {
@@ -124,11 +124,11 @@ OPENROUTER_FREE_CLI_DEFAULT_MODELS: tuple[str, ...] = (
 TARGET_REQUIRED_ENV: dict[str, tuple[str, ...]] = {
     "api": (),
     "auth": (),
-    "cli": ("AR_SMOKE_CLAUDE_BIN", "configured provider for Claude CLI prompt"),
+    "cli": ("GR_SMOKE_CLAUDE_BIN", "configured provider for Claude CLI prompt"),
     "clients": (),
     "config": (),
     "extensibility": (),
-    "providers": ("configured provider credentials/endpoints or AR_SMOKE_MODEL_*",),
+    "providers": ("configured provider credentials/endpoints or GR_SMOKE_MODEL_*",),
     "rate_limit": ("configured provider model",),
     "tools": ("configured tool-capable provider model",),
     "lmstudio": ("LM_STUDIO_BASE_URL with a running LM Studio server",),
@@ -136,15 +136,15 @@ TARGET_REQUIRED_ENV: dict[str, tuple[str, ...]] = {
     "ollama": ("OLLAMA_BASE_URL with a running Ollama server",),
     "nvidia_nim_cli": (
         "NVIDIA_NIM_API_KEY",
-        "AR_SMOKE_CLAUDE_BIN or claude on PATH",
+        "GR_SMOKE_CLAUDE_BIN or claude on PATH",
     ),
     "nvidia_nim_vision": (
         "NVIDIA_NIM_API_KEY",
-        "AR_SMOKE_MODEL_NVIDIA_NIM_VISION",
+        "GR_SMOKE_MODEL_NVIDIA_NIM_VISION",
     ),
     "openrouter_free_cli": (
         "OPENROUTER_API_KEY",
-        "AR_SMOKE_CLAUDE_BIN or claude on PATH",
+        "GR_SMOKE_CLAUDE_BIN or claude on PATH",
     ),
 }
 
@@ -181,12 +181,12 @@ class SmokeConfig:
         return cls(
             root=root,
             results_dir=root / ".smoke-results",
-            live=os.getenv("AR_LIVE_SMOKE") == "1",
-            targets=_parse_targets(os.getenv("AR_SMOKE_TARGETS")),
-            provider_matrix=_parse_csv(os.getenv("AR_SMOKE_PROVIDER_MATRIX")),
-            timeout_s=float(os.getenv("AR_SMOKE_TIMEOUT_S", "45")),
-            prompt=os.getenv("AR_SMOKE_PROMPT", "Reply with exactly: AR_SMOKE_PONG"),
-            claude_bin=os.getenv("AR_SMOKE_CLAUDE_BIN", "claude"),
+            live=os.getenv("GR_LIVE_SMOKE") == "1",
+            targets=_parse_targets(os.getenv("GR_SMOKE_TARGETS")),
+            provider_matrix=_parse_csv(os.getenv("GR_SMOKE_PROVIDER_MATRIX")),
+            timeout_s=float(os.getenv("GR_SMOKE_TIMEOUT_S", "45")),
+            prompt=os.getenv("GR_SMOKE_PROMPT", "Reply with exactly: GR_SMOKE_PONG"),
+            claude_bin=os.getenv("GR_SMOKE_CLAUDE_BIN", "claude"),
             worker_id=os.getenv("PYTEST_XDIST_WORKER", "main"),
             settings=settings,
         )
@@ -244,7 +244,7 @@ class SmokeConfig:
 
     def nvidia_nim_vision_model(self) -> ProviderModel | None:
         """Return only an explicitly selected NVIDIA NIM vision model."""
-        override_env = "AR_SMOKE_MODEL_NVIDIA_NIM_VISION"
+        override_env = "GR_SMOKE_MODEL_NVIDIA_NIM_VISION"
         override = os.getenv(override_env)
         if override is None:
             return None
@@ -267,7 +267,7 @@ class SmokeConfig:
             return None
         if not self.has_provider_configuration("mistral"):
             return None
-        override_env = "AR_SMOKE_MODEL_MISTRAL_REASONING"
+        override_env = "GR_SMOKE_MODEL_MISTRAL_REASONING"
         if override := os.getenv(override_env):
             full_model = _normalize_provider_model("mistral", override)
             source = override_env
@@ -282,7 +282,7 @@ class SmokeConfig:
             return None
         if not self.has_provider_configuration("mistral"):
             return None
-        override_env = "AR_SMOKE_MODEL_MISTRAL_CACHE"
+        override_env = "GR_SMOKE_MODEL_MISTRAL_CACHE"
         if override := os.getenv(override_env):
             full_model = _normalize_provider_model("mistral", override)
             source = override_env
@@ -301,14 +301,14 @@ class SmokeConfig:
             return True
         if self.provider_matrix and provider in self.provider_matrix:
             return True
-        return bool(os.getenv(f"AR_SMOKE_MODEL_{provider.upper()}"))
+        return bool(os.getenv(f"GR_SMOKE_MODEL_{provider.upper()}"))
 
     def has_provider_configuration(self, provider: str) -> bool:
         descriptor = PROVIDER_CATALOG.get(provider)
         if descriptor is None:
             return False
         if descriptor.auth_kind is ProviderAuthKind.CONNECTED_ACCOUNT:
-            return bool(os.getenv(f"AR_SMOKE_MODEL_{provider.upper()}"))
+            return bool(os.getenv(f"GR_SMOKE_MODEL_{provider.upper()}"))
         return has_provider_configuration(descriptor, self.settings)
 
 
@@ -334,7 +334,7 @@ def _parse_targets(raw: str | None) -> frozenset[str]:
 
 
 def _provider_smoke_model(provider: str) -> tuple[str, str]:
-    override_env = f"AR_SMOKE_MODEL_{provider.upper()}"
+    override_env = f"GR_SMOKE_MODEL_{provider.upper()}"
     if override := os.getenv(override_env):
         return _normalize_provider_model(provider, override), override_env
 
@@ -348,7 +348,7 @@ def _provider_smoke_model(provider: str) -> tuple[str, str]:
 def _normalize_provider_model(provider: str, raw_model: str) -> str:
     model = raw_model.strip()
     if not model:
-        msg = f"AR_SMOKE_MODEL_{provider.upper()} must not be empty"
+        msg = f"GR_SMOKE_MODEL_{provider.upper()} must not be empty"
         raise ValueError(msg)
     if "/" in model and parse_provider_type(model) == provider:
         return model
@@ -364,17 +364,17 @@ def nvidia_nim_cli_model_refs(
     de-duplicated order and provenance in reports.
     """
     source = env if env is not None else os.environ
-    explicit_models = _parse_csv_ordered(source.get("AR_SMOKE_NIM_MODELS"))
-    extra_models = _parse_csv_ordered(source.get("AR_SMOKE_NIM_EXTRA_MODELS"))
+    explicit_models = _parse_csv_ordered(source.get("GR_SMOKE_NIM_MODELS"))
+    extra_models = _parse_csv_ordered(source.get("GR_SMOKE_NIM_EXTRA_MODELS"))
 
-    if "AR_SMOKE_NIM_MODELS" in source and not explicit_models:
-        raise ValueError("AR_SMOKE_NIM_MODELS must list at least one model")
+    if "GR_SMOKE_NIM_MODELS" in source and not explicit_models:
+        raise ValueError("GR_SMOKE_NIM_MODELS must list at least one model")
 
     models: list[tuple[str, str]] = []
     base_models = explicit_models or NVIDIA_NIM_CLI_DEFAULT_MODELS
-    base_source = "AR_SMOKE_NIM_MODELS" if explicit_models else "nvidia_nim_cli_default"
+    base_source = "GR_SMOKE_NIM_MODELS" if explicit_models else "nvidia_nim_cli_default"
     models.extend((model, base_source) for model in base_models)
-    models.extend((model, "AR_SMOKE_NIM_EXTRA_MODELS") for model in extra_models)
+    models.extend((model, "GR_SMOKE_NIM_EXTRA_MODELS") for model in extra_models)
 
     normalized: dict[str, str] = {}
     for raw_model, model_source in models:
@@ -388,24 +388,24 @@ def openrouter_free_cli_model_refs(
 ) -> dict[str, str]:
     """Return normalized OpenRouter free CLI matrix model refs in deterministic order."""
     source = env if env is not None else os.environ
-    explicit_models = _parse_csv_ordered(source.get("AR_SMOKE_OPENROUTER_FREE_MODELS"))
+    explicit_models = _parse_csv_ordered(source.get("GR_SMOKE_OPENROUTER_FREE_MODELS"))
     extra_models = _parse_csv_ordered(
-        source.get("AR_SMOKE_OPENROUTER_FREE_EXTRA_MODELS")
+        source.get("GR_SMOKE_OPENROUTER_FREE_EXTRA_MODELS")
     )
 
-    if "AR_SMOKE_OPENROUTER_FREE_MODELS" in source and not explicit_models:
-        raise ValueError("AR_SMOKE_OPENROUTER_FREE_MODELS must list at least one model")
+    if "GR_SMOKE_OPENROUTER_FREE_MODELS" in source and not explicit_models:
+        raise ValueError("GR_SMOKE_OPENROUTER_FREE_MODELS must list at least one model")
 
     models: list[tuple[str, str]] = []
     base_models = explicit_models or OPENROUTER_FREE_CLI_DEFAULT_MODELS
     base_source = (
-        "AR_SMOKE_OPENROUTER_FREE_MODELS"
+        "GR_SMOKE_OPENROUTER_FREE_MODELS"
         if explicit_models
         else "openrouter_free_cli_default"
     )
     models.extend((model, base_source) for model in base_models)
     models.extend(
-        (model, "AR_SMOKE_OPENROUTER_FREE_EXTRA_MODELS") for model in extra_models
+        (model, "GR_SMOKE_OPENROUTER_FREE_EXTRA_MODELS") for model in extra_models
     )
 
     normalized: dict[str, str] = {}

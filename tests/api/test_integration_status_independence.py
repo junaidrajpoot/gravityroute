@@ -4,8 +4,8 @@ import threading
 import httpx
 import pytest
 
-from anyroute.core.json_types import JsonObject
-from anyroute.harnesses import jetbrains_acp_integration as jetbrains
+from gravityroute.core.json_types import JsonObject
+from gravityroute.harnesses import jetbrains_acp_integration as jetbrains
 from tests.api.support import create_test_app, runtime_for_app
 
 

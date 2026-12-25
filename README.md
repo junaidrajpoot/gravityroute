@@ -2,12 +2,12 @@
 
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="assets/anyroute-wordmark-light.svg">
-    <img src="assets/anyroute-wordmark-dark.svg" alt="AnyRoute CC" width="610">
+    <source media="(prefers-color-scheme: light)" srcset="assets/gravityroute-wordmark-light.svg">
+    <img src="assets/gravityroute-wordmark-dark.svg" alt="GravityRoute" width="610">
   </picture>
 </h1>
 
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-2e7d32.svg?style=for-the-badge)](https://github.com/junaidrajpoot/anyroute/blob/main/LICENSE)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-2e7d32.svg?style=for-the-badge)](https://github.com/junaidrajpoot/gravityroute/blob/main/LICENSE)
 [![Python 3.14](https://img.shields.io/badge/python-3.14-3776ab.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Package Manager: uv](assets/package-manager-uv.svg)](https://github.com/astral-sh/uv)
 [![Testing: Pytest](https://img.shields.io/badge/Testing-Pytest-ad1457.svg?style=for-the-badge)](https://github.com/pytest-dev/pytest)
@@ -24,10 +24,10 @@
 </p>
 
 <!-- rebrand:attribution:start -->
-> **AnyRoute CC** is an independently maintained fork of [free-claude-code](https://github.com/Alishahryar1/free-claude-code) by Ali Khokhar and contributors, licensed under the GNU AGPL v3. It focuses on Claude Code: per-model fallback chains for long jobs, a 1M context window, GPT model slots and a redesigned Admin UI. See [LICENSE](LICENSE); the source of every release is available in this repository.
+> **GravityRoute** is an independently maintained fork of [free-claude-code](https://github.com/Alishahryar1/free-claude-code) by Ali Khokhar and contributors, licensed under the GNU AGPL v3. It focuses on Claude Code: per-model fallback chains for long jobs, a 1M context window, GPT model slots and a redesigned Admin UI. See [LICENSE](LICENSE); the source of every release is available in this repository.
 <!-- rebrand:attribution:end -->
 
-**AnyRoute CC** lets you use **Claude Code free** of API charges with free-tier
+**GravityRoute** lets you use **Claude Code free** of API charges with free-tier
 models from OpenRouter, NVIDIA NIM, Gemini and 60+ other providers. Run it from
 the terminal, the Claude Desktop app, VS Code or JetBrains. Claude Code's
 **Fable 5.2**, **Opus 5.6**, **Sonnet 5.6** and **Haiku 5.5** model choices,
@@ -44,14 +44,14 @@ not to Anthropic's models, and each provider's own free-tier limits apply.
   - Route Claude Code's [Fable 5.2](https://www.anthropic.com/claude/fable), [Opus 5.6](https://www.anthropic.com/claude/opus), [Sonnet 5.6](https://www.anthropic.com/claude/sonnet), and [Haiku 5.5](https://www.anthropic.com/claude/haiku) choices to the models you choose, or send everything to one model.
   - Add **GPT 6 Astra**, **GPT 6.2 Astra**, **GPT 6.3 Astra** and **GPT 6 Luna** to Claude Code's `/model` picker and map each to any provider model, such as a free OpenRouter, NVIDIA NIM or Gemini model.
   - Native streaming, tool use, and interleaved thinking are preserved.
-  - Pick AnyRoute models from Claude Code's native `/model` picker.
+  - Pick GravityRoute models from Claude Code's native `/model` picker.
 - Use Claude Code wherever you work:
-  - The terminal, with `ar-claude`.
+  - The terminal, with `gr-claude`.
   - The [Claude Desktop](https://claude.ai/download) app.
   - The Claude Code extensions for [VS Code](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code) and [JetBrains](https://www.jetbrains.com/) (Claude Agent over ACP).
 - 61 supported providers, including free, paid, subscription, and local providers.
   - 1.3B+ free tokens per month.
-  - AnyRoute follows provider TOS and removes integrations if they stop being allowed.
+  - GravityRoute follows provider TOS and removes integrations if they stop being allowed.
 - Up to 90% lower token usage using [RTK](https://github.com/rtk-ai/rtk) and [Headroom](https://github.com/headroomlabs-ai/headroom).
 - State-of-the-art reliability features so you can keep coding through provider outages:
   - Automatic retries.
@@ -59,7 +59,7 @@ not to Anthropic's models, and each provider's own free-tier limits apply.
   - Configurable concurrency control.
   - Automatic model/provider fallback.
   - Automatic multi-API key fallback.
-- Other tools and SDKs can also call AnyRoute through [Anthropic Messages](https://platform.claude.com/docs/en/api/messages) (`/v1/messages`), [OpenAI Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) (`/v1/chat/completions`), [OpenAI Responses](https://platform.openai.com/docs/api-reference/responses/create) (`/v1/responses`), or [Gemini](https://ai.google.dev/api/generate-content) (`generateContent`). See [Use The API Directly](#use-the-api-directly).
+- Other tools and SDKs can also call GravityRoute through [Anthropic Messages](https://platform.claude.com/docs/en/api/messages) (`/v1/messages`), [OpenAI Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) (`/v1/chat/completions`), [OpenAI Responses](https://platform.openai.com/docs/api-reference/responses/create) (`/v1/responses`), or [Gemini](https://ai.google.dev/api/generate-content) (`generateContent`). See [Use The API Directly](#use-the-api-directly).
 - Runs on Windows, macOS, and Linux, with a tray / menu-bar app on Windows and macOS.
 
 Free-tier availability and limits are controlled by each provider and may change.
@@ -67,12 +67,12 @@ Free-tier availability and limits are controlled by each provider and may change
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/admin-page-dark.png">
-    <img src="assets/admin-page.png" alt="AnyRoute CC Admin UI" width="760">
+    <img src="assets/admin-page.png" alt="GravityRoute Admin UI" width="760">
   </picture>
-  <p><em>The AnyRoute CC Admin UI. It follows your system's light or dark mode.</em></p>
+  <p><em>The GravityRoute Admin UI. It follows your system's light or dark mode.</em></p>
 </div>
 
-## What AnyRoute CC Adds
+## What GravityRoute Adds
 
 ### GPT model slots
 
@@ -108,7 +108,7 @@ once it is mapped. Each slot has its own effort setting.
   thinking already shown instead of starting over. A model that has started its
   answer is never interrupted.
 - **Whole-chain retries.** If every model fails with a temporary error before
-  any output reaches Claude Code, AnyRoute waits 5s, then 15s, then 30s, and
+  any output reaches Claude Code, GravityRoute waits 5s, then 15s, then 30s, and
   runs the chain again, up to `MODEL_FALLBACK_RETRY_ROUNDS` times (default 2).
   Errors a retry cannot fix, such as a bad request or a long provider cooldown,
   reach Claude Code at once.
@@ -116,7 +116,7 @@ once it is mapped. Each slot has its own effort setting.
 ### One-click setup: Auto-set best models
 
 Add your provider keys, open **Model Config** and click **Auto-set best models**.
-AnyRoute looks only at the providers you added and the models they offer you
+GravityRoute looks only at the providers you added and the models they offer you
 (respecting each provider's *Models to show* choice), sends every candidate one
 tiny test request, and proposes a model, effort and fallback chain for every
 slot: planning models for Opus, Fable and GPT 6.3 Astra, coding models for
@@ -159,8 +159,8 @@ image was left out.
 
 Claude Code cannot see a gateway model's real context size. It compacts at a
 400K auto window on 1M models and can assume less for unknown model IDs.
-AnyRoute sets the window from `CLAUDE_CONTEXT_WINDOW` (default **1M**; 400K and
-200K are also offered) for `ar-claude`, the VS Code and JetBrains extensions and
+GravityRoute sets the window from `CLAUDE_CONTEXT_WINDOW` (default **1M**; 400K and
+200K are also offered) for `gr-claude`, the VS Code and JetBrains extensions and
 the Claude Desktop app, and makes Claude Code compact at 90% of it (900K on 1M)
 so it never runs into the model's own limit. For Desktop, it writes `autoCompactWindow` to
 `~/.claude/settings.json` without overriding a value you set yourself. Pick a
@@ -205,33 +205,33 @@ Then fully quit and reopen Claude Desktop.
 macOS/Linux:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/junaidrajpoot/anyroute/main/scripts/install.sh" | sh
+curl -fsSL "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/scripts/install.sh" | sh
 ```
 
 Windows: press the **Windows key**, type **PowerShell**, press **Enter**, and paste this.
 It does not work in Command Prompt (CMD).
 
 ```powershell
-& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/junaidrajpoot/anyroute/main/scripts/install.ps1")))
+& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/scripts/install.ps1")))
 ```
 
-The installer sets up AnyRoute CC and Claude Code. When prompted, you can optionally enable [RTK](https://github.com/rtk-ai/rtk) + [Headroom](https://github.com/headroomlabs-ai/headroom) token optimization for Claude Code.
+The installer sets up GravityRoute and Claude Code. When prompted, you can optionally enable [RTK](https://github.com/rtk-ai/rtk) + [Headroom](https://github.com/headroomlabs-ai/headroom) token optimization for Claude Code.
 
-### 2. Start AnyRoute
+### 2. Start GravityRoute
 
 #### Windows
 
-1. Press the **Windows key**, type **AnyRoute CC**, and press **Enter**. You can
-   also double-click the **AnyRoute CC** shortcut on your desktop.
-2. The Admin page opens in your browser. AnyRoute itself has no window.
+1. Press the **Windows key**, type **GravityRoute**, and press **Enter**. You can
+   also double-click the **GravityRoute** shortcut on your desktop.
+2. The Admin page opens in your browser. GravityRoute itself has no window.
 3. Its icon sits next to the clock on the taskbar. If you don't see it, click the
    small **^** arrow there. Click the icon to open Admin, restart, or quit.
 
 #### macOS
 
-1. Press **Cmd+Space**, type **AnyRoute CC**, and press **Return**. It is also in
+1. Press **Cmd+Space**, type **GravityRoute**, and press **Return**. It is also in
    your **Applications** folder, with a shortcut on your desktop.
-2. The Admin page opens in your browser. AnyRoute has no window and no Dock icon.
+2. The Admin page opens in your browser. GravityRoute has no window and no Dock icon.
 3. Its icon sits in the **menu bar** at the top right of the screen. Click it to
    open Admin, restart, or quit.
 
@@ -243,16 +243,16 @@ Mac, the app goes to the **Applications** folder inside your home folder instead
 Run:
 
 ```bash
-ar-server
+gr-server
 ```
 
-AnyRoute listens on `http://127.0.0.1:8462`, a port chosen so it can run next to
+GravityRoute listens on `http://127.0.0.1:8463`, a port chosen so it can run next to
 upstream free-claude-code (8082) and other local gateways. Installs from before
 v1.2 keep 8082. To change it, set **Port** under **Runtime** in Admin.
 
 If the Admin page doesn't open by itself, go to
-[http://127.0.0.1:8462/admin](http://127.0.0.1:8462/admin). When using
-`ar-server`, keep its terminal open.
+[http://127.0.0.1:8463/admin](http://127.0.0.1:8463/admin). When using
+`gr-server`, keep its terminal open.
 
 <a id="nvidia-nim-provider"></a>
 
@@ -268,7 +268,7 @@ To protect the local proxy with a bearer token, enable **Proxy Authentication**
 in Admin.
 
 **The key box is locked, or says "set on this computer"?** Your computer already
-has that key saved as an environment variable, often from another tool. AnyRoute
+has that key saved as an environment variable, often from another tool. GravityRoute
 uses it, so you can go straight to Auto-set. To use a different key, remove the
 old one first. For OpenRouter it is called `OPENROUTER_API_KEY`:
 
@@ -278,21 +278,21 @@ old one first. For OpenRouter it is called `OPENROUTER_API_KEY`:
 - **macOS and Linux:** remove its line from your shell file, usually `.zshrc` or
   `.bashrc` in your home folder.
 
-Then quit AnyRoute, restart your computer, and open AnyRoute again.
+Then quit GravityRoute, restart your computer, and open GravityRoute again.
 
 ### 4. Run Claude Code
 
 ```bash
-ar-claude
+gr-claude
 ```
 
-`ar-claude` starts AnyRoute if needed and launches Claude Code pointed at it. It also opens the Admin page. If your Claude Code settings files point at another gateway (for example Claude Code Router), `ar-claude` overrides those keys for its own session only; the files are not changed. To use
+`gr-claude` starts GravityRoute if needed and launches Claude Code pointed at it. It also opens the Admin page. If your Claude Code settings files point at another gateway (for example Claude Code Router), `gr-claude` overrides those keys for its own session only; the files are not changed. To use
 the Claude Desktop app or the VS Code / JetBrains extensions instead, see
-[Integrations](#integrations). Other tools and SDKs can call AnyRoute directly. See [Use The API Directly](#use-the-api-directly).
+[Integrations](#integrations). Other tools and SDKs can call GravityRoute directly. See [Use The API Directly](#use-the-api-directly).
 
 <a id="model-picker"></a>
 
-Run `/model` in Claude Code to pick any AnyRoute model or slot.
+Run `/model` in Claude Code to pick any GravityRoute model or slot.
 
 ## Choose A Provider
 
@@ -307,7 +307,7 @@ Optional: add an ordered **Fallback Models** list under **Model Config**. It
 applies to every Claude Code surface and API client. A failed request may reach and consume usage
 from more than one provider before succeeding.
 
-Provider modals support numbered API keys. Use **Add key**, remove rows, or drag their handles to reorder them. AnyRoute uses key 1.
+Provider modals support numbered API keys. Use **Add key**, remove rows, or drag their handles to reorder them. GravityRoute uses key 1.
 
 For another API endpoint, open **Providers → Custom providers → Add provider**. Enter its API base URL, optional keys, and API format. Leave **Model IDs** empty to discover models automatically, or enter one upstream model ID per line. Save, then select a model in **Model Config**.
 
@@ -435,7 +435,7 @@ For another API endpoint, open **Providers → Custom providers → Add provider
 <details>
 <summary><strong>Local provider setup</strong></summary>
 
-AnyRoute automatically discovers models from running local servers at startup. If you start a server later, click **Refresh models** in Admin to add its models to the picker.
+GravityRoute automatically discovers models from running local servers at startup. If you start a server later, click **Refresh models** in Admin to add its models to the picker.
 
 ### LM Studio
 
@@ -463,7 +463,7 @@ Provider cards show the checked endpoint and response time, with a useful messag
 
 `MODEL` is the fallback for every request. Select a model for `MODEL_FABLE`, `MODEL_OPUS`, `MODEL_SONNET`, or `MODEL_HAIKU` to override an individual Claude Code tier. Select **None** to use `MODEL`.
 
-In **Admin UI → Model Config**, add **Fallback Models** in the order AnyRoute should try them if the selected model fails. Each fallback has its own reasoning effort: **Inherit**, **Off**, **From client**, **Low**, **Medium**, **High**, **X-High**, or **Max**.
+In **Admin UI → Model Config**, add **Fallback Models** in the order GravityRoute should try them if the selected model fails. Each fallback has its own reasoning effort: **Inherit**, **Off**, **From client**, **Low**, **Medium**, **High**, **X-High**, or **Max**.
 
 Choose a model, effort, and API key number in the bottom row, then click **+**. **Key 1**, **Key 2**, and so on refer to the current numbered keys in that provider's settings. Edit the selections in place, drag the handle to change the order, or click the red trash button to remove a fallback.
 
@@ -490,24 +490,24 @@ Open **Admin UI → Model Config → Model Routing** and choose an effort beside
 
 ## Integrations
 
-`ar-claude` automatically starts the server.
+`gr-claude` automatically starts the server.
 
-For the Claude Desktop app and editor extensions, install the client, start AnyRoute,
+For the Claude Desktop app and editor extensions, install the client, start GravityRoute,
 then open **Admin UI → Integrations** and click **Connect** on its card.
 
 - **Claude Code in VS Code**: Install the [Claude Code extension](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code).
 - **Claude Desktop**: Install [Claude Desktop](https://claude.ai/download). Fully quit it before connecting or disconnecting, then reopen it. Disconnect returns to normal Claude sign-in.
-- **Claude Code in JetBrains ACP**: Install Claude Agent in JetBrains AI Assistant and start it once, then click **Connect** in AnyRoute. Reopen the IDE, select **Claude Code (AnyRoute)**, and start a new chat. After JetBrains updates the agent, restart AnyRoute before starting a new chat. Requires a local IDE in its standard installation locations.
+- **Claude Code in JetBrains ACP**: Install Claude Agent in JetBrains AI Assistant and start it once, then click **Connect** in GravityRoute. Reopen the IDE, select **Claude Code (GravityRoute)**, and start a new chat. After JetBrains updates the agent, restart GravityRoute before starting a new chat. Requires a local IDE in its standard installation locations.
 
-Reload VS Code or restart the app/IDE after connecting. In Claude Desktop, select an AnyRoute
-model from the model picker. Reload or restart the client when AnyRoute reports updated settings. Use
+Reload VS Code or restart the app/IDE after connecting. In Claude Desktop, select an GravityRoute
+model from the model picker. Reload or restart the client when GravityRoute reports updated settings. Use
 **Disconnect** on the same card to remove the integration.
 
 To complete Claude Code onboarding separately, open **Admin UI → Integrations →
 Claude Code onboarding** and click **Complete onboarding**. Connecting Claude Code
 in VS Code also completes onboarding.
 
-Run AnyRoute on the same computer and in the same user environment as the client you
+Run GravityRoute on the same computer and in the same user environment as the client you
 are configuring.
 
 <a id="use-the-api-directly"></a>
@@ -515,18 +515,18 @@ are configuring.
 ## Use The API Directly
 
 Claude Code is the supported client, but any client or SDK for these APIs can
-call AnyRoute. Set the base URL to
-`http://127.0.0.1:8462/v1` for OpenAI clients and `http://127.0.0.1:8462` for
+call GravityRoute. Set the base URL to
+`http://127.0.0.1:8463/v1` for OpenAI clients and `http://127.0.0.1:8463` for
 Anthropic and Gemini clients.
-Every AnyRoute model works on every endpoint. If Proxy
+Every GravityRoute model works on every endpoint. If Proxy
 Authentication is enabled, use its token as the client's API key, or add
 `-H "Authorization: Bearer <token>"` to each `curl` request.
-List the available models with `curl "http://127.0.0.1:8462/v1/models?view=messages"`.
+List the available models with `curl "http://127.0.0.1:8463/v1/models?view=messages"`.
 
 [`POST /v1/messages`](https://platform.claude.com/docs/en/api/messages):
 
 ```bash
-curl http://127.0.0.1:8462/v1/messages \
+curl http://127.0.0.1:8463/v1/messages \
   -H "Content-Type: application/json" \
   -d '{
     "model": "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
@@ -538,7 +538,7 @@ curl http://127.0.0.1:8462/v1/messages \
 [`POST /v1/chat/completions`](https://platform.openai.com/docs/api-reference/chat/create):
 
 ```bash
-curl http://127.0.0.1:8462/v1/chat/completions \
+curl http://127.0.0.1:8463/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
@@ -549,7 +549,7 @@ curl http://127.0.0.1:8462/v1/chat/completions \
 [`POST /v1/responses`](https://platform.openai.com/docs/api-reference/responses/create):
 
 ```bash
-curl http://127.0.0.1:8462/v1/responses \
+curl http://127.0.0.1:8463/v1/responses \
   -H "Content-Type: application/json" \
   -d '{
     "model": "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
@@ -560,7 +560,7 @@ curl http://127.0.0.1:8462/v1/responses \
 [`POST /v1/models/{model}:generateContent`](https://ai.google.dev/api/generate-content):
 
 ```bash
-curl http://127.0.0.1:8462/v1/models/nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b:generateContent \
+curl http://127.0.0.1:8463/v1/models/nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b:generateContent \
   -H "Content-Type: application/json" \
   -d '{"contents": [{"role": "user", "parts": [{"text": "Hello!"}]}]}'
 ```
@@ -571,30 +571,30 @@ Responses replies always stream. To stream Messages or Chat Completions replies,
 
 ## Manage Your Installation
 
-Run `ar-server --version` to check the installed version without starting AnyRoute.
+Run `gr-server --version` to check the installed version without starting GravityRoute.
 
 ### Update
 
-Stop all running AnyRoute commands, then run:
+Stop all running GravityRoute commands, then run:
 
 ```sh
-ar-update
+gr-update
 ```
 
-`ar-update` installs the latest AnyRoute release unless you already have it.
+`gr-update` installs the latest GravityRoute release unless you already have it.
 
-If `ar-update` is unavailable or fails, try running the [install command](#install) again.
+If `gr-update` is unavailable or fails, try running the [install command](#install) again.
 
-To reinstall AnyRoute or change optional components while already up to date, run the [installer](#install) directly.
+To reinstall GravityRoute or change optional components while already up to date, run the [installer](#install) directly.
 
 ### Uninstall
 
-Stop every running AnyRoute command and quit connected desktop/editor apps before uninstalling.
+Stop every running GravityRoute command and quit connected desktop/editor apps before uninstalling.
 
 **Removes**
 
-- AnyRoute CC, including its desktop launcher and commands
-- `~/.anyroute/`
+- GravityRoute, including its desktop launcher and commands
+- `~/.gravityroute/`
 
 **Keeps**
 
@@ -604,13 +604,13 @@ Stop every running AnyRoute command and quit connected desktop/editor apps befor
 macOS/Linux:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/junaidrajpoot/anyroute/main/scripts/uninstall.sh" | sh
+curl -fsSL "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/scripts/uninstall.sh" | sh
 ```
 
 Windows PowerShell:
 
 ```powershell
-& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/junaidrajpoot/anyroute/main/scripts/uninstall.ps1")))
+& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/scripts/uninstall.ps1")))
 ```
 
 ## Project Links
@@ -618,10 +618,10 @@ Windows PowerShell:
 For a problem after installation, run the command below and paste its output into your bug report.
 
 ```bash
-ar-doctor
+gr-doctor
 ```
 
-- [Report bugs or request features](https://github.com/junaidrajpoot/anyroute/issues)
+- [Report bugs or request features](https://github.com/junaidrajpoot/gravityroute/issues)
 - [Contributing guide](CONTRIBUTING.md)
 
 ## Maintainers

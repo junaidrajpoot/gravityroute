@@ -1,8 +1,8 @@
 import pytest
 from typing_extensions import TypedDict
 
-from anyroute.core.json_types import JsonObject
-from anyroute.providers.model_listing import (
+from gravityroute.core.json_types import JsonObject
+from gravityroute.providers.model_listing import (
     extract_openai_model_infos,
     extract_tool_capable_model_infos,
 )

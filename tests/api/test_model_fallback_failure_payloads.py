@@ -6,21 +6,21 @@ from itertools import pairwise
 
 import pytest
 
-from anyroute.application.response_collection import WireProtocol
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.async_iterators import AsyncCloseable
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.core.json_types import JsonObject
-from anyroute.core.reasoning import ReasoningPolicy
-from anyroute.core.stream_delivery import (
+from gravityroute.application.response_collection import WireProtocol
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.async_iterators import AsyncCloseable
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.reasoning import ReasoningPolicy
+from gravityroute.core.stream_delivery import (
     StreamDeliveryState,
     bind_stream_delivery,
 )
-from anyroute.core.stream_output import StreamOutput
-from anyroute.core.stream_recovery import ContinuationSeed
-from anyroute.providers.admission import ProviderAdmissionController
-from anyroute.providers.endpoint_types import EndpointContext
-from anyroute.providers.openai_chat.provider import OpenAIChatProvider
+from gravityroute.core.stream_output import StreamOutput
+from gravityroute.core.stream_recovery import ContinuationSeed
+from gravityroute.providers.admission import ProviderAdmissionController
+from gravityroute.providers.endpoint_types import EndpointContext
+from gravityroute.providers.openai_chat.provider import OpenAIChatProvider
 from tests.api.test_delivered_stream_recovery import (
     after_text,
     public_text,

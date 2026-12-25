@@ -1,5 +1,5 @@
 name: Problem after installation
-description: Report a problem using AnyRoute CC after installing it.
+description: Report a problem using GravityRoute after installing it.
 labels:
   - bug
 body:
@@ -13,8 +13,8 @@ body:
   - type: textarea
     id: doctor
     attributes:
-      label: AnyRoute doctor output
-      description: Run `ar-doctor` and paste the JSON it copies to your clipboard. If copying is unavailable, copy the printed JSON from your terminal.
+      label: GravityRoute doctor output
+      description: Run `gr-doctor` and paste the JSON it copies to your clipboard. If copying is unavailable, copy the printed JSON from your terminal.
       render: json
     validations:
       required: true

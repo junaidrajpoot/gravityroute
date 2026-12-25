@@ -2,16 +2,16 @@ import json
 
 import pytest
 
-from anyroute.core.anthropic import ReasoningReplayMode
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.chat_completions.tool_calls import (
+from gravityroute.core.anthropic import ReasoningReplayMode
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.chat_completions.tool_calls import (
     restore_tool_argument_aliases,
 )
-from anyroute.core.openai_responses import (
+from gravityroute.core.openai_responses import (
     OpenAIResponsesRequest,
     build_responses_chat_request,
 )
-from anyroute.providers.openai_chat.stream_output import (
+from gravityroute.providers.openai_chat.stream_output import (
     AnthropicChatStreamOutput,
     ChatStreamOutput,
     ChatStreamUsage,

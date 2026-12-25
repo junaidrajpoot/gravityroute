@@ -10,24 +10,24 @@ from google.auth.credentials import Credentials
 from google.auth.exceptions import DefaultCredentialsError, TransportError
 from google.auth.transport.requests import Request
 
-from anyroute.application.errors import (
+from gravityroute.application.errors import (
     ApplicationUnavailableError,
     InvalidRequestError,
 )
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.config.provider_catalog import VERTEX_AI_API_ROOT
-from anyroute.core.failures import ExecutionFailure, FailureKind
-from anyroute.core.json_types import JsonObject
-from anyroute.core.reasoning import ReasoningEffort, ReasoningPolicy
-from anyroute.providers.model_listing import ModelListResponseError
-from anyroute.providers.vertex import VertexProvider
-from anyroute.providers.vertex.auth import GoogleAccessTokenProvider
-from anyroute.providers.vertex.endpoint import (
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.config.provider_catalog import VERTEX_AI_API_ROOT
+from gravityroute.core.failures import ExecutionFailure, FailureKind
+from gravityroute.core.json_types import JsonObject
+from gravityroute.core.reasoning import ReasoningEffort, ReasoningPolicy
+from gravityroute.providers.model_listing import ModelListResponseError
+from gravityroute.providers.vertex import VertexProvider
+from gravityroute.providers.vertex.auth import GoogleAccessTokenProvider
+from gravityroute.providers.vertex.endpoint import (
     vertex_openai_base_url,
     vertex_publisher_models_url,
     vertex_service_endpoint,
 )
-from anyroute.providers.vertex.models import extract_vertex_model_page
+from gravityroute.providers.vertex.models import extract_vertex_model_page
 from tests.providers.request_factory import make_messages_request
 from tests.providers.support import (
     immediate_admission,
@@ -229,8 +229,8 @@ async def test_transient_adc_refresh_failure_is_retryable() -> None:
 def test_vertex_provider_supplies_renewable_token_callback_to_openai() -> None:
     token_provider = _token_provider()
     with (
-        patch("anyroute.providers.openai_chat.client.AsyncOpenAI") as openai_client,
-        patch("anyroute.providers.vertex.client.httpx.AsyncClient"),
+        patch("gravityroute.providers.openai_chat.client.AsyncOpenAI") as openai_client,
+        patch("gravityroute.providers.vertex.client.httpx.AsyncClient"),
     ):
         provider = _provider(token_provider=token_provider)
 
@@ -346,7 +346,7 @@ def test_vertex_preserves_caller_thinking_config_only_for_provider_default() -> 
     }
 
 
-def test_vertex_rejects_caller_thinking_config_with_ar_reasoning_control() -> None:
+def test_vertex_rejects_caller_thinking_config_with_gr_reasoning_control() -> None:
     provider = _provider()
     request = make_messages_request(
         "google/gemini",

@@ -4,14 +4,14 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from anyroute.application.errors import InvalidRequestError
-from anyroute.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
-from anyroute.config.provider_catalog import (
+from gravityroute.application.errors import InvalidRequestError
+from gravityroute.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
+from gravityroute.config.provider_catalog import (
     ZAI_API_DEFAULT_BASE,
     ZAI_CODING_DEFAULT_BASE,
 )
-from anyroute.core.anthropic.models import Message, MessagesRequest
-from anyroute.providers.openai_chat import OpenAIChatProvider
+from gravityroute.core.anthropic.models import Message, MessagesRequest
+from gravityroute.providers.openai_chat import OpenAIChatProvider
 from tests.fixture_parameters import fixture_parameter
 from tests.providers.support import (
     immediate_admission,

@@ -6,9 +6,9 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from anyroute.cli.launchers import common
-from anyroute.config.paths import launcher_temp_dir_path
-from anyroute.harnesses.resources import LaunchResources
+from gravityroute.cli.launchers import common
+from gravityroute.config.paths import launcher_temp_dir_path
+from gravityroute.harnesses.resources import LaunchResources
 from tests.cli.conftest import LaunchCapture
 from tests.cli.test_launcher_workflow import launch, launcher
 

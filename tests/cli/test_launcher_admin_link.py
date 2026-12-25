@@ -1,11 +1,11 @@
-"""ar-claude shows the Admin page on every launch."""
+"""gr-claude shows the Admin page on every launch."""
 
 import webbrowser
 
 import pytest
 
-from anyroute.cli.launchers.runner import show_admin
-from anyroute.config.settings import Settings
+from gravityroute.cli.launchers.runner import show_admin
+from gravityroute.config.settings import Settings
 
 
 def _settings(**values: str) -> Settings:
@@ -17,7 +17,7 @@ def test_reused_server_opens_admin_and_prints_link(
 ) -> None:
     show_admin(_settings(), open_browser=True)
     assert _no_real_browser == ["http://127.0.0.1:8082/admin"]
-    assert "AnyRoute CC Admin: http://127.0.0.1:8082/admin" in capsys.readouterr().err
+    assert "GravityRoute Admin: http://127.0.0.1:8082/admin" in capsys.readouterr().err
 
 
 def test_server_started_by_the_launcher_opens_admin_itself(
@@ -30,7 +30,7 @@ def test_server_started_by_the_launcher_opens_admin_itself(
 def test_admin_opening_can_be_turned_off(
     capsys: pytest.CaptureFixture[str], _no_real_browser: list[str]
 ) -> None:
-    show_admin(_settings(AR_OPEN_BROWSER="false"), open_browser=True)
+    show_admin(_settings(GR_OPEN_BROWSER="false"), open_browser=True)
     assert _no_real_browser == []
     assert "http://127.0.0.1:8082/admin" in capsys.readouterr().err
 

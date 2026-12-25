@@ -5,16 +5,16 @@ from typing import cast
 
 import pytest
 
-from anyroute.core.anthropic.native import NativeMessagesError
-from anyroute.core.anthropic.native_stream import (
+from gravityroute.core.anthropic.native import NativeMessagesError
+from gravityroute.core.anthropic.native_stream import (
     NativeMessagesRelay,
     NativeMessagesStreamState,
 )
-from anyroute.core.anthropic.sse import parse_sse_lines
-from anyroute.core.anthropic.sse_aggregation import (
+from gravityroute.core.anthropic.sse import parse_sse_lines
+from gravityroute.core.anthropic.sse_aggregation import (
     aggregate_anthropic_sse_to_message,
 )
-from anyroute.core.json_types import JsonObject, JsonValue
+from gravityroute.core.json_types import JsonObject, JsonValue
 from tests.wire_payload import object_payload
 
 _START: JsonObject = {

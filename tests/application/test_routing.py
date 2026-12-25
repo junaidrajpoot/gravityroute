@@ -2,21 +2,21 @@ from unittest.mock import patch
 
 import pytest
 
-from anyroute.application.errors import UnknownProviderError
-from anyroute.application.routing import ModelRouter
-from anyroute.config.loader import settings_from_env
-from anyroute.config.model_refs import ModelFallback
-from anyroute.config.provider_catalog import PROVIDER_CATALOG
-from anyroute.config.reasoning import ReasoningPreference
-from anyroute.config.settings import Settings
-from anyroute.core.anthropic.models import (
+from gravityroute.application.errors import UnknownProviderError
+from gravityroute.application.routing import ModelRouter
+from gravityroute.config.loader import settings_from_env
+from gravityroute.config.model_refs import ModelFallback
+from gravityroute.config.provider_catalog import PROVIDER_CATALOG
+from gravityroute.config.reasoning import ReasoningPreference
+from gravityroute.config.settings import Settings
+from gravityroute.core.anthropic.models import (
     Message,
     MessagesRequest,
     TokenCountRequest,
 )
-from anyroute.core.gateway_model_ids import desktop_model_id
-from anyroute.core.openai_responses import OpenAIResponsesRequest
-from anyroute.core.reasoning import ReasoningControl, ReasoningEffort
+from gravityroute.core.gateway_model_ids import desktop_model_id
+from gravityroute.core.openai_responses import OpenAIResponsesRequest
+from gravityroute.core.reasoning import ReasoningControl, ReasoningEffort
 
 
 @pytest.mark.parametrize(
@@ -24,7 +24,7 @@ from anyroute.core.reasoning import ReasoningControl, ReasoningEffort
     [
         ("", False),
         ("anthropic/", False),
-        ("claude-3-ar-no-thinking/", True),
+        ("claude-3-gr-no-thinking/", True),
         ("desktop", False),
         ("desktop", True),
     ],
@@ -89,7 +89,7 @@ def test_super_replacement_does_not_redirect_other_endpoints(ref: str) -> None:
 
 @pytest.mark.parametrize(
     "prefix,off",
-    [("", False), ("anthropic/", False), ("claude-3-ar-no-thinking/", True)],
+    [("", False), ("anthropic/", False), ("claude-3-gr-no-thinking/", True)],
 )
 @pytest.mark.parametrize(
     "suffix", ["openai/gpt-4.1", "vendor/opus", "sonnet", "haiku", "fable"]
@@ -372,7 +372,7 @@ def test_model_router_routes_no_thinking_gateway_model_directly(
 ) -> None:
     routed = ModelRouter(settings).resolve_messages_request(
         MessagesRequest(
-            model="claude-3-ar-no-thinking/nvidia_nim/deepseek-ai/deepseek-v4-pro",
+            model="claude-3-gr-no-thinking/nvidia_nim/deepseek-ai/deepseek-v4-pro",
             max_tokens=100,
             messages=[Message(role="user", content="hello")],
         )
@@ -381,7 +381,7 @@ def test_model_router_routes_no_thinking_gateway_model_directly(
     assert routed.request.model == "deepseek-ai/deepseek-v4-pro"
     assert (
         routed.resolved.original_model
-        == "claude-3-ar-no-thinking/nvidia_nim/deepseek-ai/deepseek-v4-pro"
+        == "claude-3-gr-no-thinking/nvidia_nim/deepseek-ai/deepseek-v4-pro"
     )
     assert routed.resolved.primary.provider_id == "nvidia_nim"
     assert routed.resolved.primary.provider_model == "deepseek-ai/deepseek-v4-pro"
@@ -556,7 +556,7 @@ def test_direct_gateway_route_preserves_original_and_deduplicates_canonical_targ
 
 
 def test_model_router_logs_mapping(settings: Settings) -> None:
-    with patch("anyroute.application.routing.logger.debug") as mock_log:
+    with patch("gravityroute.application.routing.logger.debug") as mock_log:
         ModelRouter(settings).resolve("claude-2.1")
 
     mock_log.assert_called()

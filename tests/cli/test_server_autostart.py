@@ -16,12 +16,12 @@ from urllib.error import URLError
 
 import pytest
 
-from anyroute.cli.launchers import common
-from anyroute.config.paths import (
+from gravityroute.cli.launchers import common
+from gravityroute.config.paths import (
     server_owner_lock_path,
     server_startup_lock_path,
 )
-from anyroute.core.interprocess_lock import InterprocessFileLock
+from gravityroute.core.interprocess_lock import InterprocessFileLock
 from tests.cli.conftest import LaunchCapture
 from tests.cli.test_launcher_workflow import launch
 
@@ -155,7 +155,7 @@ def test_missing_server_is_started_once_and_awaited(
         assert kwargs["creationflags"]
     else:
         assert kwargs["start_new_session"] is True
-    assert "Starting AnyRoute CC" in capsys.readouterr().err
+    assert "Starting GravityRoute" in capsys.readouterr().err
     # The startup lock is released for the next launcher.
     lock = InterprocessFileLock(server_startup_lock_path())
     assert lock.acquire()
@@ -193,7 +193,7 @@ def test_timed_out_start_preserves_running_desktop(
 ) -> None:
     monkeypatch.setattr(common, "open_local_request", MagicMock(side_effect=_refused()))
     child = FakeServer()
-    monkeypatch.setattr(common, "server_command", lambda: ["ar-test"])
+    monkeypatch.setattr(common, "server_command", lambda: ["gr-test"])
 
     def replace_Popen(*_a: object, **_k: object):
         return child
@@ -211,7 +211,7 @@ def test_unhealthy_started_server_remains_available_for_inspection(
 ) -> None:
     _responses(monkeypatch, _refused(), _refused(), _status(503))
     child = FakeServer()
-    monkeypatch.setattr(common, "server_command", lambda: ["ar-test"])
+    monkeypatch.setattr(common, "server_command", lambda: ["gr-test"])
 
     def replace_Popen(*_a: object, **_k: object):
         return child
@@ -227,7 +227,7 @@ def test_unhealthy_started_server_remains_available_for_inspection(
 def test_ready_server_outlives_harness(monkeypatch: pytest.MonkeyPatch) -> None:
     _responses(monkeypatch, _refused(), _refused(), _healthy())
     child = FakeServer()
-    monkeypatch.setattr(common, "server_command", lambda: ["ar-test"])
+    monkeypatch.setattr(common, "server_command", lambda: ["gr-test"])
 
     def replace_Popen(*_a: object, **_k: object):
         return child
@@ -255,7 +255,7 @@ def test_short_lived_duplicate_desktop_yields_to_manual_owner(
     ownership = iter((False, True))
     monkeypatch.setattr(common, "_desktop_owner_running", lambda: next(ownership))
     child = FakeServer(exit_code=0)
-    monkeypatch.setattr(common, "server_command", lambda: ["ar-test"])
+    monkeypatch.setattr(common, "server_command", lambda: ["gr-test"])
 
     def replace_Popen(*_a: object, **_k: object):
         return child
@@ -495,7 +495,7 @@ def test_exhausted_recheck_budget_does_not_spawn(
 def test_detached_streams_and_browser_preference_are_independent(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(common, "server_command", lambda: ["ar-test"])
+    monkeypatch.setattr(common, "server_command", lambda: ["gr-test"])
     observed = {}
 
     def popen(_command, **kwargs: object):
@@ -503,11 +503,11 @@ def test_detached_streams_and_browser_preference_are_independent(
         return FakeServer()
 
     monkeypatch.setattr(common.subprocess, "Popen", popen)
-    common._spawn_server({"AR_OPEN_BROWSER": "0"})
+    common._spawn_server({"GR_OPEN_BROWSER": "0"})
 
     env = observed["env"]
     assert isinstance(env, dict)
-    assert env["AR_OPEN_BROWSER"] == "0"
+    assert env["GR_OPEN_BROWSER"] == "0"
     assert observed["stdin"] is subprocess.DEVNULL
     assert observed["stdout"] not in (None, subprocess.DEVNULL)
     assert observed["stderr"] is subprocess.STDOUT
@@ -523,7 +523,7 @@ def test_early_startup_error_is_retained_and_reported(
         lambda: [
             sys.executable,
             "-c",
-            "import sys; print('AnyRoute startup: invalid test setting', "
+            "import sys; print('GravityRoute startup: invalid test setting', "
             "file=sys.stderr); raise SystemExit(7)",
         ],
     )
@@ -532,10 +532,10 @@ def test_early_startup_error_is_retained_and_reported(
 
     assert message is not None
     assert "exited with code 7" in message
-    assert "AnyRoute startup: invalid test setting" in message
+    assert "GravityRoute startup: invalid test setting" in message
     log_path = common.paths.server_log_path().with_name("startup.log")
     assert str(log_path) in message
-    assert "AnyRoute startup: invalid test setting" in log_path.read_text()
+    assert "GravityRoute startup: invalid test setting" in log_path.read_text()
 
 
 @pytest.mark.parametrize("failure", ["directory", "file"])
@@ -592,12 +592,12 @@ def test_startup_log_failure_does_not_block_or_reuse_stale_output(
         popen.side_effect = OSError("test executable failed")
     monkeypatch.setattr(common.subprocess, "Popen", popen)
 
-    message = common.ensure_proxy_available(URL, env={"AR_OPEN_BROWSER": "0"})
+    message = common.ensure_proxy_available(URL, env={"GR_OPEN_BROWSER": "0"})
 
     popen.assert_called_once()
     assert popen.call_args.kwargs["stdout"] is subprocess.DEVNULL
     assert popen.call_args.kwargs["stderr"] is subprocess.STDOUT
-    assert popen.call_args.kwargs["env"]["AR_OPEN_BROWSER"] == "0"
+    assert popen.call_args.kwargs["env"]["GR_OPEN_BROWSER"] == "0"
     warning = capsys.readouterr().err
     assert str(log_path) in warning
     assert "startup log access denied" in warning
@@ -761,7 +761,7 @@ def test_startup_budget_starts_after_the_lock_is_acquired(
 
 @pytest.mark.parametrize(
     "platform,command_name",
-    [("win32", "ar-desktop.exe"), ("darwin", "ar-desktop"), ("linux", "ar-server")],
+    [("win32", "gr-desktop.exe"), ("darwin", "gr-desktop"), ("linux", "gr-server")],
 )
 def test_server_command_selects_platform_owner(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, platform: str, command_name: str
@@ -818,7 +818,7 @@ def test_launcher_starts_the_server_then_runs_the_client(
     assert [command[-1] for command in launch_capture.commands] == ["--help"]
     health = [r for r in launch_capture.requests if r.full_url.endswith("/health")]
     assert len(health) >= 3
-    assert "Starting AnyRoute CC" in capsys.readouterr().err
+    assert "Starting GravityRoute" in capsys.readouterr().err
     assert server_startup_lock_path().exists()
 
 

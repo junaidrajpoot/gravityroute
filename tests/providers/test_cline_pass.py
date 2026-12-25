@@ -10,15 +10,15 @@ import pytest
 from openai import AsyncOpenAI
 from openai.types.chat import ChatCompletionChunk
 
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.config.provider_catalog import CLINE_DEFAULT_BASE
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.anthropic.sse import parse_sse_text
-from anyroute.core.history_replay import decode_replay
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.core.reasoning import ReasoningPolicy
-from anyroute.providers.model_listing import ModelListResponseError
-from anyroute.providers.openai_chat import OpenAIChatProvider
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.config.provider_catalog import CLINE_DEFAULT_BASE
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.anthropic.sse import parse_sse_text
+from gravityroute.core.history_replay import decode_replay
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.core.reasoning import ReasoningPolicy
+from gravityroute.providers.model_listing import ModelListResponseError
+from gravityroute.providers.openai_chat import OpenAIChatProvider
 from tests.provider_calls import provider_call
 from tests.providers.support import (
     REASONING_DEFAULT,
@@ -58,7 +58,7 @@ def _provider_with_transport(
         http_client=httpx2.AsyncClient(transport=transport),
     )
     with patch(
-        "anyroute.providers.openai_chat.client.AsyncOpenAI",
+        "gravityroute.providers.openai_chat.client.AsyncOpenAI",
         return_value=client,
     ):
         return profiled_provider(

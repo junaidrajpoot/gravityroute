@@ -16,16 +16,16 @@ easier before you get it.
 macOS (Terminal):
 
 ```bash
-mkdir -p ~/.claude/skills/html-game && cd ~/.claude/skills/html-game && B="https://raw.githubusercontent.com/junaidrajpoot/anyroute/main/examples" && curl -fsSLO "$B/html-game/SKILL.md" -O "$B/html-game/game.py" -O "$B/html-game/engine.html" -O "$B/video-maker/save.py"
+mkdir -p ~/.claude/skills/html-game && cd ~/.claude/skills/html-game && B="https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/examples" && curl -fsSLO "$B/html-game/SKILL.md" -O "$B/html-game/game.py" -O "$B/html-game/engine.html" -O "$B/video-maker/save.py"
 ```
 
 Windows: open **PowerShell** (not CMD) and paste this:
 
 ```powershell
-$B="https://raw.githubusercontent.com/junaidrajpoot/anyroute/main/examples"; mkdir "$HOME\.claude\skills\html-game" -Force; cd "$HOME\.claude\skills\html-game"; foreach ($f in "html-game/SKILL.md","html-game/game.py","html-game/engine.html","video-maker/save.py") { irm "$B/$f" -OutFile (Split-Path $f -Leaf) }
+$B="https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/examples"; mkdir "$HOME\.claude\skills\html-game" -Force; cd "$HOME\.claude\skills\html-game"; foreach ($f in "html-game/SKILL.md","html-game/game.py","html-game/engine.html","video-maker/save.py") { irm "$B/$f" -OutFile (Split-Path $f -Leaf) }
 ```
 
-You need Google Chrome or Microsoft Edge, and `uv`, which comes with AnyRoute CC.
+You need Google Chrome or Microsoft Edge, and `uv`, which comes with GravityRoute.
 
 ## 2. Make a game
 

@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from anyroute.core.json_types import load_json_value
-from anyroute.harnesses import (
+from gravityroute.core.json_types import load_json_value
+from gravityroute.harnesses import (
     claude_desktop_integration,
     claude_integration,
 )
-from anyroute.harnesses.integration_cleanup import (
+from gravityroute.harnesses.integration_cleanup import (
     IntegrationCleanupError,
     IntegrationPaths,
     disconnect_integrations,
@@ -53,7 +53,7 @@ def test_cleanup_disconnects_native_connections_and_preserves_unrelated_settings
         json.dumps(
             {
                 "agent_servers": {
-                    "Claude Code (AnyRoute)": {"env": {"AR_JETBRAINS_ACP": "1"}},
+                    "Claude Code (GravityRoute)": {"env": {"GR_JETBRAINS_ACP": "1"}},
                     "Other": {"command": "keep"},
                 }
             }
@@ -73,7 +73,7 @@ def test_cleanup_disconnects_native_connections_and_preserves_unrelated_settings
     }
     assert json.loads(mode.read_text()) == {"deploymentMode": "1p", "keep": True}
     assert not (
-        paths.desktop / f"configLibrary/{claude_desktop_integration.AR_ID}.json"
+        paths.desktop / f"configLibrary/{claude_desktop_integration.GR_ID}.json"
     ).exists()
     assert not paths.desktop_disconnect.exists()
     assert paths.env.exists()

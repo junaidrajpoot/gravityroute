@@ -6,13 +6,13 @@ import httpx2
 import pytest
 from openai import AsyncOpenAI
 
-from anyroute.application.model_metadata import ProviderModelInfo
-from anyroute.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
-from anyroute.config.provider_catalog import SCALEWAY_DEFAULT_BASE
-from anyroute.core.anthropic.models import MessagesRequest
-from anyroute.core.reasoning import ReasoningPolicy
-from anyroute.providers.model_listing import ModelListResponseError
-from anyroute.providers.openai_chat import OpenAIChatProvider
+from gravityroute.application.model_metadata import ProviderModelInfo
+from gravityroute.config.constants import ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS
+from gravityroute.config.provider_catalog import SCALEWAY_DEFAULT_BASE
+from gravityroute.core.anthropic.models import MessagesRequest
+from gravityroute.core.reasoning import ReasoningPolicy
+from gravityroute.providers.model_listing import ModelListResponseError
+from gravityroute.providers.openai_chat import OpenAIChatProvider
 from tests.providers.support import (
     REASONING_DEFAULT,
     REASONING_OFF,

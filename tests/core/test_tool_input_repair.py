@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from anyroute.core.json_types import JsonObject, load_json_value
-from anyroute.core.tool_input_repair import repair_tool_input
+from gravityroute.core.json_types import JsonObject, load_json_value
+from gravityroute.core.tool_input_repair import repair_tool_input
 
 QUESTION: JsonObject = {
     "question": 'Run "ffmpeg [x]" now?',

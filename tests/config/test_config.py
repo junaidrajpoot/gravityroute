@@ -9,13 +9,13 @@ from unittest.mock import patch
 import pytest
 from pydantic import SecretStr, ValidationError
 
-from anyroute.application.routing import ModelRouter
-from anyroute.config import loader
-from anyroute.config.constants import (
+from gravityroute.application.routing import ModelRouter
+from gravityroute.config import loader
+from gravityroute.config.constants import (
     DEFAULT_MODEL,
 )
-from anyroute.config.env_files import dotenv_values_from_file
-from anyroute.config.loader import (
+from gravityroute.config.env_files import dotenv_values_from_file
+from gravityroute.config.loader import (
     ConfigSource,
     ManagedConfigStore,
     clear_settings_cache,
@@ -23,19 +23,19 @@ from anyroute.config.loader import (
     get_settings,
     settings_from_env,
 )
-from anyroute.config.model_refs import (
+from gravityroute.config.model_refs import (
     ModelFallback,
     configured_chat_model_refs,
     normalize_retired_model_settings,
     parse_model_name,
     parse_provider_type,
 )
-from anyroute.config.paths import (
+from gravityroute.config.paths import (
     managed_env_path,
     server_log_path,
 )
-from anyroute.config.reasoning import ReasoningPreference
-from anyroute.config.settings import Settings, env_setting
+from gravityroute.config.reasoning import ReasoningPreference
+from gravityroute.config.settings import Settings, env_setting
 
 _SUPER_REF = "nvidia_nim/nvidia/nemotron-3-super-120b-a12b"
 _ULTRA_REF = "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b"
@@ -324,7 +324,7 @@ def test_settings_defaults_are_valid_and_nonempty() -> None:
     assert settings.http_connect_timeout == 30.0
     assert settings.enable_web_server_tools is True
     assert settings.proxy_auth_enabled is False
-    assert settings.proxy_auth_token == "anyroute"
+    assert settings.proxy_auth_token == "gravityroute"
     fields: list[tuple[str, object]] = list(settings)
     assert [
         name for name, value in fields if isinstance(value, str) and not value
@@ -364,7 +364,7 @@ def test_direct_settings_construction_performs_no_environment_io(
         ("MODEL", "deepseek/deepseek-chat", "deepseek/deepseek-chat"),
         ("PROVIDER_RATE_LIMIT", "20", 20),
         ("HTTP_READ_TIMEOUT", "600", 600.0),
-        ("AR_OPEN_BROWSER", "false", False),
+        ("GR_OPEN_BROWSER", "false", False),
         ("REASONING_POLICY", "off", ReasoningPreference.OFF),
         ("GROQ_API_KEY", " secret ", (SecretStr("secret"),)),
         ("OPENROUTER_PROXY", " http://proxy ", "http://proxy"),
@@ -408,7 +408,7 @@ def test_process_auth_token_cannot_override_retained_default(
 ) -> None:
     snapshot = compose_settings_snapshot({}, {"ANTHROPIC_AUTH_TOKEN": process_token})
 
-    assert snapshot.settings.proxy_auth_token == "anyroute"
+    assert snapshot.settings.proxy_auth_token == "gravityroute"
     assert snapshot.sources["ANTHROPIC_AUTH_TOKEN"] is ConfigSource.DEFAULT
 
 
@@ -461,7 +461,7 @@ def test_repair_invalid_managed_provider_proxies_removes_all_eligible_values() -
     managed = _write_managed_config(
         "\n".join(
             (
-                "AR_CONFIG_SCHEMA=3",
+                "GR_CONFIG_SCHEMA=3",
                 "MODEL=nvidia_nim/test-model",
                 "OPENROUTER_PROXY=http://proxy.example:notaport",
                 "GROQ_PROXY=https://proxy.example:8443",
@@ -487,7 +487,7 @@ def test_repair_invalid_managed_provider_proxies_removes_all_eligible_values() -
 def test_repair_valid_managed_provider_proxy_leaves_file_unchanged() -> None:
     managed = _write_managed_config(
         "# Keep this exact text on a no-op.\n"
-        "AR_CONFIG_SCHEMA=3\n"
+        "GR_CONFIG_SCHEMA=3\n"
         "OPENAI_PROXY=https://proxy.example:8443\n"
     )
     baseline = managed.read_bytes()
@@ -509,7 +509,7 @@ def test_repair_preserves_process_owned_managed_proxy(
 ) -> None:
     invalid_openai = "invalid://managed-proxy"
     managed = _write_managed_config(
-        "AR_CONFIG_SCHEMA=3\n"
+        "GR_CONFIG_SCHEMA=3\n"
         f"OPENAI_PROXY={invalid_openai}\n"
         "OPENROUTER_PROXY=invalid://unshadowed\n"
     )
@@ -528,7 +528,7 @@ def test_repair_preserves_process_owned_managed_proxy(
 
 def test_repair_propagates_atomic_write_failure_without_changing_source() -> None:
     managed = _write_managed_config(
-        "AR_CONFIG_SCHEMA=3\nOPENAI_PROXY=invalid://managed-proxy\n"
+        "GR_CONFIG_SCHEMA=3\nOPENAI_PROXY=invalid://managed-proxy\n"
     )
     baseline = managed.read_bytes()
 
@@ -547,7 +547,7 @@ def test_repair_propagates_atomic_write_failure_without_changing_source() -> Non
 
 def test_repair_is_idempotent_and_writes_only_once() -> None:
     managed = _write_managed_config(
-        "AR_CONFIG_SCHEMA=3\nOPENAI_PROXY=invalid://managed-proxy\n"
+        "GR_CONFIG_SCHEMA=3\nOPENAI_PROXY=invalid://managed-proxy\n"
     )
 
     with patch.object(
@@ -566,7 +566,7 @@ def test_repair_is_idempotent_and_writes_only_once() -> None:
 
 
 def test_repair_propagates_malformed_managed_config() -> None:
-    managed = _write_managed_config('AR_CONFIG_SCHEMA=3\nOPENAI_PROXY="unterminated\n')
+    managed = _write_managed_config('GR_CONFIG_SCHEMA=3\nOPENAI_PROXY="unterminated\n')
     baseline = managed.read_bytes()
 
     with pytest.raises(ValueError, match="Could not parse configuration file"):
@@ -579,7 +579,7 @@ def test_repair_propagates_config_lock_timeout(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     managed = _write_managed_config(
-        "AR_CONFIG_SCHEMA=3\nOPENAI_PROXY=invalid://managed-proxy\n"
+        "GR_CONFIG_SCHEMA=3\nOPENAI_PROXY=invalid://managed-proxy\n"
     )
     baseline = managed.read_bytes()
 
@@ -719,13 +719,13 @@ def test_model_ref_parsing(model_ref: str, provider: str, model: str) -> None:
     assert parse_model_name(model_ref) == model
 
 
-def test_paths_are_owned_by_ar_home(
+def test_paths_are_owned_by_gr_home(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
 
-    assert server_log_path() == tmp_path / ".anyroute" / "logs" / "server.log"
+    assert server_log_path() == tmp_path / ".gravityroute" / "logs" / "server.log"
 
 
 @pytest.mark.parametrize("operation", ("assign", "delete"))
@@ -764,7 +764,7 @@ def test_settings_validated_replacement_preserves_original(
     ).settings
     replacement = Settings.model_validate(original.model_dump() | {"port": 8281})
 
-    assert original.port == 8462
+    assert original.port == 8463
     assert replacement.port == 8281
     assert replacement.providers == original.providers
     assert replacement.model_fallbacks == original.model_fallbacks

@@ -12,7 +12,7 @@ from typing import TypedDict
 
 import pytest
 
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.json_types import JsonObject
 from tests.wire_payload import object_payload, string_payload
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -37,7 +37,7 @@ def installed_desktop(
 ) -> Iterator[InstalledDesktop]:
     if sys.platform != "darwin":
         pytest.skip("requires a macOS GUI session")
-    root = tmp_path_factory.mktemp("AnyRoute's 日本語 desktop")
+    root = tmp_path_factory.mktemp("GravityRoute's 日本語 desktop")
     home = root / "home"
     home.mkdir()
     env = os.environ | {"HOME": str(home)}
@@ -114,31 +114,31 @@ def installed_desktop(
             ).strip()
         )
         for source, target in (
-            ("identity_probe.py", "ar_identity_probe.py"),
-            ("lifecycle_probe.py", "ar_native_probe.py"),
+            ("identity_probe.py", "gr_identity_probe.py"),
+            ("lifecycle_probe.py", "gr_native_probe.py"),
         ):
             shutil.copyfile(Path(__file__).with_name(source), packages / target)
-        (packages / "zzz_ar_native_probe.pth").write_text(
-            "import ar_native_probe; ar_native_probe.install()\n"
+        (packages / "zzz_gr_native_probe.pth").write_text(
+            "import gr_native_probe; gr_native_probe.install()\n"
         )
 
     venv = root / "installed venv"
     python = venv / "bin/python"
     create_venv(venv)
     subprocess.run(
-        [str(venv / "bin/ar-desktop"), "--install-macos-app"],
+        [str(venv / "bin/gr-desktop"), "--install-macos-app"],
         env=env,
         check=True,
         timeout=30,
     )
-    app = home / "Applications/AnyRoute CC.app"
+    app = home / "Applications/GravityRoute.app"
     with (app / "Contents/Resources/runtime.plist").open("rb") as stream:
         runtime: dict[str, object] = plistlib.load(stream)
     # Launch Services receives explicit private settings; no launchd-wide changes.
     launch_env = {
         "HOME": str(home),
         "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-        "AR_OPEN_BROWSER": "false",
+        "GR_OPEN_BROWSER": "false",
         "HOST": "127.0.0.1",
         "XDG_CONFIG_HOME": str(home / ".config"),
         "XDG_CACHE_HOME": str(home / ".cache"),

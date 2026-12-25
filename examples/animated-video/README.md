@@ -15,20 +15,20 @@ model you use in Claude Code.
 macOS (Terminal):
 
 ```bash
-mkdir -p ~/.claude/skills/animated-video && cd ~/.claude/skills/animated-video && B="https://raw.githubusercontent.com/junaidrajpoot/anyroute/main/examples" && curl -fsSLO "$B/animated-video/SKILL.md" -O "$B/animated-video/animate.py" -O "$B/narrated-video/narrate.py" -O "$B/video-maker/index.html" -O "$B/video-maker/save.py"
+mkdir -p ~/.claude/skills/animated-video && cd ~/.claude/skills/animated-video && B="https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/examples" && curl -fsSLO "$B/animated-video/SKILL.md" -O "$B/animated-video/animate.py" -O "$B/narrated-video/narrate.py" -O "$B/video-maker/index.html" -O "$B/video-maker/save.py"
 ```
 
 Windows: open **PowerShell** (not CMD) and paste this:
 
 ```powershell
-$B="https://raw.githubusercontent.com/junaidrajpoot/anyroute/main/examples"; mkdir "$HOME\.claude\skills\animated-video" -Force; cd "$HOME\.claude\skills\animated-video"; foreach ($f in "animated-video/SKILL.md","animated-video/animate.py","narrated-video/narrate.py","video-maker/index.html","video-maker/save.py") { irm "$B/$f" -OutFile (Split-Path $f -Leaf) }
+$B="https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/examples"; mkdir "$HOME\.claude\skills\animated-video" -Force; cd "$HOME\.claude\skills\animated-video"; foreach ($f in "animated-video/SKILL.md","animated-video/animate.py","narrated-video/narrate.py","video-maker/index.html","video-maker/save.py") { irm "$B/$f" -OutFile (Split-Path $f -Leaf) }
 ```
 
 It then works in every folder. The first video with a voice downloads the voice, about
 142 MB, one time only. If you already use [/narrated-video](../narrated-video/README.md),
 you have it.
 
-You need Google Chrome or Microsoft Edge, and `uv`, which comes with AnyRoute CC. A
+You need Google Chrome or Microsoft Edge, and `uv`, which comes with GravityRoute. A
 Mac needs an Apple chip and macOS 14 or later.
 
 ## 2. Make a video

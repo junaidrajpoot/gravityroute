@@ -6,14 +6,14 @@ from typing import Any, cast
 
 import pytest
 
-from anyroute.core.chat_completions.request import (
+from gravityroute.core.chat_completions.request import (
     ChatConversionError,
     ChatRequest,
     chat_messages_body,
     chat_responses_body,
 )
-from anyroute.core.gemini.native_request import chat_to_gemini
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.gemini.native_request import chat_to_gemini
+from gravityroute.core.json_types import JsonObject
 from tests.wire_payload import object_array
 
 

@@ -8,16 +8,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from anyroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
-from anyroute.providers import admission
-from anyroute.providers.admission import (
+from gravityroute.config.constants import PROVIDER_MAX_ATTEMPTS_DEFAULT
+from gravityroute.providers import admission
+from gravityroute.providers.admission import (
     ProviderAdmissionController,
     ProviderOperationKind,
 )
-from anyroute.providers.admission_policy import ProviderAdmissionLimits
-from anyroute.providers.admission_registry import ProviderAdmissionRegistry
-from anyroute.providers.http import ProviderAttemptScope
-from anyroute.providers.recovery_errors import ProviderRecoveryExhausted
+from gravityroute.providers.admission_policy import ProviderAdmissionLimits
+from gravityroute.providers.admission_registry import ProviderAdmissionRegistry
+from gravityroute.providers.http import ProviderAttemptScope
+from gravityroute.providers.recovery_errors import ProviderRecoveryExhausted
 from tests.providers.test_provider_admission import _controller, _open, _status_error
 
 

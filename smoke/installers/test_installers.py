@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.json_types import JsonObject
 from tests.wire_payload import object_payload, string_payload
 
 PROJECT: JsonObject = tomllib.loads(
@@ -29,15 +29,15 @@ UV_NEWER = ".".join(
     [*UV_MINIMUM.split(".")[:2], str(int(UV_MINIMUM.split(".")[2]) + 1)]
 )
 RELEASE_VERSION = "2.0.0"
-METADATA_URL = f"https://raw.githubusercontent.com/junaidrajpoot/anyroute/v{RELEASE_VERSION}/pyproject.toml"
+METADATA_URL = f"https://raw.githubusercontent.com/junaidrajpoot/gravityroute/v{RELEASE_VERSION}/pyproject.toml"
 
-AR_COMMANDS = (
-    "ar-desktop",
-    "ar-server",
-    "ar-claude",
-    "ar-doctor",
-    "ar-update",
-    "anyroute",
+GR_COMMANDS = (
+    "gr-desktop",
+    "gr-server",
+    "gr-claude",
+    "gr-doctor",
+    "gr-update",
+    "gravityroute",
 )
 
 CODING_AGENTS = ("claude",)
@@ -106,13 +106,13 @@ def test_invalid_toolchain_stops_before_installer_changes(
     result = release_harness.run()
     assert result.returncode != 0
     assert release_harness.calls() == [f"download:{METADATA_URL}"]
-    assert not (release_harness.root / "home/.anyroute/logs").exists()
+    assert not (release_harness.root / "home/.gravityroute/logs").exists()
 
 
 def test_missing_release_pin_rejects_handoff_before_download(
     release_harness: InstallerHarness,
 ):
-    release_harness.env.pop("AR_INSTALL_VERSION")
+    release_harness.env.pop("GR_INSTALL_VERSION")
     result = release_harness.run()
     assert result.returncode != 0
     assert "handoff" in result.stdout + result.stderr
@@ -125,70 +125,70 @@ def test_toolchain_download_failure_stops_before_changes(
     result = release_harness.run(fail_step="toolchain-download")
     assert result.returncode != 0
     assert release_harness.calls() == [f"download:{METADATA_URL}"]
-    assert not (release_harness.root / "home/.anyroute/logs").exists()
+    assert not (release_harness.root / "home/.gravityroute/logs").exists()
 
 
-def test_install_sh_pins_selected_ar_release(posix_harness: PosixHarness):
-    posix_harness.env["AR_INSTALL_VERSION"] = "2.0.0"
+def test_install_sh_pins_selected_gr_release(posix_harness: PosixHarness):
+    posix_harness.env["GR_INSTALL_VERSION"] = "2.0.0"
     posix_harness.add_uv(UV_MINIMUM)
     result = posix_harness.run_functions(
-        "validate_args\ninstall_anyroute\ninstaller_path=''\nprint_installer_retry"
+        "validate_args\ninstall_gravityroute\ninstaller_path=''\nprint_installer_retry"
     )
     assert result.returncode == 0, result.stdout + result.stderr
-    spec = "/v2.0.0/anyroute-2.0.0-py3-none-any.whl"
+    spec = "/v2.0.0/gravityroute-2.0.0-py3-none-any.whl"
     assert any(call.endswith(spec) for call in posix_harness.calls())
     assert "/v2.0.0/scripts/install.sh" in result.stdout
-    assert "AR_INSTALL_VERSION=" in result.stdout
+    assert "GR_INSTALL_VERSION=" in result.stdout
 
 
-def test_install_ps1_pins_selected_ar_release(powershell_harness: PowerShellHarness):
-    powershell_harness.env["AR_INSTALL_VERSION"] = "2.0.0"
+def test_install_ps1_pins_selected_gr_release(powershell_harness: PowerShellHarness):
+    powershell_harness.env["GR_INSTALL_VERSION"] = "2.0.0"
     powershell_harness.add_uv(UV_MINIMUM)
     result = powershell_harness.run_functions(
         "Install-FreeClaudeCode\n$script:InstallerPath = ''\nWrite-Output (Get-InstallerRetryCommand)"
     )
     assert result.returncode == 0, result.stdout + result.stderr
-    spec = "/v2.0.0/anyroute-2.0.0-py3-none-any.whl"
+    spec = "/v2.0.0/gravityroute-2.0.0-py3-none-any.whl"
     assert any(call.endswith(spec) for call in powershell_harness.calls())
     assert "/v2.0.0/scripts/install.ps1" in result.stdout
-    assert "$env:AR_INSTALL_VERSION = '2.0.0'" in result.stdout
+    assert "$env:GR_INSTALL_VERSION = '2.0.0'" in result.stdout
 
 
-AR_UPDATE_DECISIONS = [
+GR_UPDATE_DECISIONS = [
     pytest.param(None, True, "", id="not-installed"),
     pytest.param(
-        "1.2.2", True, "AnyRoute update available: 1.2.2 -> 1.2.3.", id="older"
+        "1.2.2", True, "GravityRoute update available: 1.2.2 -> 1.2.3.", id="older"
     ),
     pytest.param(
         "1.2.3.dev4+gabc",
         True,
-        "AnyRoute update available: 1.2.3.dev4+gabc -> 1.2.3.",
+        "GravityRoute update available: 1.2.3.dev4+gabc -> 1.2.3.",
         id="dev-build",
     ),
     pytest.param(
         "1.2.3rc1",
         True,
-        "AnyRoute update available: 1.2.3rc1 -> 1.2.3.",
+        "GravityRoute update available: 1.2.3rc1 -> 1.2.3.",
         id="pre-release",
     ),
     pytest.param("not-a-version", True, "", id="unparseable"),
-    pytest.param("1.2.3", False, "AnyRoute 1.2.3 is already up to date.", id="current"),
+    pytest.param("1.2.3", False, "GravityRoute 1.2.3 is already up to date.", id="current"),
     pytest.param(
         "1.10.0",
         False,
-        "AnyRoute 1.10.0 is newer than the published version 1.2.3. No update needed.",
+        "GravityRoute 1.10.0 is newer than the published version 1.2.3. No update needed.",
         id="newer",
     ),
     pytest.param(
         "1.2.3+local",
         False,
-        "AnyRoute 1.2.3+local is newer than the published version 1.2.3. No update needed.",
+        "GravityRoute 1.2.3+local is newer than the published version 1.2.3. No update needed.",
         id="local-build",
     ),
     pytest.param(
         "1.2.3.post1",
         False,
-        "AnyRoute 1.2.3.post1 is newer than the published version 1.2.3. No update needed.",
+        "GravityRoute 1.2.3.post1 is newer than the published version 1.2.3. No update needed.",
         id="post-release",
     ),
 ]
@@ -203,12 +203,12 @@ def _assert_update_decision(
     if message:
         assert message in result.stdout, output
     else:
-        assert "AnyRoute " not in result.stdout, output
+        assert "GravityRoute " not in result.stdout, output
     assert "path-changed" not in result.stdout, output
 
 
-@pytest.mark.parametrize(("installed", "needed", "message"), AR_UPDATE_DECISIONS)
-def test_install_sh_update_compares_installed_ar_with_selected_release(
+@pytest.mark.parametrize(("installed", "needed", "message"), GR_UPDATE_DECISIONS)
+def test_install_sh_update_compares_installed_gr_with_selected_release(
     posix_harness: PosixHarness, installed: str | None, needed: bool, message: str
 ):
     if installed is not None:
@@ -219,19 +219,19 @@ def test_install_sh_update_compares_installed_ar_with_selected_release(
             uv_bin / "uv",
             f"""#!/bin/sh
 [ "$*" = "tool list" ] || exit 35
-printf 'other-tool v9.9.9\\n- other\\nanyroute v{installed}\\n- ar-server\\n'
+printf 'other-tool v9.9.9\\n- other\\ngravityroute v{installed}\\n- gr-server\\n'
 """,
         )
     result = posix_harness.run_functions(
-        "ar_install_version=1.2.3\nbefore=$PATH\n"
-        "if ar_update_is_needed; then echo decision:install; else echo decision:skip; fi\n"
+        "gr_install_version=1.2.3\nbefore=$PATH\n"
+        "if gr_update_is_needed; then echo decision:install; else echo decision:skip; fi\n"
         '[ "$PATH" = "$before" ] || echo path-changed'
     )
     _assert_update_decision(result, needed, message)
 
 
-@pytest.mark.parametrize(("installed", "needed", "message"), AR_UPDATE_DECISIONS)
-def test_install_ps1_update_compares_installed_ar_with_selected_release(
+@pytest.mark.parametrize(("installed", "needed", "message"), GR_UPDATE_DECISIONS)
+def test_install_ps1_update_compares_installed_gr_with_selected_release(
     powershell_harness: PowerShellHarness,
     installed: str | None,
     needed: bool,
@@ -246,7 +246,7 @@ def test_install_ps1_update_compares_installed_ar_with_selected_release(
             f"""@echo off
 if not "%~1 %~2"=="tool list" exit /b 35
 echo other-tool v9.9.9
-echo anyroute v{installed}
+echo gravityroute v{installed}
 exit /b 0
 """,
         )
@@ -271,15 +271,15 @@ exit /b 0
         "2.0.0/../main",
     ],
 )
-def test_install_sh_rejects_invalid_ar_release_before_changes(
+def test_install_sh_rejects_invalid_gr_release_before_changes(
     posix_harness: PosixHarness, version: str
 ):
-    posix_harness.env["AR_INSTALL_VERSION"] = version
+    posix_harness.env["GR_INSTALL_VERSION"] = version
     result = posix_harness.run("--dry-run")
     assert result.returncode != 0
-    assert "AR_INSTALL_VERSION" in result.stderr
+    assert "GR_INSTALL_VERSION" in result.stderr
     assert posix_harness.calls() == []
-    assert not (Path(posix_harness.env["HOME"]) / ".anyroute/logs").exists()
+    assert not (Path(posix_harness.env["HOME"]) / ".gravityroute/logs").exists()
 
 
 @pytest.mark.parametrize(
@@ -294,15 +294,15 @@ def test_install_sh_rejects_invalid_ar_release_before_changes(
         "2.0.0/../main",
     ],
 )
-def test_install_ps1_rejects_invalid_ar_release_before_changes(
+def test_install_ps1_rejects_invalid_gr_release_before_changes(
     powershell_harness: PowerShellHarness, version: str
 ):
-    powershell_harness.env["AR_INSTALL_VERSION"] = version
+    powershell_harness.env["GR_INSTALL_VERSION"] = version
     result = powershell_harness.run("-DryRun")
     assert result.returncode != 0
-    assert "AR_INSTALL_VERSION" in result.stderr
+    assert "GR_INSTALL_VERSION" in result.stderr
     assert powershell_harness.calls() == []
-    assert not (Path(powershell_harness.env["USERPROFILE"]) / ".anyroute/logs").exists()
+    assert not (Path(powershell_harness.env["USERPROFILE"]) / ".gravityroute/logs").exists()
 
 
 def test_install_ps1_bundle_dry_run_includes_headroom(
@@ -312,7 +312,7 @@ def test_install_ps1_bundle_dry_run_includes_headroom(
     assert result.returncode == 0, result.stderr
     assert "headroom-ai[mcp]==0.40.0" in result.stdout
     assert "mcp install --agent claude" in result.stdout
-    assert "_ar-configure-headroom" not in result.stdout
+    assert "_gr-configure-headroom" not in result.stdout
     assert not any("headroom-ai" in call for call in powershell_harness.calls())
 
 
@@ -321,7 +321,7 @@ def test_install_sh_bundle_dry_run_includes_headroom(posix_harness: PosixHarness
     assert result.returncode == 0, result.stderr
     assert "headroom-ai[mcp]==0.40.0" in result.stdout
     assert "mcp install --agent claude" in result.stdout
-    assert "_ar-configure-headroom" not in result.stdout
+    assert "_gr-configure-headroom" not in result.stdout
     assert not any("headroom-ai" in call for call in posix_harness.calls())
 
 
@@ -368,7 +368,7 @@ def _assert_headroom_bundle_workflow(
     assert (
         calls.index("headroom:--version") < calls.index(rtk[0]) < calls.index(setup[0])
     )
-    assert not any("_ar-configure-headroom" in call for call in calls)
+    assert not any("_gr-configure-headroom" in call for call in calls)
 
 
 @pytest.mark.parametrize(
@@ -442,9 +442,9 @@ def _repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
-def _assert_uv_ready_without_ar_install(calls: list[str]) -> None:
+def _assert_uv_ready_without_gr_install(calls: list[str]) -> None:
     assert "uv:--version" in calls
-    assert not any("--refresh-package anyroute" in call for call in calls)
+    assert not any("--refresh-package gravityroute" in call for call in calls)
 
 
 def _write_executable(path: Path, text: str) -> None:
@@ -490,8 +490,8 @@ def _posix_uv_command(version: str) -> str:
 echo "uv:$*" >> "$CALL_LOG"
 tool_bin=${{UV_TOOL_BIN_DIR:-$FAKE_TOOL_BIN}}
 if [ "${{1:-}}" = "--version" ]; then
-    if [ "${{AR_RUNNING_PHASE:-}}" = "late" ]; then
-        : > "$AR_PROCESS_MARKER"
+    if [ "${{GR_RUNNING_PHASE:-}}" = "late" ]; then
+        : > "$GR_PROCESS_MARKER"
     fi
     if [ "$FAIL_STEP" = "uv-verify" ]; then
         exit 32
@@ -517,16 +517,16 @@ if [ "${{1:-}}" = "tool" ] && [ "${{2:-}}" = "install" ]; then
             exit 0
             ;;
     esac
-    if [ "$FAIL_STEP" = "ar-install" ]; then
+    if [ "$FAIL_STEP" = "gr-install" ]; then
         exit 33
     fi
     mkdir -p "$tool_bin"
-    cp "$FAKE_FIXTURES/ar-command.sh" "$tool_bin/ar-server"
-    cp "$FAKE_FIXTURES/ar-command.sh" "$tool_bin/ar-desktop"
-    cp "$FAKE_FIXTURES/ar-command.sh" "$tool_bin/ar-doctor"
-    cp "$FAKE_FIXTURES/ar-command.sh" "$tool_bin/ar-update"
-    if [ "$FAIL_STEP" != "ar-missing" ]; then
-        cp "$FAKE_FIXTURES/ar-command.sh" "$tool_bin/ar-claude"
+    cp "$FAKE_FIXTURES/gr-command.sh" "$tool_bin/gr-server"
+    cp "$FAKE_FIXTURES/gr-command.sh" "$tool_bin/gr-desktop"
+    cp "$FAKE_FIXTURES/gr-command.sh" "$tool_bin/gr-doctor"
+    cp "$FAKE_FIXTURES/gr-command.sh" "$tool_bin/gr-update"
+    if [ "$FAIL_STEP" != "gr-missing" ]; then
+        cp "$FAKE_FIXTURES/gr-command.sh" "$tool_bin/gr-claude"
     fi
     chmod +x "$tool_bin"/ar-*
     exit 0
@@ -599,7 +599,7 @@ exit 76
         _write_executable(
             fallback_bin / "ps",
             """#!/bin/sh
-printf '%s\n' "$AR_PS_OUTPUT"
+printf '%s\n' "$GR_PS_OUTPUT"
 """,
         )
         awk = shutil.which("awk", path=self.env["PATH"])
@@ -607,7 +607,7 @@ printf '%s\n' "$AR_PS_OUTPUT"
             pytest.skip("awk is required for the POSIX process fallback scenario")
         # macOS kills copied system binaries whose code signature path changed.
         (fallback_bin / "awk").symlink_to(awk)
-        self.env["AR_PS_OUTPUT"] = process_line
+        self.env["GR_PS_OUTPUT"] = process_line
         self.env["PATH"] = str(fallback_bin)
 
     def run(self, *args: str, fail_step: str = "") -> subprocess.CompletedProcess[str]:
@@ -639,13 +639,13 @@ printf '%s\n' "$AR_PS_OUTPUT"
         installer.write_text(source, encoding="utf-8")
         env = self.env | {
             "FAIL_STEP": fail_step,
-            "AR_INSTALLER": str(installer),
+            "GR_INSTALLER": str(installer),
         }
         command = [
             "/bin/sh",
             "-c",
-            'cat "$AR_INSTALLER" | /bin/sh -s -- "$@"',
-            "ar-installer",
+            'cat "$GR_INSTALLER" | /bin/sh -s -- "$@"',
+            "gr-installer",
             *args,
         ]
         return subprocess.run(
@@ -711,12 +711,12 @@ def posix_harness(tmp_path: Path) -> PosixHarness:
     _write_executable(
         bin_dir / "pgrep",
         """#!/bin/sh
-[ -n "${AR_RUNNING_COMMAND:-}" ] || exit 1
-if [ "${AR_RUNNING_PHASE:-early}" != "early" ] && [ ! -e "$AR_PROCESS_MARKER" ]; then
+[ -n "${GR_RUNNING_COMMAND:-}" ] || exit 1
+if [ "${GR_RUNNING_PHASE:-early}" != "early" ] && [ ! -e "$GR_PROCESS_MARKER" ]; then
     exit 1
 fi
 case "$*" in
-    "-x $AR_RUNNING_COMMAND"|"-f (^|/)$AR_RUNNING_COMMAND([[:space:]]|$)") printf '4242\n'; exit 0 ;;
+    "-x $GR_RUNNING_COMMAND"|"-f (^|/)$GR_RUNNING_COMMAND([[:space:]]|$)") printf '4242\n'; exit 0 ;;
     *) exit 1 ;;
 esac
 """,
@@ -725,7 +725,7 @@ esac
         bin_dir / "getent",
         """#!/bin/sh
 [ "${1:-}" = "passwd" ] || exit 61
-printf 'ar-test:x:1000:1000::%s:/bin/sh\n' "$FAKE_INFERRED_HOME"
+printf 'gr-test:x:1000:1000::%s:/bin/sh\n' "$FAKE_INFERRED_HOME"
 """,
     )
     _write_executable(
@@ -746,7 +746,7 @@ while [ "$#" -gt 0 ]; do
     shift
 done
 echo "download:$url" >> "$CALL_LOG"
-if [ "$url" = "https://raw.githubusercontent.com/junaidrajpoot/anyroute/v${AR_INSTALL_VERSION}/pyproject.toml" ]; then
+if [ "$url" = "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/v${GR_INSTALL_VERSION}/pyproject.toml" ]; then
     [ "$FAIL_STEP" != "toolchain-download" ] || exit 41
     cat "$FAKE_FIXTURES/pyproject.toml"
     exit 0
@@ -829,18 +829,18 @@ chmod +x "$uv_bin/uv"
     _write_executable(fixtures / "uv-command.sh", _posix_uv_command(UV_MINIMUM))
     _write_executable(fixtures / "headroom-command.sh", _posix_command("headroom"))
     _write_executable(
-        fixtures / "ar-command.sh",
+        fixtures / "gr-command.sh",
         """#!/bin/sh
 name=${0##*/}
 echo "$name:$*" >> "$CALL_LOG"
-if [ "$FAIL_STEP" = "ar-verify" ]; then
+if [ "$FAIL_STEP" = "gr-verify" ]; then
     exit 36
 fi
-if [ "$name" = "ar-desktop" ] && [ "${1:-}" = "--install-macos-app" ]; then
+if [ "$name" = "gr-desktop" ] && [ "${1:-}" = "--install-macos-app" ]; then
     [ "$FAIL_STEP" = "macos-app-setup" ] && exit 37
 fi
-if [ "$name" = "ar-server" ] && [ "${1:-}" = "--version" ]; then
-    echo "anyroute 3.5.18"
+if [ "$name" = "gr-server" ] && [ "${1:-}" = "--version" ]; then
+    echo "gravityroute 3.5.18"
 fi
 """,
     )
@@ -876,15 +876,15 @@ printf '%s  %s\n' "$checksum" "$1"
             "HOME": str(home),
             "CALL_LOG": str(log),
             "FAKE_FIXTURES": str(fixtures),
-            "AR_INSTALL_VERSION": RELEASE_VERSION,
-            "_AR_INSTALLER_RELEASE": RELEASE_VERSION,
+            "GR_INSTALL_VERSION": RELEASE_VERSION,
+            "_GR_INSTALLER_RELEASE": RELEASE_VERSION,
             "FAKE_TOOL_BIN": str(tool_bin),
             "FAKE_INFERRED_HOME": str(home),
-            "AR_PROCESS_MARKER": str(tmp_path / "ar-process-ready"),
-            "AR_RUNNING_COMMAND": "",
-            "AR_RUNNING_PHASE": "early",
+            "GR_PROCESS_MARKER": str(tmp_path / "gr-process-ready"),
+            "GR_RUNNING_COMMAND": "",
+            "GR_RUNNING_PHASE": "early",
             "FAKE_UNAME": "Linux",
-            "USER": "ar-test",
+            "USER": "gr-test",
             "CLAUDE_CONFIG_DIR": "",
             "FAIL_STEP": "",
         }
@@ -915,16 +915,16 @@ def test_install_sh_fresh_install_is_verified(posix_harness: PosixHarness) -> No
     result = posix_harness.run()
 
     assert result.returncode == 0, result.stderr
-    assert "AnyRoute CC is installed and verified." in result.stdout
-    assert "Run Claude Code with: ar-claude" in result.stdout
+    assert "GravityRoute is installed and verified." in result.stdout
+    assert "Run Claude Code with: gr-claude" in result.stdout
     calls = posix_harness.calls()
     assert calls.index("uv-install") < calls.index("uv:--version")
     assert calls.index("uv:--version") < calls.index("claude-install")
     assert calls.index("claude-install") < calls.index("claude:--version")
     assert any(
         call.startswith(
-            "uv:tool install --refresh-package anyroute "
-            f"--python {PYTHON_VERSION} anyroute @ "
+            "uv:tool install --refresh-package gravityroute "
+            f"--python {PYTHON_VERSION} gravityroute @ "
         )
         for call in calls
     )
@@ -932,7 +932,7 @@ def test_install_sh_fresh_install_is_verified(posix_harness: PosixHarness) -> No
     assert calls[-3:] == [
         "uv:tool update-shell",
         "uv:tool dir --bin",
-        "ar-server:--version",
+        "gr-server:--version",
     ]
 
 
@@ -945,14 +945,14 @@ def test_install_sh_asks_whether_to_install_missing_claude(
     result = posix_harness.run_interactive(answers)
 
     assert result.returncode == 0, result.stdout
-    assert "Install Claude Code for ar-claude? [Y/n]" in result.stdout
+    assert "Install Claude Code for gr-claude? [Y/n]" in result.stdout
     assert "Enable RTK + Headroom token optimization for Claude Code?" in result.stdout
     calls = posix_harness.calls()
     assert ("claude-install" in calls) is installs_claude
-    assert ("Run Claude Code with: ar-claude" in result.stdout) is installs_claude
+    assert ("Run Claude Code with: gr-claude" in result.stdout) is installs_claude
     if not installs_claude:
         assert "Skipping Claude Code" in result.stdout
-    assert "ar-server:--version" in calls
+    assert "gr-server:--version" in calls
 
 
 @pytest.mark.parametrize("rtk", (False, True, None))
@@ -969,7 +969,7 @@ def test_install_sh_verifies_installed_claude_without_asking(
 
     assert result.returncode == 0, result.stdout
     assert "Claude Code already installed; will verify." in result.stdout
-    assert "Install Claude Code for ar-claude?" not in result.stdout
+    assert "Install Claude Code for gr-claude?" not in result.stdout
     assert ("Enable RTK + Headroom token optimization" in result.stdout) is (
         rtk is not True
     )
@@ -1040,7 +1040,7 @@ def test_install_sh_rejects_conflicting_rtk_command(
     assert result.returncode != 0
     assert "not a compatible Rust Token Killer installation" in result.stderr
     assert not any("rtk-ai/rtk" in call for call in posix_harness.calls())
-    assert "ar-server:--version" in posix_harness.calls()
+    assert "gr-server:--version" in posix_harness.calls()
     assert re.search(r"failed.*RTK configuration", result.stdout, re.IGNORECASE)
 
 
@@ -1061,8 +1061,8 @@ def test_install_sh_stops_when_rtk_setup_fails(
     result = posix_harness.run("--rtk-headroom", fail_step=failure)
 
     assert result.returncode != 0
-    assert "AnyRoute CC is installed and verified." in result.stdout
-    assert "ar-server:--version" in posix_harness.calls()
+    assert "GravityRoute is installed and verified." in result.stdout
+    assert "gr-server:--version" in posix_harness.calls()
     assert re.search(r"failed.*RTK configuration", result.stdout, re.IGNORECASE)
 
 
@@ -1074,11 +1074,11 @@ def test_install_sh_delegates_macos_bundle_to_installed_helper(
     result = posix_harness.run()
     assert result.returncode == 0, result.stderr
     calls = posix_harness.calls()
-    assert calls.count("ar-desktop:--install-macos-app") == 1
-    assert calls.index("ar-server:--version") < calls.index(
-        "ar-desktop:--install-macos-app"
+    assert calls.count("gr-desktop:--install-macos-app") == 1
+    assert calls.index("gr-server:--version") < calls.index(
+        "gr-desktop:--install-macos-app"
     )
-    install = next(call for call in calls if "--refresh-package anyroute" in call)
+    install = next(call for call in calls if "--refresh-package gravityroute" in call)
     assert "--managed-python" in install and "+gil" in install
 
 
@@ -1103,10 +1103,10 @@ def test_install_sh_macos_python_selection_overrides_only_its_preference(
             1,
         ),
     )
-    result = posix_harness.run_functions("install_anyroute")
+    result = posix_harness.run_functions("install_gravityroute")
     assert result.returncode == 0, result.stderr
     calls = posix_harness.calls()
-    install = next(call for call in calls if "--refresh-package anyroute" in call)
+    install = next(call for call in calls if "--refresh-package gravityroute" in call)
     expected = []
     if system == "Darwin":
         expected.append(
@@ -1120,12 +1120,12 @@ def test_install_sh_macos_python_selection_overrides_only_its_preference(
     assert ("+gil" in install) == (system == "Darwin")
 
 
-def test_install_sh_stops_before_ar_when_macos_python_install_fails(
+def test_install_sh_stops_before_gr_when_macos_python_install_fails(
     posix_harness: PosixHarness,
 ):
     posix_harness.env.update(FAKE_UNAME="Darwin", FAIL_STEP="python-install")
     posix_harness.add_uv(UV_MINIMUM)
-    result = posix_harness.run_functions("install_anyroute")
+    result = posix_harness.run_functions("install_gravityroute")
     assert result.returncode != 0
     assert not any(call.startswith("uv:tool install") for call in posix_harness.calls())
 
@@ -1139,7 +1139,7 @@ def test_install_sh_macos_helper_dry_run_and_platform_scope(
         f"dry_run={int(dry_run)}\ninstall_macos_desktop_app"
     )
     assert result.returncode == 0, result.stderr
-    assert not any(call.startswith("ar-desktop:") for call in posix_harness.calls())
+    assert not any(call.startswith("gr-desktop:") for call in posix_harness.calls())
     assert ("--install-macos-app" in result.stdout) == dry_run
     assert not (posix_harness.root / "home/Applications").exists()
 
@@ -1153,10 +1153,10 @@ def test_install_sh_stops_if_macos_bundle_setup_fails(
 
     assert result.returncode != 0
     assert "Command failed with exit code 37" in result.stderr
-    assert "AnyRoute CC is installed and verified." in result.stdout
-    assert "Start the proxy with: ar-server" in result.stdout
+    assert "GravityRoute is installed and verified." in result.stdout
+    assert "Start the proxy with: gr-server" in result.stdout
     assert "press Cmd+Space" not in result.stdout
-    assert not (posix_harness.root / "home" / "Desktop" / "AnyRoute CC.app").exists()
+    assert not (posix_harness.root / "home" / "Desktop" / "GravityRoute.app").exists()
 
 
 @pytest.mark.parametrize("uv_version", (UV_MINIMUM, f"{UV_MINIMUM}+build.1", UV_NEWER))
@@ -1303,10 +1303,10 @@ def test_install_sh_replaces_prerelease_uv(
         "uv-download",
         "uv-install",
         "uv-verify",
-        "ar-install",
+        "gr-install",
         "path-update",
-        "ar-missing",
-        "ar-verify",
+        "gr-missing",
+        "gr-verify",
     ],
 )
 def test_install_sh_stops_without_success_on_each_failure(
@@ -1316,7 +1316,7 @@ def test_install_sh_stops_without_success_on_each_failure(
     result = posix_harness.run(fail_step=failure)
 
     assert result.returncode != 0
-    assert "AnyRoute CC is installed and verified." not in result.stdout
+    assert "GravityRoute is installed and verified." not in result.stdout
     calls = posix_harness.calls()
     if failure == "path-update":
         failure_index = calls.index("uv:tool update-shell")
@@ -1329,8 +1329,8 @@ def test_install_sh_stops_without_success_on_each_failure(
         "uv-download": "uv-install",
         "uv-install": "uv:--version",
         "uv-verify": "uv:tool install",
-        "ar-install": "uv:tool update-shell",
-        "ar-missing": "ar-server:--version",
+        "gr-install": "uv:tool update-shell",
+        "gr-missing": "gr-server:--version",
     }.get(failure)
     if forbidden is not None:
         assert not any(forbidden in call for call in calls)
@@ -1344,7 +1344,7 @@ def test_install_sh_dry_run_never_executes_commands(
     assert result.returncode == 0, result.stderr
     assert posix_harness.calls() == []
     assert "Dry run complete. No changes were made." in result.stdout
-    assert "AnyRoute CC is installed and verified." not in result.stdout
+    assert "GravityRoute is installed and verified." not in result.stdout
 
 
 def test_install_sh_rejects_broken_existing_client_without_replacing_it(
@@ -1356,7 +1356,7 @@ def test_install_sh_rejects_broken_existing_client_without_replacing_it(
 
     assert result.returncode != 0
     calls = posix_harness.calls()
-    _assert_uv_ready_without_ar_install(calls)
+    _assert_uv_ready_without_gr_install(calls)
     assert not any("claude.ai" in call for call in calls)
 
 
@@ -1381,12 +1381,12 @@ def test_install_sh_rejects_invalid_options_before_mutation(
     assert posix_harness.calls() == []
 
 
-@pytest.mark.parametrize("command_name", AR_COMMANDS)
-def test_install_sh_rejects_running_ar_before_mutation(
+@pytest.mark.parametrize("command_name", GR_COMMANDS)
+def test_install_sh_rejects_running_gr_before_mutation(
     posix_harness: PosixHarness,
     command_name: str,
 ) -> None:
-    posix_harness.env["AR_RUNNING_COMMAND"] = command_name
+    posix_harness.env["GR_RUNNING_COMMAND"] = command_name
 
     result = posix_harness.run()
 
@@ -1395,27 +1395,27 @@ def test_install_sh_rejects_running_ar_before_mutation(
     assert f"{command_name} (PID 4242)" in result.stderr
 
 
-def test_install_sh_rechecks_for_ar_process_before_tool_replacement(
+def test_install_sh_rechecks_for_gr_process_before_tool_replacement(
     posix_harness: PosixHarness,
 ) -> None:
     posix_harness.add_client("claude")
     posix_harness.add_uv(UV_MINIMUM)
-    posix_harness.env["AR_RUNNING_COMMAND"] = "ar-server"
-    posix_harness.env["AR_RUNNING_PHASE"] = "late"
+    posix_harness.env["GR_RUNNING_COMMAND"] = "gr-server"
+    posix_harness.env["GR_RUNNING_PHASE"] = "late"
 
     result = posix_harness.run()
 
     assert result.returncode != 0
-    assert "ar-server (PID 4242)" in result.stderr
+    assert "gr-server (PID 4242)" in result.stderr
     assert not any(
-        "--refresh-package anyroute" in call for call in posix_harness.calls()
+        "--refresh-package gravityroute" in call for call in posix_harness.calls()
     )
 
 
 def test_install_sh_ignores_similarly_named_process(
     posix_harness: PosixHarness,
 ) -> None:
-    posix_harness.env["AR_RUNNING_COMMAND"] = "ar-server-helper"
+    posix_harness.env["GR_RUNNING_COMMAND"] = "gr-server-helper"
 
     result = posix_harness.run()
 
@@ -1425,8 +1425,8 @@ def test_install_sh_ignores_similarly_named_process(
 @pytest.mark.parametrize(
     ("command_name", "process_args"),
     (
-        ("anyroute", "/home/user/.local/bin/anyroute"),
-        ("ar-server", "/usr/bin/python3 /home/user/.local/bin/ar-server"),
+        ("gravityroute", "/home/user/.local/bin/gravityroute"),
+        ("gr-server", "/usr/bin/python3 /home/user/.local/bin/gr-server"),
     ),
 )
 def test_install_sh_process_fallback_reads_full_command_line(
@@ -1436,7 +1436,7 @@ def test_install_sh_process_fallback_reads_full_command_line(
 ) -> None:
     posix_harness.use_process_list_fallback(f"4242 {process_args}")
 
-    result = posix_harness.run_functions("assert_no_ar_processes_running")
+    result = posix_harness.run_functions("assert_no_gr_processes_running")
 
     assert result.returncode != 0
     assert posix_harness.calls() == []
@@ -1452,22 +1452,22 @@ def test_install_ps1_gui_icon_export_completes_before_returning(
     powershell_harness: PowerShellHarness,
 ) -> None:
     desktop_command = powershell_harness.root / "icon-exporter.exe"
-    shutil.copy2(Path(sys.executable).with_name("ar-desktop.exe"), desktop_command)
+    shutil.copy2(Path(sys.executable).with_name("gr-desktop.exe"), desktop_command)
     destination = (
-        powershell_harness.root / "profile with spaces" / ".anyroute" / "app-icon.ico"
+        powershell_harness.root / "profile with spaces" / ".gravityroute" / "app-icon.ico"
     )
     powershell_harness.env.update(
-        AR_TEST_DESKTOP_COMMAND=str(desktop_command),
-        AR_TEST_ICON_PATH=str(destination),
+        GR_TEST_DESKTOP_COMMAND=str(desktop_command),
+        GR_TEST_ICON_PATH=str(destination),
     )
     completed = powershell_harness.run_functions(
-        "Export-ArDesktopIcon -DesktopCommand $env:AR_TEST_DESKTOP_COMMAND "
-        "-IconPath $env:AR_TEST_ICON_PATH"
+        "Export-ArDesktopIcon -DesktopCommand $env:GR_TEST_DESKTOP_COMMAND "
+        "-IconPath $env:GR_TEST_ICON_PATH"
     )
     assert completed.returncode == 0, completed.stderr
     assert (
         destination.read_bytes()
-        == (_repo_root() / "src/anyroute/assets/app-icon.ico").read_bytes()
+        == (_repo_root() / "src/gravityroute/assets/app-icon.ico").read_bytes()
     )
 
 
@@ -1478,8 +1478,8 @@ def _create_windows_shortcut(
 ) -> None:
     shortcut_path.parent.mkdir(parents=True, exist_ok=True)
     env = os.environ | {
-        "AR_TEST_SHORTCUT": str(shortcut_path),
-        "AR_TEST_TARGET": str(target_path),
+        "GR_TEST_SHORTCUT": str(shortcut_path),
+        "GR_TEST_TARGET": str(target_path),
     }
     subprocess.run(
         [
@@ -1488,8 +1488,8 @@ def _create_windows_shortcut(
             "-Command",
             (
                 "$shell = New-Object -ComObject WScript.Shell; "
-                "$shortcut = $shell.CreateShortcut($env:AR_TEST_SHORTCUT); "
-                "$shortcut.TargetPath = $env:AR_TEST_TARGET; "
+                "$shortcut = $shell.CreateShortcut($env:GR_TEST_SHORTCUT); "
+                "$shortcut.TargetPath = $env:GR_TEST_TARGET; "
                 "$shortcut.Save()"
             ),
         ],
@@ -1505,7 +1505,7 @@ def _windows_shortcut_icon(
     shortcut_path: Path,
     env: dict[str, str],
 ) -> str:
-    process_env = env | {"AR_TEST_SHORTCUT": str(shortcut_path)}
+    process_env = env | {"GR_TEST_SHORTCUT": str(shortcut_path)}
     completed = subprocess.run(
         [
             powershell,
@@ -1513,7 +1513,7 @@ def _windows_shortcut_icon(
             "-Command",
             (
                 "$shell = New-Object -ComObject WScript.Shell; "
-                "$shortcut = $shell.CreateShortcut($env:AR_TEST_SHORTCUT); "
+                "$shortcut = $shell.CreateShortcut($env:GR_TEST_SHORTCUT); "
                 "[Console]::Out.Write($shortcut.IconLocation)"
             ),
         ],
@@ -1549,20 +1549,20 @@ if "%1"=="tool" if "%2"=="update-shell" goto update_shell
 if "%1"=="tool" if "%2"=="dir" if "%3"=="--bin" goto tool_bin
 exit /b 59
 :version
-if "%AR_RUNNING_PHASE%"=="late" type nul > "%AR_PROCESS_MARKER%"
+if "%GR_RUNNING_PHASE%"=="late" type nul > "%GR_PROCESS_MARKER%"
 if "%FAIL_STEP%"=="uv-verify" exit /b 52
 echo uv {version}
 exit /b 0
 :install
 if "%5"=="headroom-ai[mcp]==0.40.0" goto install_headroom
 if "%5"=="headroom-ai[mcp]" goto install_headroom
-if "%FAIL_STEP%"=="ar-install" exit /b 53
+if "%FAIL_STEP%"=="gr-install" exit /b 53
 if not exist "%UV_BIN_DIR%" mkdir "%UV_BIN_DIR%"
-copy /y "%FAKE_FIXTURES%\ar-command.cmd" "%UV_BIN_DIR%\ar-server.cmd" >nul
-copy /y "%FAKE_FIXTURES%\ar-command.cmd" "%UV_BIN_DIR%\ar-desktop.cmd" >nul
-copy /y "%FAKE_FIXTURES%\ar-command.cmd" "%UV_BIN_DIR%\ar-doctor.cmd" >nul
-copy /y "%FAKE_FIXTURES%\ar-command.cmd" "%UV_BIN_DIR%\ar-update.cmd" >nul
-if not "%FAIL_STEP%"=="ar-missing" copy /y "%FAKE_FIXTURES%\ar-command.cmd" "%UV_BIN_DIR%\ar-claude.cmd" >nul
+copy /y "%FAKE_FIXTURES%\gr-command.cmd" "%UV_BIN_DIR%\gr-server.cmd" >nul
+copy /y "%FAKE_FIXTURES%\gr-command.cmd" "%UV_BIN_DIR%\gr-desktop.cmd" >nul
+copy /y "%FAKE_FIXTURES%\gr-command.cmd" "%UV_BIN_DIR%\gr-doctor.cmd" >nul
+copy /y "%FAKE_FIXTURES%\gr-command.cmd" "%UV_BIN_DIR%\gr-update.cmd" >nul
+if not "%FAIL_STEP%"=="gr-missing" copy /y "%FAKE_FIXTURES%\gr-command.cmd" "%UV_BIN_DIR%\gr-claude.cmd" >nul
 exit /b 0
 :install_headroom
 if "%FAIL_STEP%"=="headroom-install" exit /b 78
@@ -1659,16 +1659,16 @@ exit /b 76
             + '\nWrite-Output "Installer scenario completed."\n',
             encoding="utf-8",
         )
-        self.env["AR_INSTALLER_SCENARIO"] = str(scenario)
+        self.env["GR_INSTALLER_SCENARIO"] = str(scenario)
         try:
             return self.run(*args, fail_step=fail_step)
         finally:
-            self.env["AR_INSTALLER_SCENARIO"] = ""
+            self.env["GR_INSTALLER_SCENARIO"] = ""
 
     def run_interactive(
         self, answers: list[str], *args: str, fail_step: str = ""
     ) -> subprocess.CompletedProcess[str]:
-        self.env["AR_INSTALLER_ANSWERS"] = json.dumps({"answers": answers})
+        self.env["GR_INSTALLER_ANSWERS"] = json.dumps({"answers": answers})
         return self.run(*args, fail_step=fail_step)
 
     def calls(self) -> list[str]:
@@ -1717,17 +1717,17 @@ def powershell_harness(
     (fixtures / "headroom-command.cmd").write_text(
         _batch_client("headroom"), encoding="utf-8"
     )
-    (fixtures / "ar-command.cmd").write_text(
+    (fixtures / "gr-command.cmd").write_text(
         """@echo off
-for %%I in ("%~f0") do set "AR_NAME=%%~nI"
-echo %AR_NAME%:%*>>"%CALL_LOG%"
-if "%FAIL_STEP%"=="ar-verify" exit /b 55
-if "%AR_NAME%"=="ar-desktop" if "%1"=="--export-icon" if "%FAIL_STEP%"=="desktop-icon-export" exit /b 56
-if "%AR_NAME%"=="ar-desktop" if "%1"=="--export-icon" (
+for %%I in ("%~f0") do set "GR_NAME=%%~nI"
+echo %GR_NAME%:%*>>"%CALL_LOG%"
+if "%FAIL_STEP%"=="gr-verify" exit /b 55
+if "%GR_NAME%"=="gr-desktop" if "%1"=="--export-icon" if "%FAIL_STEP%"=="desktop-icon-export" exit /b 56
+if "%GR_NAME%"=="gr-desktop" if "%1"=="--export-icon" (
     if not exist "%~dp2" mkdir "%~dp2"
     echo fake icon>"%~2"
 )
-if "%AR_NAME%"=="ar-server" if "%1"=="--version" echo anyroute 3.5.18
+if "%GR_NAME%"=="gr-server" if "%1"=="--version" echo gravityroute 3.5.18
 exit /b 0
 """,
         encoding="utf-8",
@@ -1769,7 +1769,7 @@ elseif ($env:XDG_DATA_HOME) {
 else {
     Join-Path $env:USERPROFILE ".local\bin"
 }
-if ($env:AR_FAKE_LOG_LAUNCH) {
+if ($env:GR_FAKE_LOG_LAUNCH) {
     Add-Content -LiteralPath $env:CALL_LOG -Value "launched:$([Environment]::CommandLine)"
 }
 New-Item -ItemType Directory -Force -Path $bin | Out-Null
@@ -1814,7 +1814,7 @@ function Invoke-RestMethod {
     [CmdletBinding()]
     param([string] $Uri, [string] $OutFile, [int] $TimeoutSec, [int] $MaximumRedirection)
     Add-Content -LiteralPath $env:CALL_LOG -Value "download:$Uri"
-    if ($Uri -eq "https://raw.githubusercontent.com/junaidrajpoot/anyroute/v$env:AR_INSTALL_VERSION/pyproject.toml") {
+    if ($Uri -eq "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/v$env:GR_INSTALL_VERSION/pyproject.toml") {
         if ($env:FAIL_STEP -eq "toolchain-download") { throw "simulated metadata failure" }
         return [IO.File]::ReadAllText((Join-Path $env:FAKE_FIXTURES "pyproject.toml"))
     }
@@ -1833,24 +1833,24 @@ function Get-Process {
     [CmdletBinding()]
     param([string[]] $Name)
 
-    if ([string]::IsNullOrWhiteSpace($env:AR_RUNNING_COMMAND)) {
+    if ([string]::IsNullOrWhiteSpace($env:GR_RUNNING_COMMAND)) {
         return
     }
     if (
-        $env:AR_RUNNING_PHASE -ne "early" -and
-        -not (Test-Path -LiteralPath $env:AR_PROCESS_MARKER)
+        $env:GR_RUNNING_PHASE -ne "early" -and
+        -not (Test-Path -LiteralPath $env:GR_PROCESS_MARKER)
     ) {
         return
     }
     foreach ($requestedName in $Name) {
-        if ($requestedName -eq $env:AR_RUNNING_COMMAND) {
+        if ($requestedName -eq $env:GR_RUNNING_COMMAND) {
             [pscustomobject] @{ Id = 4242; ProcessName = $requestedName }
         }
     }
 }
-$installerSource = [IO.File]::ReadAllText($env:AR_INSTALLER)
-if ($env:AR_INSTALLER_ANSWERS) {
-    $script:InstallerAnswers = (ConvertFrom-Json $env:AR_INSTALLER_ANSWERS).answers
+$installerSource = [IO.File]::ReadAllText($env:GR_INSTALLER)
+if ($env:GR_INSTALLER_ANSWERS) {
+    $script:InstallerAnswers = (ConvertFrom-Json $env:GR_INSTALLER_ANSWERS).answers
     $script:InstallerAnswerIndex = 0
     function Read-Host {
         param([string] $Prompt)
@@ -1880,7 +1880,7 @@ if ($env:AR_INSTALLER_ANSWERS) {
 '@
     )
 }
-if ($env:AR_INSTALLER_SCENARIO) {
+if ($env:GR_INSTALLER_SCENARIO) {
     $tokens = $null
     $parseErrors = $null
     $ast = [System.Management.Automation.Language.Parser]::ParseInput(
@@ -1892,7 +1892,7 @@ if ($env:AR_INSTALLER_SCENARIO) {
     })
     if (-not $definitions.Count) { throw "Installer function definitions missing" }
     $installerSource = $installerSource.Substring(0, $definitions[-1].Extent.EndOffset) +
-        [Environment]::NewLine + [IO.File]::ReadAllText($env:AR_INSTALLER_SCENARIO)
+        [Environment]::NewLine + [IO.File]::ReadAllText($env:GR_INSTALLER_SCENARIO)
 }
 # The child calls a command only the fake defines: if the fake fails to load, nothing is downloaded.
 $vendorDownload = 'irm $(Format-Argument $Url)'
@@ -1927,18 +1927,18 @@ $installer = [scriptblock]::Create($installerSource)
             "CALL_LOG": str(log),
             "CLAUDE_CONFIG_DIR": "",
             "FAKE_FIXTURES": str(fixtures),
-            "AR_INSTALL_VERSION": RELEASE_VERSION,
-            "_AR_INSTALLER_RELEASE": RELEASE_VERSION,
+            "GR_INSTALL_VERSION": RELEASE_VERSION,
+            "_GR_INSTALLER_RELEASE": RELEASE_VERSION,
             "FAKE_TOOL_BIN": str(tool_bin),
-            "AR_INSTALLER": str(_repo_root() / "scripts" / "install.ps1"),
-            "AR_PROCESS_MARKER": str(tmp_path / "ar-process-ready"),
-            "AR_RUNNING_COMMAND": "",
-            "AR_RUNNING_PHASE": "early",
+            "GR_INSTALLER": str(_repo_root() / "scripts" / "install.ps1"),
+            "GR_PROCESS_MARKER": str(tmp_path / "gr-process-ready"),
+            "GR_RUNNING_COMMAND": "",
+            "GR_RUNNING_PHASE": "early",
             "PROCESSOR_ARCHITECTURE": "AMD64",
             "PROCESSOR_ARCHITEW6432": "",
             "FAIL_STEP": "",
-            "AR_INSTALLER_ANSWERS": "",
-            "AR_INSTALLER_SCENARIO": "",
+            "GR_INSTALLER_ANSWERS": "",
+            "GR_INSTALLER_SCENARIO": "",
         }
     )
     env.pop("XDG_BIN_HOME", None)
@@ -1991,7 +1991,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Child command lookup failed' }
 def test_install_ps1_vendor_installers_load_windows_powershell_modules_under_pwsh(
     powershell_harness: PowerShellHarness,
 ) -> None:
-    # ar-update.cmd starts Windows PowerShell, which inherits pwsh's module path
+    # gr-update.cmd starts Windows PowerShell, which inherits pwsh's module path
     # when run from a PowerShell 7 terminal.
     if Path(powershell_harness.powershell).stem.lower() != "powershell":
         pytest.skip("Only Windows PowerShell inherits pwsh module paths")
@@ -2024,20 +2024,20 @@ def test_install_ps1_vendor_installers_load_windows_powershell_modules_under_pws
     assert "claude-install:modules" in powershell_harness.calls()
 
 
-def test_install_ps1_verifies_new_ar_after_custom_tool_discovery(
+def test_install_ps1_verifies_new_gr_after_custom_tool_discovery(
     powershell_harness: PowerShellHarness,
 ) -> None:
     powershell_harness.add_uv(UV_MINIMUM)
     powershell_harness.env["UV_TOOL_BIN_DIR"] = str(powershell_harness.tool_bin)
     _write_executable(
-        powershell_harness.bin_dir / "ar-server.cmd", _batch_client("stale-ar")
+        powershell_harness.bin_dir / "gr-server.cmd", _batch_client("stale-ar")
     )
 
     result = powershell_harness.run_interactive(["n", "n"])
 
     assert result.returncode == 0, result.stdout + result.stderr
     calls = powershell_harness.calls()
-    assert "ar-server:--version" in calls
+    assert "gr-server:--version" in calls
     assert not any(call.startswith("stale-ar:") for call in calls)
 
 
@@ -2060,17 +2060,17 @@ def test_install_ps1_fresh_install_is_verified(
     result = powershell_harness.run()
 
     assert result.returncode == 0, result.stderr
-    assert "AnyRoute CC is installed and verified." in result.stdout
-    assert "Run Claude Code with: ar-claude" in result.stdout
+    assert "GravityRoute is installed and verified." in result.stdout
+    assert "Run Claude Code with: gr-claude" in result.stdout
     calls = powershell_harness.calls()
     assert calls.index("uv-install") < calls.index("uv:--version")
     assert calls.index("uv:--version") < calls.index("claude-install")
     assert calls.index("claude-install") < calls.index("claude:--version")
     assert any(
         call.startswith(
-            "uv:tool install --refresh-package anyroute "
+            "uv:tool install --refresh-package gravityroute "
             f"--python cpython-{PYTHON_VERSION}-windows-x86_64-none "
-            "anyroute"
+            "gravityroute"
         )
         for call in calls
     )
@@ -2078,14 +2078,14 @@ def test_install_ps1_fresh_install_is_verified(
     assert calls[-4:-1] == [
         "uv:tool update-shell",
         "uv:tool dir --bin",
-        "ar-server:--version",
+        "gr-server:--version",
     ]
     home = Path(powershell_harness.env["USERPROFILE"])
     app_data = Path(powershell_harness.env["APPDATA"])
-    icon = home / ".anyroute" / "app-icon.ico"
+    icon = home / ".gravityroute" / "app-icon.ico"
     assert icon.read_text(encoding="utf-8").strip() == "fake icon"
-    assert calls[-1] == f'ar-desktop:--export-icon "{icon}"'
-    desktop_shortcut = home / "Desktop" / "AnyRoute CC.lnk"
+    assert calls[-1] == f'gr-desktop:--export-icon "{icon}"'
+    desktop_shortcut = home / "Desktop" / "GravityRoute.lnk"
     assert desktop_shortcut.is_file()
     assert (
         _windows_shortcut_icon(
@@ -2101,7 +2101,7 @@ def test_install_ps1_fresh_install_is_verified(
         / "Windows"
         / "Start Menu"
         / "Programs"
-        / "AnyRoute CC.lnk"
+        / "GravityRoute.lnk"
     ).is_file()
 
 
@@ -2114,14 +2114,14 @@ def test_install_ps1_asks_whether_to_install_missing_claude(
     result = powershell_harness.run_interactive(answers)
 
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "Install Claude Code for ar-claude? [Y/n]" in result.stdout
+    assert "Install Claude Code for gr-claude? [Y/n]" in result.stdout
     assert "Enable RTK + Headroom token optimization for Claude Code?" in result.stdout
     calls = powershell_harness.calls()
     assert ("claude-install" in calls) is installs_claude
-    assert ("Run Claude Code with: ar-claude" in result.stdout) is installs_claude
+    assert ("Run Claude Code with: gr-claude" in result.stdout) is installs_claude
     if not installs_claude:
         assert "Skipping Claude Code" in result.stdout
-    assert "ar-server:--version" in calls
+    assert "gr-server:--version" in calls
 
 
 @pytest.mark.parametrize("rtk", (False, True, None))
@@ -2139,7 +2139,7 @@ def test_install_ps1_verifies_installed_claude_without_asking(
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert "Claude Code already installed; will verify." in result.stdout
-    assert "Install Claude Code for ar-claude?" not in result.stdout
+    assert "Install Claude Code for gr-claude?" not in result.stdout
     calls = powershell_harness.calls()
     assert "claude:--version" in calls
     assert "claude-install" not in calls
@@ -2177,7 +2177,7 @@ def test_install_ps1_rejects_conflicting_rtk_command(
     assert result.returncode != 0
     assert "not a compatible Rust Token Killer installation" in result.stderr
     assert not any("rtk-ai/rtk" in call for call in powershell_harness.calls())
-    _assert_uv_ready_without_ar_install(powershell_harness.calls())
+    _assert_uv_ready_without_gr_install(powershell_harness.calls())
 
 
 def test_install_ps1_rtk_dry_run_prints_install_and_agent_setup(
@@ -2242,11 +2242,11 @@ def test_install_ps1_stops_if_windows_icon_export_fails(
 
     assert result.returncode != 0
     assert "Command failed with exit code 56" in result.stderr
-    assert "AnyRoute CC is installed and verified." in result.stdout
-    assert "start the proxy with: ar-server" in result.stdout
-    assert "Open the AnyRoute CC desktop shortcut" not in result.stdout
+    assert "GravityRoute is installed and verified." in result.stdout
+    assert "start the proxy with: gr-server" in result.stdout
+    assert "Open the GravityRoute desktop shortcut" not in result.stdout
     home = Path(powershell_harness.env["USERPROFILE"])
-    assert not (home / "Desktop" / "AnyRoute CC.lnk").exists()
+    assert not (home / "Desktop" / "GravityRoute.lnk").exists()
 
 
 def test_install_ps1_preserves_unowned_desktop_shortcut(
@@ -2254,7 +2254,7 @@ def test_install_ps1_preserves_unowned_desktop_shortcut(
 ) -> None:
     powershell_harness.add_uv(UV_MINIMUM)
     desktop_shortcut = (
-        Path(powershell_harness.env["USERPROFILE"]) / "Desktop" / "AnyRoute CC.lnk"
+        Path(powershell_harness.env["USERPROFILE"]) / "Desktop" / "GravityRoute.lnk"
     )
     unrelated_target = powershell_harness.root / "unrelated.cmd"
     unrelated_target.write_text("@echo off\n", encoding="utf-8")
@@ -2270,10 +2270,10 @@ def test_install_ps1_preserves_unowned_desktop_shortcut(
     )
 
     assert result.returncode == 0, result.stderr
-    assert "not managed by AnyRoute CC" in result.stdout
+    assert "not managed by GravityRoute" in result.stdout
     assert desktop_shortcut.read_bytes() == original_shortcut
-    assert "Open the AnyRoute CC desktop shortcut" not in result.stdout
-    assert "start the proxy with: ar-server" in result.stdout
+    assert "Open the GravityRoute desktop shortcut" not in result.stdout
+    assert "start the proxy with: gr-server" in result.stdout
 
 
 @pytest.mark.parametrize("uv_version", (UV_MINIMUM, f"{UV_MINIMUM}+build.1", UV_NEWER))
@@ -2322,7 +2322,7 @@ def test_install_ps1_runs_uv_installer_with_policy_bypass(
 ) -> None:
     # Astral's installer refuses to run under a Restricted execution policy; only
     # this vendor gets a Bypass so a default Windows client can still upgrade uv.
-    powershell_harness.env["AR_FAKE_LOG_LAUNCH"] = "1"
+    powershell_harness.env["GR_FAKE_LOG_LAUNCH"] = "1"
     powershell_harness.add_uv("0.12.12")
 
     result = powershell_harness.run_functions("Add-KnownBinDirectories\nEnsure-Uv")
@@ -2423,27 +2423,27 @@ def test_install_ps1_replaces_prerelease_uv(
         "uv-download",
         "uv-install",
         "uv-verify",
-        "ar-install",
+        "gr-install",
         "path-update",
-        "ar-missing",
-        "ar-verify",
+        "gr-missing",
+        "gr-verify",
     ],
 )
 def test_install_ps1_stops_without_success_on_each_failure(
     powershell_harness: PowerShellHarness,
     failure: str,
 ) -> None:
-    if failure in {"ar-install", "path-update", "ar-missing", "ar-verify"}:
+    if failure in {"gr-install", "path-update", "gr-missing", "gr-verify"}:
         powershell_harness.add_installed_clients()
         powershell_harness.add_uv(UV_MINIMUM)
     # Full workflows cover each phase's abort; component cases cover its details.
     if failure in {
         "uv-install",
         "claude-verify",
-        "ar-install",
+        "gr-install",
         "path-update",
-        "ar-missing",
-        "ar-verify",
+        "gr-missing",
+        "gr-verify",
     }:
         result = powershell_harness.run(fail_step=failure)
     else:
@@ -2459,7 +2459,7 @@ def test_install_ps1_stops_without_success_on_each_failure(
         assert "Installer scenario completed." not in result.stdout
 
     assert result.returncode != 0
-    assert "AnyRoute CC is installed and verified." not in result.stdout
+    assert "GravityRoute is installed and verified." not in result.stdout
     calls = powershell_harness.calls()
     if failure == "path-update":
         failure_index = calls.index("uv:tool update-shell")
@@ -2472,8 +2472,8 @@ def test_install_ps1_stops_without_success_on_each_failure(
         "uv-download": "uv-install",
         "uv-install": "uv:--version",
         "uv-verify": "uv:tool install",
-        "ar-install": "uv:tool update-shell",
-        "ar-missing": "ar-server:--version",
+        "gr-install": "uv:tool update-shell",
+        "gr-missing": "gr-server:--version",
     }.get(failure)
     if forbidden is not None:
         assert not any(forbidden in call for call in calls)
@@ -2487,7 +2487,7 @@ def test_install_ps1_dry_run_never_executes_commands(
     assert result.returncode == 0, result.stderr
     assert powershell_harness.calls() == []
     assert "Dry run complete. No changes were made." in result.stdout
-    assert "AnyRoute CC is installed and verified." not in result.stdout
+    assert "GravityRoute is installed and verified." not in result.stdout
 
 
 def test_install_ps1_rejects_broken_existing_client_without_replacing_it(
@@ -2503,7 +2503,7 @@ def test_install_ps1_rejects_broken_existing_client_without_replacing_it(
 
     assert result.returncode != 0
     calls = powershell_harness.calls()
-    _assert_uv_ready_without_ar_install(calls)
+    _assert_uv_ready_without_gr_install(calls)
     assert not any("claude.ai" in call for call in calls)
 
 
@@ -2519,49 +2519,49 @@ def test_install_ps1_rejects_unparseable_existing_uv(
     assert not any("astral.sh" in call for call in powershell_harness.calls())
 
 
-@pytest.mark.parametrize("command_name", AR_COMMANDS)
-def test_install_ps1_rejects_running_ar_before_mutation(
+@pytest.mark.parametrize("command_name", GR_COMMANDS)
+def test_install_ps1_rejects_running_gr_before_mutation(
     powershell_harness: PowerShellHarness,
     command_name: str,
 ) -> None:
-    powershell_harness.env["AR_RUNNING_COMMAND"] = command_name
+    powershell_harness.env["GR_RUNNING_COMMAND"] = command_name
 
     # One full workflow checks placement before mutation; the other names test
     # the same guard's exact process matching without repeating startup.
     result = (
         powershell_harness.run()
-        if command_name == "ar-server"
+        if command_name == "gr-server"
         else powershell_harness.run_functions("Assert-NoArProcessesRunning")
     )
 
     assert result.returncode != 0
     assert powershell_harness.calls() == (
-        [f"download:{METADATA_URL}"] if command_name == "ar-server" else []
+        [f"download:{METADATA_URL}"] if command_name == "gr-server" else []
     )
     assert f"{command_name} (PID 4242)" in result.stderr
 
 
-def test_install_ps1_rechecks_for_ar_process_before_tool_replacement(
+def test_install_ps1_rechecks_for_gr_process_before_tool_replacement(
     powershell_harness: PowerShellHarness,
 ) -> None:
     powershell_harness.add_client("claude")
     powershell_harness.add_uv(UV_MINIMUM)
-    powershell_harness.env["AR_RUNNING_COMMAND"] = "ar-server"
-    powershell_harness.env["AR_RUNNING_PHASE"] = "late"
+    powershell_harness.env["GR_RUNNING_COMMAND"] = "gr-server"
+    powershell_harness.env["GR_RUNNING_PHASE"] = "late"
 
     result = powershell_harness.run()
 
     assert result.returncode != 0
-    assert "ar-server (PID 4242)" in result.stderr
+    assert "gr-server (PID 4242)" in result.stderr
     assert not any(
-        "--refresh-package anyroute" in call for call in powershell_harness.calls()
+        "--refresh-package gravityroute" in call for call in powershell_harness.calls()
     )
 
 
 def test_install_ps1_ignores_similarly_named_process(
     powershell_harness: PowerShellHarness,
 ) -> None:
-    powershell_harness.env["AR_RUNNING_COMMAND"] = "ar-server-helper"
+    powershell_harness.env["GR_RUNNING_COMMAND"] = "gr-server-helper"
 
     result = powershell_harness.run_functions("Assert-NoArProcessesRunning")
 
@@ -2573,13 +2573,13 @@ def test_installers_use_native_clients_and_single_python_selection() -> None:
     powershell = (_repo_root() / "scripts" / "install.ps1").read_text(encoding="utf-8")
 
     for text in (shell, powershell):
-        for command_name in AR_COMMANDS:
+        for command_name in GR_COMMANDS:
             assert command_name in text
         assert "@anthropic-ai/claude-code" not in text
         assert "git+" not in text
         assert "git --version" not in text
         assert (
-            "https://github.com/junaidrajpoot/anyroute/archive/refs/heads/main.zip"
+            "https://github.com/junaidrajpoot/gravityroute/archive/refs/heads/main.zip"
             not in text
         )
         assert "--refresh-package" in text
@@ -2715,39 +2715,39 @@ def _assert_installer_recovers_after_verification_failure(
     home = Path(harness.env["USERPROFILE" if windows else "HOME"])
     options = ("-RtkHeadroom",) if windows else ("--rtk-headroom",)
 
-    failed = harness.run(*options, fail_step="ar-verify")
+    failed = harness.run(*options, fail_step="gr-verify")
 
     assert failed.returncode != 0
     assert not any(call.startswith("rtk:init") for call in harness.calls())
-    assert not (home / "Desktop" / "AnyRoute CC.lnk").exists()
-    assert "AnyRoute CC is installed and verified." not in failed.stdout
-    assert re.search(r"completed.*AnyRoute package", failed.stdout, re.IGNORECASE)
-    assert re.search(r"failed.*AnyRoute verification", failed.stdout, re.IGNORECASE)
+    assert not (home / "Desktop" / "GravityRoute.lnk").exists()
+    assert "GravityRoute is installed and verified." not in failed.stdout
+    assert re.search(r"completed.*GravityRoute package", failed.stdout, re.IGNORECASE)
+    assert re.search(r"failed.*GravityRoute verification", failed.stdout, re.IGNORECASE)
     assert re.search(r"not attempted.*RTK", failed.stdout, re.IGNORECASE)
     retry = next(
         line for line in failed.stdout.splitlines() if line.startswith("Retry:")
     )
     assert all(option in retry for option in options)
-    logs = list((home / ".anyroute" / "logs").glob("install-*.log"))
+    logs = list((home / ".gravityroute" / "logs").glob("install-*.log"))
     assert len(logs) == 1
     first_log = logs[0].read_text(encoding="utf-8-sig")
-    assert "ar-server" in first_log
-    assert re.search(r"failed.*AnyRoute verification", first_log, re.IGNORECASE)
+    assert "gr-server" in first_log
+    assert re.search(r"failed.*GravityRoute verification", first_log, re.IGNORECASE)
     calls_before_retry = len(harness.calls())
 
     recovered = harness.run(*options)
 
     assert recovered.returncode == 0, recovered.stderr
-    assert "AnyRoute CC is installed and verified." in recovered.stdout
+    assert "GravityRoute is installed and verified." in recovered.stdout
     retry_calls = harness.calls()[calls_before_retry:]
     assert "claude-install" not in retry_calls
-    verification = retry_calls.index("ar-server:--version")
+    verification = retry_calls.index("gr-server:--version")
     assert all(
         index > verification
         for index, call in enumerate(retry_calls)
         if call.startswith("rtk:init")
     )
-    assert len(list((home / ".anyroute" / "logs").glob("install-*.log"))) == 2
+    assert len(list((home / ".gravityroute" / "logs").glob("install-*.log"))) == 2
     assert logs[0].read_text(encoding="utf-8-sig") == first_log
 
 
@@ -2768,11 +2768,11 @@ def test_install_ps1_explains_child_policy_failure_without_doctor(
 ) -> None:
     powershell_harness.add_installed_clients()
     powershell_harness.add_uv(UV_MINIMUM)
-    fixture = powershell_harness.fixtures / "ar-command.cmd"
+    fixture = powershell_harness.fixtures / "gr-command.cmd"
     fixture.write_text(
         "@echo off\n"
         'echo %~n0:%*>>"%CALL_LOG%"\n'
-        'if "%~n0"=="ar-server" (\n'
+        'if "%~n0"=="gr-server" (\n'
         "    echo error: uv trampoline failed to spawn Python child process 1>&2\n"
         "    echo Caused by: uncategorized error ^(os error 4551^) 1>&2\n"
         "    exit /b 1\n"
@@ -2788,9 +2788,9 @@ def test_install_ps1_explains_child_policy_failure_without_doctor(
     assert "Get-WinEvent" in output
     assert "CodeIntegrity/Operational" in output
     assert "3077" in output
-    assert not any(call.startswith("ar-doctor:") for call in powershell_harness.calls())
+    assert not any(call.startswith("gr-doctor:") for call in powershell_harness.calls())
     home = Path(powershell_harness.env["USERPROFILE"])
-    logs = list((home / ".anyroute" / "logs").glob("install-*.log"))
+    logs = list((home / ".gravityroute" / "logs").glob("install-*.log"))
     assert len(logs) == 1
     assert "os error 4551" in logs[0].read_text(encoding="utf-8-sig")
 
@@ -2801,16 +2801,16 @@ def test_install_ps1_log_failure_preserves_installation_failure(
     powershell_harness.add_installed_clients()
     powershell_harness.add_uv(UV_MINIMUM)
     home = Path(powershell_harness.env["USERPROFILE"])
-    (home / ".anyroute").mkdir()
-    (home / ".anyroute" / "logs").write_text("not a directory", encoding="utf-8")
+    (home / ".gravityroute").mkdir()
+    (home / ".gravityroute" / "logs").write_text("not a directory", encoding="utf-8")
 
-    result = powershell_harness.run(fail_step="ar-install")
+    result = powershell_harness.run(fail_step="gr-install")
 
     assert result.returncode != 0
     output = result.stdout + result.stderr
     assert "53" in output
-    assert re.search(r"failed.*AnyRoute package", output, re.IGNORECASE)
-    assert (home / ".anyroute" / "logs").read_text(
+    assert re.search(r"failed.*GravityRoute package", output, re.IGNORECASE)
+    assert (home / ".gravityroute" / "logs").read_text(
         encoding="utf-8"
     ) == "not a directory"
 
@@ -2841,13 +2841,13 @@ def test_install_sh_log_failure_preserves_installation_failure(
         posix_harness.add_client(command)
     posix_harness.add_uv(UV_MINIMUM)
     home = Path(posix_harness.env["HOME"])
-    (home / ".anyroute").mkdir()
-    (home / ".anyroute/logs").write_text("not a directory", encoding="utf-8")
-    result = posix_harness.run(fail_step="ar-install")
+    (home / ".gravityroute").mkdir()
+    (home / ".gravityroute/logs").write_text("not a directory", encoding="utf-8")
+    result = posix_harness.run(fail_step="gr-install")
     assert result.returncode != 0
     assert "33" in result.stdout + result.stderr
-    assert re.search(r"failed.*AnyRoute package", result.stdout, re.IGNORECASE)
-    assert (home / ".anyroute/logs").read_text(encoding="utf-8") == "not a directory"
+    assert re.search(r"failed.*GravityRoute package", result.stdout, re.IGNORECASE)
+    assert (home / ".gravityroute/logs").read_text(encoding="utf-8") == "not a directory"
 
 
 def test_install_ps1_retry_command_preserves_literal_options_and_path(
@@ -2901,13 +2901,13 @@ def test_install_ps1_preview_creates_no_log_or_probe(
     powershell_harness: PowerShellHarness,
     option: str,
 ) -> None:
-    powershell_harness.env.pop("AR_INSTALL_VERSION")
+    powershell_harness.env.pop("GR_INSTALL_VERSION")
     result = powershell_harness.run(option)
     assert result.returncode == 0, result.stderr
     assert powershell_harness.calls() == []
-    assert not (Path(powershell_harness.env["USERPROFILE"]) / ".anyroute/logs").exists()
+    assert not (Path(powershell_harness.env["USERPROFILE"]) / ".gravityroute/logs").exists()
     if option == "-DryRun":
-        assert "releases/download/v<selected-release>/anyroute-" in result.stdout
+        assert "releases/download/v<selected-release>/gravityroute-" in result.stdout
 
 
 @pytest.mark.parametrize("option", ["--help", "--dry-run"])
@@ -2915,13 +2915,13 @@ def test_install_sh_preview_creates_no_log_or_probe(
     posix_harness: PosixHarness,
     option: str,
 ) -> None:
-    posix_harness.env.pop("AR_INSTALL_VERSION")
+    posix_harness.env.pop("GR_INSTALL_VERSION")
     result = posix_harness.run(option)
     assert result.returncode == 0, result.stderr
     assert posix_harness.calls() == []
-    assert not (Path(posix_harness.env["HOME"]) / ".anyroute/logs").exists()
+    assert not (Path(posix_harness.env["HOME"]) / ".gravityroute/logs").exists()
     if option == "--dry-run":
-        assert "releases/download/v<selected-release>/anyroute-" in result.stdout
+        assert "releases/download/v<selected-release>/gravityroute-" in result.stdout
 
 
 def test_install_sh_piped_failure_retries_downloaded_installer(
@@ -2930,16 +2930,16 @@ def test_install_sh_piped_failure_retries_downloaded_installer(
     for command in CODING_AGENTS:
         posix_harness.add_client(command)
     posix_harness.add_uv(UV_MINIMUM)
-    result = posix_harness.run_interactive("n\n", fail_step="ar-install")
+    result = posix_harness.run_interactive("n\n", fail_step="gr-install")
     assert result.returncode != 0
     retry = next(
         line for line in result.stdout.splitlines() if line.startswith("Retry:")
     )
     assert (
-        f"https://raw.githubusercontent.com/junaidrajpoot/anyroute/v{RELEASE_VERSION}/scripts/install.sh"
+        f"https://raw.githubusercontent.com/junaidrajpoot/gravityroute/v{RELEASE_VERSION}/scripts/install.sh"
         in retry
     )
-    assert f"| AR_INSTALL_VERSION='{RELEASE_VERSION}' sh -s --" in retry
+    assert f"| GR_INSTALL_VERSION='{RELEASE_VERSION}' sh -s --" in retry
 
 
 def _assert_installer_shows_selected_plan_and_next_steps(
@@ -2966,7 +2966,7 @@ def _assert_installer_shows_selected_plan_and_next_steps(
     assert stages
     assert [int(number) for number, _ in stages] == list(range(1, len(stages) + 1))
     assert {int(total) for _, total in stages} == {len(stages)}
-    assert re.findall(r"Run .* with: (ar-\S+)", result.stdout) == ["ar-claude"]
+    assert re.findall(r"Run .* with: (ar-\S+)", result.stdout) == ["gr-claude"]
     assert "wrapper is ready after" not in result.stdout
     assert "Skipped:" not in result.stdout
 
@@ -2995,8 +2995,8 @@ def _assert_installer_keeps_launch_instructions_after_rtk_failure(
         "-RtkHeadroom" if windows else "--rtk-headroom", fail_step="rtk-init-claude"
     )
     assert result.returncode != 0
-    assert "AnyRoute CC is installed and verified." in result.stdout
-    assert "Run Claude Code with: ar-claude" in result.stdout
+    assert "GravityRoute is installed and verified." in result.stdout
+    assert "Run Claude Code with: gr-claude" in result.stdout
     assert "Failed: RTK configuration" in result.stdout
     assert "Retry:" in result.stdout
 

@@ -9,19 +9,19 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from anyroute.application.response_collection import WireProtocol
-from anyroute.config.settings import Settings
-from anyroute.core.anthropic.passthrough import NativeMessagesRequest
-from anyroute.core.anthropic.sse import SSEEvent, parse_sse_text
-from anyroute.core.history_replay import (
+from gravityroute.application.response_collection import WireProtocol
+from gravityroute.config.settings import Settings
+from gravityroute.core.anthropic.passthrough import NativeMessagesRequest
+from gravityroute.core.anthropic.sse import SSEEvent, parse_sse_text
+from gravityroute.core.history_replay import (
     ReplayOrigin,
     ReplayRecord,
     encode_replay,
 )
-from anyroute.core.json_types import JsonObject, JsonValue
-from anyroute.providers.deepseek import DeepSeekProvider
-from anyroute.providers.recovery_errors import RetryableProviderProtocolError
-from anyroute.providers.request_correction import RequestCorrector
+from gravityroute.core.json_types import JsonObject, JsonValue
+from gravityroute.providers.deepseek import DeepSeekProvider
+from gravityroute.providers.recovery_errors import RetryableProviderProtocolError
+from gravityroute.providers.request_correction import RequestCorrector
 from tests.api.support import create_test_app, provider_manager_for_app
 from tests.api.test_hidden_stream_retries import delivered, partial_tool
 from tests.api.test_tool_call_buffer import _response
@@ -573,7 +573,7 @@ async def test_retention_limit_does_not_truncate_healthy_output(
     monkeypatch: pytest.MonkeyPatch, wire: WireProtocol, complete: bool
 ) -> None:
     monkeypatch.setattr(
-        "anyroute.core.delivered_response.RECOVERY_RETENTION_BYTES", 100
+        "gravityroute.core.delivered_response.RECOVERY_RETENTION_BYTES", 100
     )
     async with _harness(
         "chat", lambda _: (200, text_events("chat", "x" * 1000, complete=complete))
@@ -886,7 +886,7 @@ async def test_retention_limit_during_continuation_keeps_final_output_consistent
     monkeypatch: pytest.MonkeyPatch, wire: WireProtocol, echo: bool
 ) -> None:
     monkeypatch.setattr(
-        "anyroute.core.delivered_response.RECOVERY_RETENTION_BYTES", 1200
+        "gravityroute.core.delivered_response.RECOVERY_RETENTION_BYTES", 1200
     )
     async with _harness(
         "responses",

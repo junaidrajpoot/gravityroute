@@ -1,0 +1,701 @@
+/*
+ * Relay theme: a light, paper-toned console with a violet accent, a top
+ * navigation bar and a floating action dock. Follows the system dark mode.
+ * Loaded after admin.css; only tokens and layout are overridden here.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --bg: #f6f4ef;
+  --panel: #ffffff;
+  --panel-strong: #efece5;
+  --card: #fbfaf7;
+  --card-hover: #f3f0ea;
+  --input: #f4f2ed;
+  --input-focus: #ffffff;
+  --text: #2a2833;
+  --text-strong: #15131c;
+  --muted: #6c6878;
+  --line: rgba(32, 26, 56, 0.09);
+  --line-strong: rgba(32, 26, 56, 0.18);
+
+  --accent: #5b4cf0;
+  --accent-dark: #4535d8;
+  --accent-ink: #ffffff;
+  --accent-muted: rgba(91, 76, 240, 0.09);
+  --accent-border: rgba(91, 76, 240, 0.32);
+  --accent-ring: rgba(91, 76, 240, 0.22);
+
+  --ok: #13845f;
+  --ok-bg: rgba(19, 132, 95, 0.09);
+  --ok-border: rgba(19, 132, 95, 0.28);
+  --warn: #b25e09;
+  --warn-bg: rgba(178, 94, 9, 0.09);
+  --warn-border: rgba(178, 94, 9, 0.28);
+  --error: #c8323b;
+  --error-bg: rgba(200, 50, 59, 0.08);
+  --error-border: rgba(200, 50, 59, 0.28);
+  --info: #2a6fdb;
+
+  --shadow-sm: 0 1px 2px rgba(24, 18, 48, 0.06), 0 1px 1px rgba(24, 18, 48, 0.04);
+  --shadow: 0 18px 40px -18px rgba(24, 18, 48, 0.28);
+  --glow-accent: 0 0 0 4px var(--accent-ring);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+
+  --dock-bg: rgba(255, 255, 255, 0.86);
+  --header-bg: rgba(246, 244, 239, 0.86);
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui,
+    -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12111a;
+    --panel: #1a1924;
+    --panel-strong: #24222f;
+    --card: #1f1d29;
+    --card-hover: #282634;
+    --input: #14131c;
+    --input-focus: #191823;
+    --text: #e8e6f0;
+    --text-strong: #ffffff;
+    --muted: #a19db0;
+    --line: rgba(255, 255, 255, 0.07);
+    --line-strong: rgba(255, 255, 255, 0.14);
+
+    --accent: #8f84ff;
+    --accent-dark: #7a6dfa;
+    --accent-ink: #120f2a;
+    --accent-muted: rgba(143, 132, 255, 0.12);
+    --accent-border: rgba(143, 132, 255, 0.38);
+    --accent-ring: rgba(143, 132, 255, 0.25);
+
+    --ok: #4cc79a;
+    --ok-bg: rgba(76, 199, 154, 0.1);
+    --ok-border: rgba(76, 199, 154, 0.3);
+    --warn: #f0a24c;
+    --warn-bg: rgba(240, 162, 76, 0.1);
+    --warn-border: rgba(240, 162, 76, 0.3);
+    --error: #ff6b74;
+    --error-bg: rgba(255, 107, 116, 0.1);
+    --error-border: rgba(255, 107, 116, 0.3);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow: 0 22px 44px -20px rgba(0, 0, 0, 0.7);
+
+    --dock-bg: rgba(31, 29, 41, 0.88);
+    --header-bg: rgba(18, 17, 26, 0.86);
+  }
+}
+
+body {
+  background:
+    radial-gradient(1200px 500px at 85% -10%, var(--accent-muted), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  letter-spacing: -0.005em;
+  line-height: 1.5;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--font-mono);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+}
+
+/* ---- Top bar replaces the sidebar ---- */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: auto;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 12px max(24px, calc((100vw - 1180px) / 2));
+  border-right: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--header-bg);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+}
+
+.brand {
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  box-shadow: var(--shadow-sm);
+}
+
+.brand-mark img {
+  filter: brightness(0) invert(1);
+}
+
+.brand h1 {
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.brand p {
+  font-size: 11.5px;
+}
+
+.section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+}
+
+.nav-link {
+  width: auto;
+  min-height: 34px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  background: var(--panel-strong);
+  color: var(--text-strong);
+}
+
+.nav-link.active {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+  box-shadow: 0 6px 16px -8px var(--accent);
+}
+
+/* ---- Content column ---- */
+
+.main {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 36px 24px;
+  /* Same gap above the dock as above the title. */
+  padding-bottom: calc(36px + var(--action-bar-height, 0px));
+}
+
+.topbar {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed var(--line-strong);
+}
+
+.topbar h2 {
+  font-size: 26px;
+  font-weight: 760;
+  letter-spacing: -0.025em;
+}
+
+/* ---- Panels and cards ---- */
+
+.provider-strip,
+.settings-section {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+}
+
+.section-heading h3,
+[data-provider-group] > h3 {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+[data-provider-subgroup] > h4 {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.provider-card,
+.integration-card {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: none;
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.provider-card:hover,
+.integration-card:hover {
+  transform: translateY(-1px);
+  border-left-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+.provider-logo {
+  border-radius: 8px;
+}
+
+/* ---- Buttons ---- */
+
+.primary-button {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 999px;
+  box-shadow: 0 8px 18px -10px var(--accent);
+}
+
+.primary-button:hover:not(:disabled) {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+
+.secondary-button,
+.test-button,
+.ghost-button {
+  border-radius: 999px;
+}
+
+.secondary-button,
+.test-button {
+  background: var(--panel);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+/* ---- Fields ---- */
+
+.field label {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-strong);
+}
+
+.field input,
+.field select,
+.field textarea,
+.model-combobox input[type="text"] {
+  border-radius: var(--radius-sm);
+  border-color: var(--line-strong);
+  background: var(--input);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--accent);
+  background: var(--input-focus);
+  box-shadow: 0 0 0 4px var(--accent-ring);
+}
+
+.field input:disabled,
+.field select:disabled,
+.field textarea:disabled {
+  background: var(--panel-strong);
+}
+
+.model-route-row {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+
+.model-combobox-list {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+}
+
+.model-combobox-option.active {
+  background: var(--accent-muted);
+  color: var(--text-strong);
+}
+
+/* ---- Floating action dock replaces the full-width bar ---- */
+
+.action-bar {
+  left: 50%;
+  right: auto;
+  bottom: 16px;
+  width: min(1132px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  min-height: 64px;
+  padding: 12px 14px 12px 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: var(--dock-bg);
+  box-shadow: var(--shadow);
+}
+
+.integration-dialog,
+.provider-dialog {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.integration-dialog::backdrop,
+.provider-dialog::backdrop {
+  background: rgba(18, 14, 36, 0.45);
+  backdrop-filter: blur(3px);
+}
+
+/* ---- Small screens ---- */
+
+@media (max-width: 900px) {
+  .sidebar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 16px;
+    gap: 12px;
+  }
+
+  .section-nav {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    border-radius: 14px;
+  }
+
+  .main {
+    padding: 24px 16px;
+    padding-bottom: calc(24px + var(--action-bar-height, 0px));
+  }
+
+  .action-bar {
+    width: calc(100vw - 16px);
+    bottom: 8px;
+    background: var(--dock-bg);
+  }
+}
+
+@media (max-width: 600px) {
+  .brand {
+    flex-direction: row;
+    text-align: left;
+    justify-content: flex-start;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .topbar {
+    text-align: left;
+  }
+}
+
+/* Every fallback chain (global and per slot) gets a full row. */
+.field[data-key^="MODEL_FALLBACKS"] {
+  grid-column: 1 / -1;
+}
+
+/* Provider logos are drawn for dark backgrounds; give them a dark tile in light mode. */
+@media (prefers-color-scheme: light) {
+  .provider-logo {
+    box-sizing: content-box;
+    padding: 3px;
+    border-radius: 7px;
+    background: #24222f;
+  }
+}
+
+/* Provider search */
+.provider-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.provider-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-ring);
+}
+
+.provider-search-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.provider-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-strong);
+  font-size: 15px;
+}
+
+.provider-search input::placeholder {
+  color: var(--muted);
+}
+
+.provider-search input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+.provider-search-key {
+  padding: 1px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.provider-search:focus-within .provider-search-key {
+  display: none;
+}
+
+.provider-search-count {
+  flex: none;
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.provider-search-empty {
+  margin: 0 0 20px;
+  padding: 18px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .provider-search-count,
+  .provider-search-key {
+    display: none;
+  }
+}
+
+/* Each model's fallback chain, inside its routing row */
+.route-fallbacks {
+  grid-column: 1 / -1;
+  border-top: 1px dashed var(--line-strong);
+  padding-top: 10px;
+}
+
+.route-fallbacks > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-strong);
+}
+
+.route-fallbacks > summary::-webkit-details-marker {
+  display: none;
+}
+
+.route-fallbacks > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform var(--transition-fast);
+}
+
+.route-fallbacks[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.route-fallbacks-count {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--accent-muted);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.route-fallbacks > .field {
+  margin-top: 10px;
+}
+
+.route-fallbacks > .field > label {
+  display: none;
+}
+
+/* Auto-set dialog */
+.auto-set-dialog {
+  width: min(1040px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+}
+
+.auto-set-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.auto-set-table th,
+.auto-set-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.auto-set-table tr:first-child th {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.auto-set-table ol {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+
+.auto-set-model {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.auto-set-model code {
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.auto-set-chip {
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.auto-set-chip.ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.auto-set-chip.refused,
+.auto-set-chip.busy {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.auto-set-chip.broken {
+  background: var(--error-bg);
+  color: var(--error);
+}
+
+.auto-set-chip.untested {
+  background: var(--panel-strong);
+  color: var(--muted);
+}
+
+.auto-set-skipped {
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.auto-set-dialog .provider-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* A value set outside GravityRoute, with the steps to change it. */
+.field-locked-help {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.field-locked-help p {
+  margin: 0;
+}
+
+.field-locked-help summary {
+  margin-top: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.field-locked-help ul {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+
+.api-key-editor button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

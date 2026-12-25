@@ -15,7 +15,7 @@ from typing import Protocol
 from PIL import Image
 from pystray import Icon, Menu, MenuItem
 
-from anyroute.core.json_types import JsonObject
+from gravityroute.core.json_types import JsonObject
 
 
 def write_report(output: Path, report: JsonObject):
@@ -80,7 +80,7 @@ def process_report() -> JsonObject:
     ]
     for extension in extensions:
         import_module(extension)
-    from anyroute.cli.launchers.common import server_command
+    from gravityroute.cli.launchers.common import server_command
 
     return {
         "pid": os.getpid(),
@@ -129,7 +129,7 @@ def tray_report(icon: Icon) -> JsonObject:
 
 
 def main() -> None:
-    output = Path(os.environ["AR_MACOS_PROBE_OUTPUT"])
+    output = Path(os.environ["GR_MACOS_PROBE_OUTPUT"])
     report = process_report()
     write_report(output, report)
 
@@ -137,9 +137,9 @@ def main() -> None:
         item.stop()
 
     icon = Icon(
-        "ar-launcher-probe",
+        "gr-launcher-probe",
         Image.new("RGB", (32, 32), "red"),
-        "AnyRoute launcher probe",
+        "GravityRoute launcher probe",
         Menu(MenuItem("Quit", quit_probe)),
     )
     # Give both launch paths the same AppKit layout observation interval.

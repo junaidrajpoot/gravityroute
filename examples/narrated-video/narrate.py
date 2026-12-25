@@ -44,7 +44,7 @@ MODEL_FILES = {
     "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
 }
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
-CACHE = Path.home() / ".cache" / "anyroute-kokoro"
+CACHE = Path.home() / ".cache" / "gravityroute-kokoro"
 SHAPES = {"tall": (1080, 1920), "wide": (1920, 1080), "square": (1080, 1080)}
 LANGUAGES = {
     "a": "en-us",
