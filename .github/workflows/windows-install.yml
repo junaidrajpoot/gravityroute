@@ -1,0 +1,111 @@
+name: Windows install
+
+# Follows the README on a clean Windows machine: install the published release,
+# start it, connect Antigravity's settings, update, and uninstall.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/windows-install.yml"
+      - "scripts/install.ps1"
+      - "scripts/uninstall.ps1"
+      - "scripts/update/gr-update.cmd"
+
+concurrency:
+  group: windows-install-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+env:
+  GR_OPEN_BROWSER: "false"
+  ADMIN: http://127.0.0.1:8790
+
+jobs:
+  install:
+    name: Install with ${{ matrix.shell }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows PowerShell 5.1 comes with Windows; pwsh is PowerShell 7.
+        shell: [powershell, pwsh]
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - name: Install with the README command
+        run: |
+          & ([scriptblock]::Create((irm "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/scripts/install.ps1")))
+
+      - name: Find the commands and shortcuts from a new terminal
+        run: |
+          $path = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")
+          $env:Path = $path
+          foreach ($name in "gr-server", "gr-desktop", "gr-agy", "gr-doctor", "gr-update") {
+            Write-Host "$name -> $((Get-Command $name -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source)"
+          }
+          gr-server --version
+          if ($LASTEXITCODE -ne 0) { throw "gr-server --version failed" }
+          $shell = New-Object -ComObject WScript.Shell
+          foreach ($link in "$env:USERPROFILE\Desktop\GravityRoute.lnk", "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\GravityRoute.lnk") {
+            if (-not (Test-Path -LiteralPath $link)) { throw "Missing shortcut: $link" }
+            $target = $shell.CreateShortcut($link).TargetPath
+            if (-not (Test-Path -LiteralPath $target)) { throw "Shortcut $link points to missing $target" }
+            Write-Host "$link -> $target"
+          }
+          "GR_PATH=$path" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Start the tray app from its Start menu shortcut
+        run: |
+          Start-Process "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\GravityRoute.lnk"
+          $ready = $false
+          foreach ($attempt in 1..90) {
+            try { $null = Invoke-RestMethod "$env:ADMIN/health" -TimeoutSec 2; $ready = $true; break } catch { Start-Sleep -Seconds 1 }
+          }
+          if (-not $ready) { throw "GravityRoute did not answer within 90 seconds" }
+          Start-Sleep -Seconds 5
+          $app = @(Get-Process -Name gr-desktop -ErrorAction SilentlyContinue)
+          if ($app.Count -eq 0) { throw "The tray app is not running" }
+          $page = Invoke-WebRequest "$env:ADMIN/admin" -UseBasicParsing
+          if ($page.Content -notmatch "GravityRoute") { throw "The settings page did not load" }
+          Write-Host "Tray app running, settings page loaded"
+
+      - name: Connect Antigravity's settings
+        run: |
+          $headers = @{ Origin = $env:ADMIN }
+          $result = Invoke-RestMethod "$env:ADMIN/admin/api/integrations/antigravity/connect" -Method Post -Headers $headers
+          if (-not $result.connected) { throw "Not connected: $($result | ConvertTo-Json -Depth 5)" }
+          $config = Get-Content "$env:USERPROFILE\.gemini\config\config.json" -Raw | ConvertFrom-Json
+          if ($config.gateway.url -notmatch "8790") { throw "Unexpected gateway address: $($config.gateway.url)" }
+          Write-Host "Antigravity settings point to $($config.gateway.url)"
+
+      - name: Update while the app is open
+        run: |
+          $env:Path = $env:GR_PATH
+          gr-update
+          if ($LASTEXITCODE -ne 0) { throw "gr-update failed with $LASTEXITCODE" }
+          $null = Invoke-RestMethod "$env:ADMIN/health" -TimeoutSec 5
+
+      - name: Uninstall with the README command
+        run: |
+          $env:Path = $env:GR_PATH
+          Get-Process -Name gr-desktop, gr-server -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep -Seconds 3
+          & ([scriptblock]::Create((irm "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/scripts/uninstall.ps1")))
+          foreach ($left in "$env:USERPROFILE\.gravityroute", "$env:USERPROFILE\Desktop\GravityRoute.lnk", "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\GravityRoute.lnk") {
+            if (Test-Path -LiteralPath $left) { throw "Left behind: $left" }
+          }
+          $file = "$env:USERPROFILE\.gemini\config\config.json"
+          if ((Test-Path $file) -and ((Get-Content $file -Raw) -match "8790")) { throw "Antigravity still points to GravityRoute" }
+          Write-Host "Everything was removed and Antigravity's settings were put back"
+
+      - name: Show logs
+        if: failure()
+        run: |
+          Get-ChildItem "$env:USERPROFILE\.gravityroute\logs" -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Host "==== $($_.Name)"
+            Get-Content $_.FullName -Tail 80
+          }
