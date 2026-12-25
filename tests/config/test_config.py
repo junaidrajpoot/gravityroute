@@ -764,7 +764,7 @@ def test_settings_validated_replacement_preserves_original(
     ).settings
     replacement = Settings.model_validate(original.model_dump() | {"port": 8281})
 
-    assert original.port == 8463
+    assert original.port == 8790
     assert replacement.port == 8281
     assert replacement.providers == original.providers
     assert replacement.model_fallbacks == original.model_fallbacks

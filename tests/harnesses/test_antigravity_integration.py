@@ -10,7 +10,7 @@ from gravityroute.core.json_types import JsonObject
 from gravityroute.harnesses import antigravity_integration as antigravity
 from tests.wire_payload import decode_object, object_payload
 
-URL = "http://127.0.0.1:8463"
+URL = "http://127.0.0.1:8790"
 TOKEN = "local-token"
 MODELS: JsonObject = {"defaultModelId": "gr-default", "list": [], "tiers": {}}
 USER_SETTINGS: JsonObject = {

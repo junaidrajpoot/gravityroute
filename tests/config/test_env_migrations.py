@@ -583,4 +583,4 @@ def test_new_config_uses_the_new_default_port(
     managed, _legacy = _paths(monkeypatch, tmp_path)
     consolidate_managed_config({})
     assert "PORT" not in dotenv_values_from_file(managed)
-    assert Settings.model_validate({}).port == DEFAULT_PORT == 8463
+    assert Settings.model_validate({}).port == DEFAULT_PORT == 8790

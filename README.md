@@ -210,11 +210,11 @@ Run:
 gr-server
 ```
 
-GravityRoute listens on `http://127.0.0.1:8463`, a port chosen so it can run next to
+GravityRoute listens on `http://127.0.0.1:8790`, a port chosen so it can run next to
 AnyRoute CC (8462) and other local gateways. To change it, set **Port** under **Settings**.
 
 If the Admin page doesn't open by itself, go to
-[http://127.0.0.1:8463/admin](http://127.0.0.1:8463/admin). When using
+[http://127.0.0.1:8790/admin](http://127.0.0.1:8790/admin). When using
 `gr-server`, keep its terminal open.
 
 <a id="nvidia-nim-provider"></a>
@@ -463,17 +463,17 @@ rest alone. Your earlier values are kept in
 
 Antigravity is the supported client, but any client or SDK for these APIs can
 call GravityRoute. Set the base URL to
-`http://127.0.0.1:8463/v1` for OpenAI clients and `http://127.0.0.1:8463` for
+`http://127.0.0.1:8790/v1` for OpenAI clients and `http://127.0.0.1:8790` for
 Anthropic and Gemini clients.
 Every GravityRoute model works on every endpoint. If the access token
 is required, use its token as the client's API key, or add
 `-H "Authorization: Bearer <token>"` to each `curl` request.
-List the available models with `curl "http://127.0.0.1:8463/v1/models?view=messages"`.
+List the available models with `curl "http://127.0.0.1:8790/v1/models?view=messages"`.
 
 [`POST /v1/messages`](https://platform.claude.com/docs/en/api/messages):
 
 ```bash
-curl http://127.0.0.1:8463/v1/messages \
+curl http://127.0.0.1:8790/v1/messages \
   -H "Content-Type: application/json" \
   -d '{
     "model": "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
@@ -485,7 +485,7 @@ curl http://127.0.0.1:8463/v1/messages \
 [`POST /v1/chat/completions`](https://platform.openai.com/docs/api-reference/chat/create):
 
 ```bash
-curl http://127.0.0.1:8463/v1/chat/completions \
+curl http://127.0.0.1:8790/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
@@ -496,7 +496,7 @@ curl http://127.0.0.1:8463/v1/chat/completions \
 [`POST /v1/responses`](https://platform.openai.com/docs/api-reference/responses/create):
 
 ```bash
-curl http://127.0.0.1:8463/v1/responses \
+curl http://127.0.0.1:8790/v1/responses \
   -H "Content-Type: application/json" \
   -d '{
     "model": "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
@@ -507,7 +507,7 @@ curl http://127.0.0.1:8463/v1/responses \
 [`POST /v1/models/{model}:generateContent`](https://ai.google.dev/api/generate-content):
 
 ```bash
-curl http://127.0.0.1:8463/v1/models/nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b:generateContent \
+curl http://127.0.0.1:8790/v1/models/nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b:generateContent \
   -H "Content-Type: application/json" \
   -d '{"contents": [{"role": "user", "parts": [{"text": "Hello!"}]}]}'
 ```

@@ -34,7 +34,7 @@ from .provider_catalog import (
 )
 from .reasoning import ReasoningPreference
 
-DEFAULT_PORT = 8463
+DEFAULT_PORT = 8790
 
 
 def _empty_to_none(value: object) -> object:

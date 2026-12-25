@@ -236,17 +236,17 @@ def test_browser_warning_retains_owning_instance_after_server_exit(
 @pytest.mark.parametrize(
     ("occupant", "expected"),
     [
-        ("running", "GravityRoute is already running on port 8463. Use it at http://"),
-        ("stopping", "The GravityRoute instance on port 8463 is still stopping."),
-        ("other", "port 8463 is already in use by another program"),
-        ("not_found", "port 8463 is already in use by another program"),
+        ("running", "GravityRoute is already running on port 8790. Use it at http://"),
+        ("stopping", "The GravityRoute instance on port 8790 is still stopping."),
+        ("other", "port 8790 is already in use by another program"),
+        ("not_found", "port 8790 is already in use by another program"),
         (
             "forbidden",
-            "port 8463 is already in use. If GravityRoute is not already running",
+            "port 8790 is already in use. If GravityRoute is not already running",
         ),
         (
             "unreachable",
-            "port 8463 is already in use. If GravityRoute is not already running",
+            "port 8790 is already in use. If GravityRoute is not already running",
         ),
     ],
 )
