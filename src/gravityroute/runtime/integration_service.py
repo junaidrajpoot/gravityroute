@@ -1,6 +1,7 @@
 """Own integration workflows while sharing configuration publication ordering."""
 
 import asyncio
+import subprocess
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from functools import partial
@@ -24,7 +25,7 @@ from gravityroute.config.settings import Settings
 from gravityroute.core.async_rwlock import AsyncReadWriteLock
 from gravityroute.core.async_tasks import run_sync_owned
 from gravityroute.core.json_types import JsonObject
-from gravityroute.harnesses import antigravity_integration
+from gravityroute.harnesses import antigravity_app, antigravity_integration
 
 from .provider_manager import ProviderRuntimeManager
 
@@ -196,6 +197,22 @@ class IntegrationService:
     async def disconnect_antigravity(self) -> JsonObject:
         return await self._antigravity("disconnect")
 
+    async def restart_antigravity(self) -> JsonObject:
+        """Reopen Antigravity so it reads the settings already saved."""
+        self._check_integration_available()
+        try:
+            return {"restarted": [*await run_sync_owned(antigravity_app.restart)]}
+        except antigravity_app.RestartError:
+            raise ApplicationUnavailableError(
+                "Your choice is saved, but Antigravity did not close. It may be "
+                "asking you something or running a task. Quit and reopen it yourself."
+            ) from None
+        except OSError, subprocess.SubprocessError:
+            raise ApplicationUnavailableError(
+                "Your choice is saved, but Antigravity could not be restarted. Quit "
+                "and reopen it yourself."
+            ) from None
+
     async def refresh_antigravity(self) -> JsonObject:
         return self._start_integration_update(
             self._antigravity_update, partial(self._antigravity, "refresh")
@@ -224,6 +241,10 @@ class IntegrationService:
             else:
                 result = antigravity_integration.status(path, record)
             result["models"] = [model.display_name for model in models]
+            result["app"] = {
+                "can_restart": antigravity_app.can_restart(),
+                "running": [app.name for app in running_antigravity()],
+            }
             return result
 
         try:
@@ -241,6 +262,14 @@ class IntegrationService:
                 "Could not access Antigravity's config file. Check file permissions "
                 "and try again."
             ) from None
+
+
+def running_antigravity() -> tuple[antigravity_app.RunningApp, ...]:
+    """A failed process check must not hide the connection status."""
+    try:
+        return antigravity_app.running_apps()
+    except OSError, subprocess.SubprocessError:
+        return ()
 
 
 class AntigravityCatalogPublisher:

@@ -5,6 +5,7 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from gravityroute.config.constants import DEFAULT_MODEL_CONTEXT_TOKENS
+from gravityroute.config.free_models import is_free_gemini_model
 from gravityroute.config.model_refs import (
     configured_chat_model_refs,
     split_provider_model_ref,
@@ -112,7 +113,10 @@ def shown_by_filter(settings: Settings, info: ProviderModelInfo) -> bool:
     """
     provider_id, _, model = info.model_id.partition("/")
     known_free = KNOWN_FREE_MODELS.get(provider_id)
-    free = info.free if known_free is None else model in known_free
+    if provider_id == "gemini":
+        free: bool | None = is_free_gemini_model(model)
+    else:
+        free = info.free if known_free is None else model in known_free
     provider = settings.providers.get(provider_id)
     choice = (
         provider.options.get(MODEL_FILTER_OPTION_NAME) if provider is not None else None

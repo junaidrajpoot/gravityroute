@@ -15,7 +15,7 @@ from gravityroute.core.stream_delivery import (
     bind_stream_delivery,
 )
 from gravityroute.core.trace import TRACE_PAYLOAD_BINDING
-from gravityroute.harnesses import antigravity_integration
+from gravityroute.harnesses import antigravity_app, antigravity_integration
 from gravityroute.providers.base import ProviderConfig
 from tests.providers.support import (
     immediate_admission,
@@ -63,6 +63,8 @@ def _isolate_managed_config(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     """Keep every test away from real home, checkout, and running-server config."""
 
     config_dir = tmp_path / ".gravityroute"
+    # Never let a test see, quit or reopen the developer's own Antigravity.
+    monkeypatch.setattr(antigravity_app, "running_apps", lambda: ())
     monkeypatch.setattr(
         antigravity_integration,
         "config_path",

@@ -290,6 +290,7 @@ function setActiveView(viewId, { scroll = false } = {}) {
   if (["home", "integrations"].includes(activeView.id)) {
     refreshAntigravity();
   }
+  if (activeView.id === "home") void refreshFreeModels();
   renderHome();
 }
 
@@ -2262,6 +2263,7 @@ async function refreshAntigravity(retry = false, { background = false } = {}) {
     antigravity.connected = result.connected;
     antigravity.paths = result.paths;
     antigravity.models = result.models || [];
+    antigravity.app = result.app;
     antigravity.update = result.update;
     if (result.update?.state === "failed") integrationMessage("antigravityMessage", result.update.message, true);
     else if (byId("antigravityMessage").classList.contains("error")) integrationMessage("antigravityMessage", "");
@@ -2357,6 +2359,8 @@ function renderHome() {
   const slots = savedSlots();
   const connected = antigravity.connected === true;
   renderOrbit(slots.filter((slot) => !["Default", "Vision"].includes(slot.name)), connected);
+  renderFreeModels();
+  renderSource();
 
   const ready = state.config.provider_status.filter((provider) => provider.kind === "connected_account"
     ? state.authStatuses.get(provider.provider_id)?.connected
@@ -2404,7 +2408,7 @@ function renderHome() {
       const [provider, ...rest] = slot.model.split("/");
       const source = document.createElement("small");
       source.textContent = providerDisplayName(provider);
-      model.append(rest.join("/"), source);
+      model.append(rest.join("/").replace(/^models\//, ""), source);
     } else {
       model.className = "unset";
       model.textContent = slot.name === "Vision" ? "Images go to the model you picked" : "Not mapped";
@@ -2416,6 +2420,201 @@ function renderHome() {
     row.append(name, model, effort, backups);
     return row;
   }));
+}
+
+// ---- Which models Antigravity uses ----
+
+const source = { target: null, busy: false };
+
+function renderSource() {
+  const { connected } = antigravity;
+  const unknown = connected === null;
+  for (const [id, chosen] of [["useGravityRoute", connected === true], ["useBuiltIn", connected === false]]) {
+    byId(id).setAttribute("aria-pressed", String(chosen));
+    byId(id).disabled = unknown || source.busy;
+  }
+  byId("sourceNote").textContent = unknown ? "Checking the connection."
+    : connected ? "Your slots answer. Google's own models are hidden until you switch back."
+    : "Google's models and your Antigravity plan are in use. GravityRoute is standing by.";
+}
+
+function askSource(target) {
+  if ((antigravity.connected === true) === (target === "gravityroute")) return;
+  source.target = target;
+  const own = target === "builtin";
+  const running = antigravity.app?.running || [];
+  const offer = !!antigravity.app?.can_restart && running.length > 0;
+  byId("sourceDialogTitle").textContent = own ? "Use Antigravity's own models?" : "Use GravityRoute's models?";
+  byId("sourceDialogText").textContent = (own
+    ? "GravityRoute disconnects and Antigravity's earlier settings come back. Your keys and slots stay saved here."
+    : "Antigravity shows your slots instead of Google's own models.")
+    + (offer || !running.length && antigravity.app?.can_restart ? "" : " Quit and reopen Antigravity afterwards.");
+  byId("sourceRestartRow").hidden = !offer;
+  byId("sourceRestart").checked = offer;
+  integrationMessage("sourceDialogMessage", "");
+  byId("sourceDialog").showModal();
+}
+
+async function switchSource() {
+  if (source.busy) return;
+  const own = source.target === "builtin";
+  const restart = !byId("sourceRestartRow").hidden && byId("sourceRestart").checked;
+  source.busy = true;
+  byId("confirmSource").disabled = true;
+  byId("confirmSource").textContent = restart ? "Restarting…" : "Switching…";
+  integrationMessage("sourceDialogMessage", "");
+  try {
+    const result = await api(`${antigravityPath}/${own ? "disconnect" : "connect"}`, { method: "POST" });
+    antigravity.connected = result.connected;
+    antigravity.models = result.models || [];
+    antigravity.app = result.app;
+    antigravity.update = null;
+    let message = result.app?.running?.length ? "Saved. Quit and reopen Antigravity to finish." : "Saved. Antigravity uses this the next time you open it.";
+    let failed = false;
+    if (restart) {
+      try {
+        await api(`${antigravityPath}/restart`, { method: "POST" });
+        message = "Done. Antigravity was restarted.";
+      } catch (error) {
+        message = error.message;
+        failed = true;
+      }
+    }
+    byId("sourceDialog").close();
+    integrationMessage("sourceMessage", message, failed);
+  } catch (error) {
+    integrationMessage("sourceDialogMessage", error.message, true);
+  } finally {
+    source.busy = false;
+    byId("confirmSource").disabled = false;
+    byId("confirmSource").textContent = "Switch";
+    renderAntigravity();
+  }
+}
+
+function setupSource() {
+  byId("useGravityRoute").addEventListener("click", () => askSource("gravityroute"));
+  byId("useBuiltIn").addEventListener("click", () => askSource("builtin"));
+  byId("confirmSource").addEventListener("click", switchSource);
+  byId("cancelSource").addEventListener("click", () => byId("sourceDialog").close());
+  byId("closeSource").addEventListener("click", () => byId("sourceDialog").close());
+}
+
+// ---- Free Gemini models ----
+
+const freeModels = { data: null, request: 0 };
+
+async function refreshFreeModels() {
+  const request = ++freeModels.request;
+  try {
+    const data = await api("/admin/api/free-models");
+    if (request !== freeModels.request) return;
+    freeModels.data = data;
+    renderFreeModels();
+  } catch {
+    // Home stays useful without this list; the next visit tries again.
+  }
+}
+
+const QUICK_FREE_BACKUP = "gemini/models/gemini-3.5-flash-lite";
+
+// Free models are often busy, so what the slot used before stays right behind.
+function draftBackups(modelKey, previous, next) {
+  const list = byId(`field-${modelKey.replace(/^MODEL_/, "MODEL_FALLBACKS_")}`);
+  const editor = list?.closest(".model-list-editor")?.modelListEditor;
+  if (!editor || list.disabled) return;
+  const before = previous && previous !== "None" ? previous : state.fields.get("MODEL")?.value;
+  const kept = editor.values.filter((entry) => ![before, QUICK_FREE_BACKUP].includes(entry.model));
+  const first = [before, QUICK_FREE_BACKUP].filter((ref, index, all) => ref && all.indexOf(ref) === index)
+    .map((model) => ({ model, reasoning: "inherit", api_key_number: 1 }));
+  editor.values = [...first, ...kept].filter((entry) => entry.model !== next);
+  editor.sync();
+  editor.renderRows();
+  const section = editor.element.closest("details");
+  if (section) section.open = true;
+}
+
+// Fill the Models form without saving, so the person reviews it first.
+function draftModels(values, { withBackups = false } = {}) {
+  navigateToView("model_config");
+  for (const [key, ref] of Object.entries(values)) {
+    const input = byId(`field-${key}`);
+    if (!input || input.disabled) continue;
+    if (withBackups) draftBackups(key, input.value, ref);
+    input.value = ref;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  document.dispatchEvent(new PointerEvent("pointerdown"));
+  updateDirtyState();
+  const count = Object.keys(changedValues()).length;
+  showMessage(count ? "Check the slots, then choose Save changes." : "These slots already use these models.");
+}
+
+function renderFreeModels() {
+  const { data } = freeModels;
+  if (!data || !state.config) return;
+  const hasKey = state.config.provider_status.some((provider) => provider.provider_id === "gemini" && provider.status === "configured");
+  byId("freeModelsNote").textContent = hasKey
+    ? "Your Gemini key is saved. Put any of these in a slot; when a free limit runs out, that slot's backups take over."
+    : "One free key from Google AI Studio unlocks all of these. No payment card needed.";
+  const actions = [];
+  if (hasKey) {
+    actions.push(authButton("Fill my slots", () => draftModels(Object.fromEntries(
+      data.models.filter((model) => model.available !== false).flatMap((model) => model.slots.map((slot) => [slot, model.ref])),
+    ), { withBackups: true })));
+  } else {
+    const link = document.createElement("a");
+    link.className = "secondary-button";
+    link.href = "https://aistudio.google.com/apikey";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Get a free key";
+    actions.push(link, authButton("Add Gemini key", () => {
+      navigateToView("providers");
+      void openProviderDialog("gemini");
+    }));
+  }
+  byId("freeModelsActions").replaceChildren(...actions);
+  const slots = SLOT_ROUTES.filter(([name]) => name !== "Vision");
+  byId("freeModels").replaceChildren(...data.models.map((model) => {
+    const item = document.createElement("li");
+    item.className = "free-model";
+    const name = document.createElement("strong");
+    name.textContent = model.name;
+    const id = document.createElement("code");
+    id.textContent = model.ref.split("/").pop();
+    const purpose = document.createElement("span");
+    purpose.textContent = model.good_for;
+    item.append(name, id, purpose);
+    const used = SLOT_ROUTES.filter(([, key]) => state.fields.get(key)?.value === model.ref).map(([slot]) => slot);
+    if (used.length) {
+      const status = document.createElement("span");
+      status.className = "free-model-used";
+      status.textContent = `Used by ${used.join(", ")}`;
+      item.append(status);
+    }
+    const pick = document.createElement("select");
+    pick.setAttribute("aria-label", `Use ${model.name} in a slot`);
+    const blocked = !hasKey ? "Needs a key" : model.available === false ? "Not on your key" : "";
+    pick.disabled = !!blocked;
+    pick.append(option("", blocked || "Use in slot"), ...slots.map(([slot, key]) => option(key, slot)));
+    pick.addEventListener("change", () => {
+      const key = pick.value;
+      if (!key) return;
+      pick.value = "";
+      draftModels({ [key]: model.ref }, { withBackups: key !== "MODEL" });
+      document.querySelector(`[data-slot-row="${key}"]`)?.scrollIntoView({ block: "center" });
+    });
+    item.append(pick);
+    return item;
+  }));
+  const source = byId("freeModelsSource");
+  const link = document.createElement("a");
+  link.href = data.pricing_url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Google's pricing page";
+  source.replaceChildren(`Checked ${data.checked_on} on `, link, ". Limits are per Google project, and Google may use free prompts to improve its products, so avoid private code.");
 }
 
 function renderOrbit(slots, connected) {
@@ -2472,6 +2671,7 @@ function setupTheme() {
 setupProviderSearch();
 setupAutoSet();
 setupTheme();
+setupSource();
 
 load().then(showRestartNotice).catch((error) => {
   showMessage(error.message, "error");

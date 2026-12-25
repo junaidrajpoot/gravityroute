@@ -31,7 +31,7 @@ from gravityroute.core.anthropic.models import MessagesRequest
 from gravityroute.core.openai_responses import OpenAIResponsesRequest
 from gravityroute.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
 from gravityroute.core.stream_output import StreamOutput
-from gravityroute.harnesses import antigravity_integration
+from gravityroute.harnesses import antigravity_app, antigravity_integration
 from gravityroute.providers.base import BaseProvider, ProviderConfig
 from gravityroute.providers.credential_validation import (
     CredentialCheck,
@@ -148,6 +148,8 @@ def admin_base_url(
     """Serve one fully isolated Admin application on an OS-assigned port."""
 
     config_dir = tmp_path / ".gravityroute"
+    # Never let a test see, quit or reopen the developer's own Antigravity.
+    monkeypatch.setattr(antigravity_app, "running_apps", lambda: ())
     monkeypatch.setattr(
         antigravity_integration,
         "config_path",

@@ -61,7 +61,7 @@ Free-tier availability and limits are controlled by each provider and may change
 
 ## Before You Connect
 
-- **Antigravity's built-in models are replaced while you are connected.** Disconnect and restart Antigravity to get them back.
+- **Antigravity's built-in models are replaced while you are connected.** Switch back on Home at any time.
 - **The gateway setting GravityRoute uses is built into Antigravity, but Google does not document it for personal use.** Google's plans page lists custom endpoints in the app as unsupported, so an Antigravity update could change or remove it.
 - **Read [Google's Antigravity terms](https://antigravity.google/terms) and decide for yourself.** GravityRoute does not modify Antigravity and never uses your Google sign-in, but Google has not said that this setup is allowed.
 
@@ -89,6 +89,24 @@ In the saved settings, slots keep their original names:
 | Flash | `MODEL_SONNET` | Builder | `MODEL_GPT_6_2_ASTRA` |
 | Flash Lite | `MODEL_HAIKU` | Coder | `MODEL_GPT_6_ASTRA` |
 | Architect | `MODEL_FABLE` | Long Context | `MODEL_GPT_6_LUNA` |
+
+### Free Gemini models
+
+Home lists the Gemini models Google offers free of charge, including **Gemini 4
+Hydrogen** and **Gemini Helium**, which are also in Antigravity's free plan. Add
+one free key from [Google AI Studio](https://aistudio.google.com/apikey), then
+click **Fill my slots**. You review the changes before saving, and the model each
+slot used before stays as its first backup, because free models are often busy.
+
+This uses AI Studio's quota, not Antigravity's. Limits are per Google project, and
+Google may use free prompts to improve its products.
+
+### Switch back to Antigravity's own models
+
+Under **Antigravity is using** on Home, choose **Antigravity's own models**.
+GravityRoute disconnects, puts your earlier settings back and, on a Mac, can
+restart Antigravity for you. Your keys and slots stay saved for when you switch
+back. On Windows and Linux, reopen Antigravity yourself.
 
 ### Fallback chains that keep long jobs running
 

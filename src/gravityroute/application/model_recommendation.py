@@ -149,12 +149,13 @@ SLOTS = (
 _ROLE_FAMILIES: Mapping[Role, tuple[str, ...]] = {
     Role.PLANNER: (
         r"nemotron-3-ultra",
+        r"gemini-4-hydrogen",
         r"kimi-k3",
         r"glm-5(\.\d+)?(?!-flash)",
         r"intellect-4",
         r"deepseek-v4(?!.*flash)",
         r"qwen4(?!.*a3b)",
-        r"gemini-(flash|pro)-latest|gemini-3\.\d-flash(?!-lite)",
+        r"gemini-(flash|pro)-latest|gemini-helium|gemini-3\.\d-flash(?!-lite)",
         r"step-5",
         r"gpt-oss-120b",
         r"glm-5.*flash|deepseek-v4.*flash",
@@ -163,6 +164,8 @@ _ROLE_FAMILIES: Mapping[Role, tuple[str, ...]] = {
     ),
     Role.CODER: (
         r"glm-5",
+        r"gemini-4-hydrogen",
+        r"gemini-helium",
         r"qwen.*coder|devstral|codestral",
         r"kimi-k3",
         r"qwen4",
@@ -189,7 +192,9 @@ _ROLE_FAMILIES: Mapping[Role, tuple[str, ...]] = {
         r"gpt-oss-120b",
     ),
     Role.LONG: (
+        r"gemini-4-hydrogen",
         r"nemotron-3-ultra",
+        r"gemini-helium",
         r"intellect-4",
         r"glm-5",
         r"gemini-(flash|pro)-latest|gemini-3\.\d-flash(?!-lite)",
@@ -201,7 +206,7 @@ _ROLE_FAMILIES: Mapping[Role, tuple[str, ...]] = {
         r"nemotron-3\.5-super-vl|super-vl",
         r"gemma-4-31b",
         r"nemotron-3-nano-omni|omni",
-        r"gemini-flash-latest|gemini-3\.\d-flash(?!-lite)",
+        r"gemini-4-hydrogen|gemini-helium|gemini-flash-latest|gemini-3\.\d-flash(?!-lite)",
         r"llama-4-scout|vision|-vl\b",
         r"gemma-4",
         r"inkling",

@@ -151,3 +151,43 @@ async def test_discovery_capability_drives_classifier_allowance(
             )
     finally:
         await provider.cleanup()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("wire", ["responses", "chat", "gemini"])
+@pytest.mark.parametrize(
+    ("model", "expected"),
+    [
+        ("gemini-4-hydrogen", {"thinkingLevel": "low", "includeThoughts": False}),
+        ("gemini-helium", {"thinkingLevel": "low", "includeThoughts": False}),
+        ("gemini-3.5-flash-lite", {"thinkingLevel": "low", "includeThoughts": False}),
+        ("gemini-2.5-flash", {"thinkingBudget": 0, "includeThoughts": False}),
+        ("gemma-4-31b-it", None),
+    ],
+)
+async def test_off_uses_a_setting_each_model_accepts(
+    wire: str, model: str, expected: JsonObject | None
+) -> None:
+    bodies = []
+
+    def reply(request: httpx.Request):
+        bodies.append(decode_object(request.content))
+        return _sse([{"text": "answer"}])
+
+    provider = GeminiProvider(
+        make_provider_config(api_key="key", base_url=GEMINI_DEFAULT_BASE),
+        admission=immediate_admission(),
+        transport=httpx.MockTransport(reply),
+    )
+    request = _request(wire).model_copy(update={"model": f"models/{model}"}, deep=True)
+    try:
+        await _collect(
+            wire,
+            stream_provider_request(
+                provider, wire, request, reasoning=ReasoningPolicy.off()
+            ),
+        )
+        config = object_payload(bodies[0]["generationConfig"])
+        assert config.get("thinkingConfig") == expected
+    finally:
+        await provider.cleanup()

@@ -1,5 +1,6 @@
 """Google AI Studio provider using native GenerateContent and model discovery."""
 
+import re
 from collections.abc import AsyncIterator
 from decimal import Decimal, InvalidOperation
 from typing import override
@@ -23,6 +24,7 @@ from gravityroute.core.gemini.native_request import (
 from gravityroute.core.json_types import (
     DecimalJsonObject,
     DecimalJsonValue,
+    JsonObject,
     json_array,
 )
 from gravityroute.core.openai_responses import (
@@ -68,6 +70,26 @@ def _model_token_limit(value: DecimalJsonValue) -> int | None:
     elif type(value) is not int:
         return None
     return int(value) if -(2**31) <= value < 2**31 else None
+
+
+# Gemini 3 and later cannot stop thinking: a zero budget is refused or hangs.
+_ALWAYS_THINKS = re.compile(r"gemini-(?:[3-9]|\d\d|helium)")
+
+
+def _soften_off(body: JsonObject, model: str) -> None:
+    """Turn "Off" into the least thinking a newer model accepts, kept hidden."""
+    config = body.get("generationConfig")
+    if not isinstance(config, dict):
+        return
+    thinking = config.get("thinkingConfig")
+    if not isinstance(thinking, dict) or thinking.get("thinkingBudget") != 0:
+        return
+    model_id = model.removeprefix("models/")
+    if _ALWAYS_THINKS.match(model_id):
+        del thinking["thinkingBudget"]
+        thinking.update(thinkingLevel="low", includeThoughts=False)
+    elif model_id.startswith("gemma-"):
+        del config["thinkingConfig"]
 
 
 class GeminiProvider(BaseProvider):
@@ -180,6 +202,7 @@ class GeminiProvider(BaseProvider):
         try:
             body = messages_to_gemini(prepared)
             apply_reasoning(body, wire_reasoning, native=False)
+            _soften_off(body, request.model)
         except ValueError as error:
             raise InvalidRequestError(str(error)) from error
         correction = (
@@ -214,6 +237,7 @@ class GeminiProvider(BaseProvider):
         try:
             body = responses_to_gemini(request)
             apply_reasoning(body, call.reasoning, native=False)
+            _soften_off(body, request.model)
         except ValueError as error:
             raise InvalidRequestError(str(error)) from error
         adapter = ResponsesToolAdapter(request, ResponsesToolPolicy())
@@ -237,6 +261,7 @@ class GeminiProvider(BaseProvider):
         try:
             body = chat_to_gemini(request)
             apply_reasoning(body, call.reasoning, native=False)
+            _soften_off(body, request.model)
         except ValueError as error:
             raise InvalidRequestError(str(error)) from error
         return self._gemini.stream(
@@ -259,6 +284,7 @@ class GeminiProvider(BaseProvider):
         try:
             body = native_gemini_body(request)
             apply_reasoning(body, call.reasoning, native=True)
+            _soften_off(body, request.model)
         except ValueError as error:
             raise InvalidRequestError(str(error)) from error
 

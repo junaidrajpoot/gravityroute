@@ -449,6 +449,7 @@ PROVIDER_CATALOG: dict[str, ProviderDescriptor] = {
         credential_url="https://aistudio.google.com/apikey",
         default_base_url=GEMINI_DEFAULT_BASE,
         proxy_env="GEMINI_PROXY",
+        options=(model_filter_option("GEMINI", "free"),),
     ),
     "vertex": ProviderDescriptor(
         provider_id="vertex",

@@ -27,6 +27,8 @@ class AdminIntegrationsPort(Protocol):
 
     async def refresh_antigravity(self) -> JsonObject: ...
 
+    async def restart_antigravity(self) -> JsonObject: ...
+
 
 class AdminRuntimePort(Protocol):
     """Runtime operations exposed by the local Admin API."""

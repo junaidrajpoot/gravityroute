@@ -30,6 +30,11 @@ from gravityroute.application.model_recommendation import (
 from gravityroute.config.admin.custom_providers import CustomProviderMutation
 from gravityroute.config.admin.manifest import FIELD_BY_KEY
 from gravityroute.config.errors import ConfigConflictError
+from gravityroute.config.free_models import (
+    GEMINI_FREE_CHECKED,
+    GEMINI_FREE_MODELS,
+    GEMINI_PRICING_URL,
+)
 from gravityroute.config.provider_catalog import (
     PROVIDER_CATALOG,
     ProviderAuthKind,
@@ -257,6 +262,32 @@ async def models(
     return _model_options(services)
 
 
+@router.get("/admin/api/free-models")
+async def free_models(request: Request, services: ApiServices = Depends(get_services)):
+    """List Gemini's free models, whether or not a key is saved yet."""
+    require_loopback_admin(request)
+    # Google decides per account; an empty list means nothing was discovered yet.
+    offered = {
+        info.model_id
+        for info in services.requests.cached_prefixed_model_infos()
+        if info.model_id.startswith("gemini/")
+    }
+    return {
+        "checked_on": GEMINI_FREE_CHECKED,
+        "pricing_url": GEMINI_PRICING_URL,
+        "models": [
+            {
+                "ref": model.ref,
+                "name": model.name,
+                "good_for": model.good_for,
+                "slots": list(model.slots),
+                "available": model.ref in offered if offered else None,
+            }
+            for model in GEMINI_FREE_MODELS
+        ],
+    }
+
+
 @router.get("/admin/api/integrations/antigravity")
 async def antigravity_status(
     request: Request, services: ApiServices = Depends(get_services)
@@ -279,6 +310,14 @@ async def disconnect_antigravity(
 ):
     require_loopback_admin(request)
     return await _integration_response(services.integrations.disconnect_antigravity)
+
+
+@router.post("/admin/api/integrations/antigravity/restart")
+async def restart_antigravity(
+    request: Request, services: ApiServices = Depends(get_services)
+):
+    require_loopback_admin(request)
+    return await _integration_response(services.integrations.restart_antigravity)
 
 
 @router.post("/admin/api/integrations/antigravity/refresh")

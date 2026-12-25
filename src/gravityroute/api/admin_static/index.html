@@ -54,10 +54,48 @@
 
         <div id="adminViews" class="admin-views">
           <section id="view-home" class="admin-view active" data-view="home">
+            <section class="panel source-switch" aria-labelledby="sourceTitle">
+              <div>
+                <h3 id="sourceTitle">Antigravity is using</h3>
+                <p id="sourceNote"></p>
+                <p id="sourceMessage" class="message-area" role="status" hidden></p>
+              </div>
+              <div class="source-options" role="group" aria-labelledby="sourceTitle">
+                <button id="useGravityRoute" type="button">GravityRoute</button>
+                <button id="useBuiltIn" type="button">Antigravity's own models</button>
+              </div>
+            </section>
+            <dialog id="sourceDialog" class="integration-dialog" aria-labelledby="sourceDialogTitle" aria-describedby="sourceDialogText">
+              <div class="section-heading">
+                <h3 id="sourceDialogTitle"></h3>
+                <button id="closeSource" class="ghost-button" type="button" aria-label="Close">×</button>
+              </div>
+              <p id="sourceDialogText"></p>
+              <label id="sourceRestartRow" class="check-row">
+                <input id="sourceRestart" type="checkbox" checked />
+                <span>Restart Antigravity now. This stops any task running in it, and may install an update that is waiting.</span>
+              </label>
+              <p id="sourceDialogMessage" class="message-area error" role="alert" hidden></p>
+              <div class="provider-dialog-footer">
+                <button id="cancelSource" class="secondary-button" type="button">Cancel</button>
+                <button id="confirmSource" class="primary-button" type="button">Switch</button>
+              </div>
+            </dialog>
             <div class="home-top">
               <div id="homeOrbit" class="orbit" role="group" aria-label="Your slots around Antigravity"></div>
               <ol id="homeSteps" class="home-steps"></ol>
             </div>
+            <section class="panel free-models" aria-labelledby="freeModelsTitle">
+              <div class="panel-heading">
+                <div>
+                  <h3 id="freeModelsTitle">Free Gemini models</h3>
+                  <p id="freeModelsNote"></p>
+                </div>
+                <div id="freeModelsActions" class="panel-actions"></div>
+              </div>
+              <ul id="freeModels"></ul>
+              <p id="freeModelsSource" class="free-models-source"></p>
+            </section>
             <section class="panel" aria-labelledby="homeRoutesTitle">
               <div class="panel-heading"><h3 id="homeRoutesTitle">What answers for each slot</h3></div>
               <div class="route-table-wrap">

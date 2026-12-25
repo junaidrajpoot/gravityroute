@@ -432,6 +432,42 @@ button.startup-busy::before,
 .route-table .unset { color: var(--muted); }
 .route-table td:last-child { font-variant-numeric: tabular-nums; }
 
+/* ---- Which models Antigravity uses ---- */
+
+.source-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding: 18px 24px; }
+.source-switch > :first-child { flex: 1 1 320px; }
+.source-switch h3 { margin: 0; font-size: 17px; font-weight: 600; }
+.source-switch p { margin: 2px 0 0; color: var(--muted); }
+.source-switch p.message-area { margin-top: 6px; }
+.source-switch p.ok { color: var(--ok); }
+.source-switch p.error { color: var(--error); }
+.source-options { display: grid; grid-auto-flow: column; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.source-options button { min-height: 42px; padding: 0 18px; border: 0; background: transparent; color: var(--text); font-weight: 600; cursor: pointer; }
+.source-options button + button { border-left: 1px solid var(--line-strong); }
+.source-options button:hover:not(:disabled) { color: var(--accent); }
+.source-options button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.source-options button:disabled { cursor: wait; opacity: 0.6; }
+.check-row { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; margin-bottom: 16px; cursor: pointer; }
+.check-row input { width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--accent); }
+
+/* ---- Free Gemini models ---- */
+
+.free-models .panel-heading { flex-wrap: wrap; align-items: flex-start; }
+.free-models .panel-heading > :first-child { flex: 1 1 320px; }
+.free-models .panel-heading p { max-width: 68ch; margin: 3px 0 0; color: var(--muted); }
+.panel-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.free-models ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; padding: 0; border-bottom: 1px solid var(--line); list-style: none; }
+.free-model { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 14px; padding: 12px 24px; border-top: 1px solid var(--line); }
+.free-model:nth-child(odd) { border-right: 1px solid var(--line); }
+.free-model strong { color: var(--text-strong); font-weight: 600; }
+.free-model code { grid-column: 1; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.free-model span { grid-column: 1; }
+.free-model .free-model-used { color: var(--ok); font-size: 13px; font-weight: 600; }
+.free-model select { grid-column: 2; grid-row: 1 / span 4; width: 138px; min-height: 34px; padding: 4px 32px 4px 11px; border: 1px solid var(--line-strong); border-radius: var(--radius); appearance: none; background: var(--field) var(--chevron) right 10px center / 12px no-repeat; color: var(--text-strong); font-size: 13px; cursor: pointer; }
+.free-model select:disabled { color: var(--muted); cursor: not-allowed; }
+.free-models-source { margin: 0; padding: 12px 24px 16px; color: var(--muted); font-size: 12.5px; }
+.free-models-source a { color: var(--accent); }
+
 /* ---- Providers ---- */
 
 .provider-search {
@@ -765,6 +801,8 @@ button.startup-busy::before,
   .action-bar { left: 0; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; padding: 10px 16px; }
   .action-bar .message-area { grid-column: 1 / -1; grid-row: 2; }
   .action-bar .message-area:empty { display: none; }
+  .free-models ul { grid-template-columns: minmax(0, 1fr); }
+  .free-model:nth-child(odd) { border-right: 0; }
   .antigravity-card { grid-template-columns: minmax(0, 1fr); }
   .antigravity-link { border-right: 0; border-bottom: 1px solid var(--line); }
 }
@@ -775,8 +813,10 @@ button.startup-busy::before,
   .provider-search-count, .provider-search-key, .nav-link svg { display: none; }
   .brand p { display: none; }
   .orbit { aspect-ratio: 1.05; }
+  .source-options { width: 100%; grid-template-columns: 1fr 1.4fr; }
+  .source-options button { padding: 0 8px; font-size: 13px; }
   .orbit-slot { font-size: 11.5px; }
-  .home-step, .panel-heading { padding-right: 16px; padding-left: 16px; }
+  .home-step, .panel-heading, .free-model, .free-models-source { padding-right: 16px; padding-left: 16px; }
   .route-table :is(th, td):first-child { padding-left: 16px; }
 }
 

@@ -209,6 +209,7 @@ def test_admin_option_fields_sit_between_credentials_and_base_urls() -> None:
         "OPENROUTER_MODEL_FILTER",
         "ANTHROPIC_WORKSPACE_ID",
         "ZENMUX_MODEL_FILTER",
+        "GEMINI_MODEL_FILTER",
         "VERTEX_PROJECT_ID",
         "VERTEX_LOCATION",
         "KILO_MODEL_FILTER",
