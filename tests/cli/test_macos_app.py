@@ -10,6 +10,9 @@ import pytest
 from gravityroute.cli import macos_app
 from gravityroute.core.json_types import JsonObject
 
+# Windows reports link targets in its extended form, and never installs this app.
+posix_links = pytest.mark.skipif(os.name == "nt", reason="POSIX symlink targets")
+
 
 @pytest.fixture
 def runtime(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
@@ -274,6 +277,7 @@ def system_folder(
     return home, macos_app.SYSTEM_APPLICATIONS / macos_app.APP_NAME
 
 
+@posix_links
 def test_app_goes_to_the_main_applications_folder(
     system_folder: tuple[Path, Path],
 ) -> None:
@@ -286,6 +290,7 @@ def test_app_goes_to_the_main_applications_folder(
     assert list(app.parent.iterdir()) == [app]
 
 
+@posix_links
 def test_update_moves_an_older_personal_install(
     system_folder: tuple[Path, Path],
 ) -> None:
