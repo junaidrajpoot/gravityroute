@@ -36,7 +36,7 @@ def build() -> None:
                 "-Wall",
                 "-Wextra",
                 "-Werror",
-                f'-DAR_PYTHON_VERSION="{version}"',
+                f'-DGR_PYTHON_VERSION="{version}"',
                 "-framework",
                 "AppKit",
                 "-framework",

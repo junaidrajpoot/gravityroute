@@ -380,7 +380,7 @@ if [ "${{1:-}}" = "tool" ] && [ "${{2:-}}" = "install" ]; then
     if [ "$FAIL_STEP" != "gr-missing" ]; then
         cp "$FAKE_FIXTURES/gr-command.sh" "$tool_bin/gr-agy"
     fi
-    chmod +x "$tool_bin"/ar-*
+    chmod +x "$tool_bin"/gr-*
     exit 0
 fi
 if [ "${{1:-}}" = "tool" ] && [ "${{2:-}}" = "update-shell" ]; then
