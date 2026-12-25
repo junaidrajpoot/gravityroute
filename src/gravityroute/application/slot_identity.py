@@ -1,10 +1,10 @@
 """Tell the model, truthfully, which GravityRoute slot it answers for.
 
-Claude Code only gives the model an opaque model id. For a named slot (GPT 6.3
+Claude Code only gives the model an opaque model id. For a named slot (Planner
 Astra, Opus, ...) GravityRoute adds one system line with the sentence to use when
 asked which model it is, naming the model that actually serves the request:
 
-    You're using GPT 6.3 Astra in Antigravity, served right now by Kimi K3.1
+    You're using Planner in Antigravity, served right now by Kimi K3.1
     Pro on NVIDIA NIM (with automatic fallback to other free models).
 
 When a fallback takes over, the line is rewritten to name the fallback.

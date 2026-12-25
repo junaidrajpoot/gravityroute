@@ -63,7 +63,7 @@ class SlotSpec:
 SLOTS = (
     SlotSpec("Default", "MODEL", "", "MODEL_FALLBACKS", Role.PLANNER, "", 0),
     SlotSpec(
-        "Opus",
+        "Pro",
         "MODEL_OPUS",
         "REASONING_OPUS",
         "MODEL_FALLBACKS_OPUS",
@@ -72,7 +72,7 @@ SLOTS = (
         0,
     ),
     SlotSpec(
-        "Fable",
+        "Architect",
         "MODEL_FABLE",
         "REASONING_FABLE",
         "MODEL_FALLBACKS_FABLE",
@@ -81,7 +81,7 @@ SLOTS = (
         1,
     ),
     SlotSpec(
-        "Sonnet",
+        "Flash",
         "MODEL_SONNET",
         "REASONING_SONNET",
         "MODEL_FALLBACKS_SONNET",
@@ -90,7 +90,7 @@ SLOTS = (
         0,
     ),
     SlotSpec(
-        "Haiku",
+        "Flash Lite",
         "MODEL_HAIKU",
         "REASONING_HAIKU",
         "MODEL_FALLBACKS_HAIKU",
@@ -99,7 +99,7 @@ SLOTS = (
         0,
     ),
     SlotSpec(
-        "GPT 6.3 Astra",
+        "Planner",
         "MODEL_GPT_6_3_ASTRA",
         "REASONING_GPT_6_3_ASTRA",
         "MODEL_FALLBACKS_GPT_6_3_ASTRA",
@@ -108,7 +108,7 @@ SLOTS = (
         1,
     ),
     SlotSpec(
-        "GPT 6.2 Astra",
+        "Builder",
         "MODEL_GPT_6_2_ASTRA",
         "REASONING_GPT_6_2_ASTRA",
         "MODEL_FALLBACKS_GPT_6_2_ASTRA",
@@ -117,7 +117,7 @@ SLOTS = (
         1,
     ),
     SlotSpec(
-        "GPT 6 Astra",
+        "Coder",
         "MODEL_GPT_6_ASTRA",
         "REASONING_GPT_6_ASTRA",
         "MODEL_FALLBACKS_GPT_6_ASTRA",
@@ -126,7 +126,7 @@ SLOTS = (
         2,
     ),
     SlotSpec(
-        "GPT 6 Luna",
+        "Long Context",
         "MODEL_GPT_6_LUNA",
         "REASONING_GPT_6_LUNA",
         "MODEL_FALLBACKS_GPT_6_LUNA",

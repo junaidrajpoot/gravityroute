@@ -3,10 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>GravityRoute Admin</title>
-    <link rel="icon" href="data:," />
+    <title>GravityRoute</title>
+    <link rel="icon" href="/admin/assets/__GR_VERSION__/app-icon.svg" />
     <link rel="stylesheet" href="/admin/assets/__GR_VERSION__/admin.css" />
-    <link rel="stylesheet" href="/admin/assets/__GR_VERSION__/theme.css" />
+    <script>
+      // Before first paint, so a saved light or dark choice never flashes.
+      try {
+        const theme = localStorage.getItem("gr-theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
   </head>
   <body>
     <div class="app-shell">
@@ -23,22 +29,47 @@
           </a>
           <div>
             <h1>GravityRoute</h1>
-            <p>Server Control · v__GR_VERSION__</p>
+            <p title="Version __GR_VERSION__">Version __GR_VERSION__</p>
           </div>
         </div>
-        <nav id="sectionNav" class="section-nav" aria-label="Admin views"></nav>
+        <nav id="sectionNav" class="section-nav" aria-label="Pages"></nav>
+        <div class="rail-foot">
+          <span id="themeLabel" class="rail-foot-label">Appearance</span>
+          <div id="themeSwitch" class="theme-switch" role="group" aria-labelledby="themeLabel">
+            <button type="button" data-theme-choice="auto">Auto</button>
+            <button type="button" data-theme-choice="light">Light</button>
+            <button type="button" data-theme-choice="dark">Dark</button>
+          </div>
+        </div>
       </aside>
 
       <main class="main">
         <header class="topbar">
           <div class="page-heading">
-            <h2 id="pageTitle">Providers</h2>
+            <h2 id="pageTitle">Home</h2>
             <span id="startupMessage" class="startup-message" role="status" hidden></span>
           </div>
+          <p id="pageSummary" class="page-summary"></p>
         </header>
 
         <div id="adminViews" class="admin-views">
-          <section id="view-providers" class="admin-view active" data-view="providers">
+          <section id="view-home" class="admin-view active" data-view="home">
+            <div class="home-top">
+              <div id="homeOrbit" class="orbit" role="group" aria-label="Your slots around Antigravity"></div>
+              <ol id="homeSteps" class="home-steps"></ol>
+            </div>
+            <section class="panel" aria-labelledby="homeRoutesTitle">
+              <div class="panel-heading"><h3 id="homeRoutesTitle">What answers for each slot</h3></div>
+              <div class="route-table-wrap">
+                <table class="route-table">
+                  <thead><tr><th scope="col">Slot</th><th scope="col">Model</th><th scope="col">Effort</th><th scope="col">Backups</th></tr></thead>
+                  <tbody id="homeRoutes"></tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+
+          <section id="view-providers" class="admin-view" data-view="providers" hidden>
             <div class="provider-search" role="search">
               <svg class="provider-search-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="11" cy="11" r="7" />
@@ -60,11 +91,6 @@
               No providers match. Try a shorter name, or add a custom provider.
             </p>
             <div id="providerGroups"></div>
-            <div
-              id="providersSections"
-              class="form-sections"
-              aria-label="Runtime configuration"
-            ></div>
           </section>
 
           <section id="view-model_config" class="admin-view" data-view="model_config" hidden>
@@ -75,22 +101,26 @@
             ></div>
           </section>
 
-          <section id="view-integrations" class="admin-view provider-grid" data-view="integrations" hidden>
-            <article class="provider-strip integration-card antigravity-card">
-              <div class="section-heading">
+          <section id="view-settings" class="admin-view" data-view="settings" hidden>
+            <div id="settingsSections" class="form-sections" aria-label="Server settings"></div>
+          </section>
+
+          <section id="view-integrations" class="admin-view" data-view="integrations" hidden>
+            <article class="panel antigravity-card">
+              <div class="antigravity-link">
                 <div>
                   <h3>Google Antigravity</h3>
-                  <p>Use GravityRoute's models in the Antigravity app, IDE and CLI.</p>
+                  <p>One connection covers the app, the IDE and the CLI.</p>
                 </div>
                 <span id="antigravityStatus" class="status-pill">Checking</span>
+                <p id="antigravityMessage" class="message-area" role="status" hidden></p>
+                <button id="openAntigravity" class="primary-button" type="button" aria-busy="true" disabled>Loading…</button>
               </div>
-              <p id="antigravityMessage" class="message-area" role="status" hidden></p>
               <div class="antigravity-models">
                 <strong id="antigravityModelsHeading">Models Antigravity will show</strong>
                 <ul id="antigravityModels"></ul>
-                <p>Change these in <strong>Model Config</strong>. They update here by themselves; reopen Antigravity to see the new list.</p>
+                <p>Change these under Models. New names appear after you reopen Antigravity.</p>
               </div>
-              <button id="openAntigravity" class="primary-button" type="button" aria-busy="true" disabled>Loading…</button>
             </article>
             <dialog id="antigravityDialog" class="integration-dialog" aria-labelledby="antigravityTitle" aria-describedby="antigravityDescription">
               <div class="section-heading">
@@ -116,18 +146,18 @@
         </div>
         <div id="messageArea" class="message-area"></div>
         <div class="action-buttons">
-          <button id="applyButton" class="primary-button" type="button" disabled>Apply</button>
+          <button id="applyButton" class="primary-button" type="button" disabled>Save changes</button>
         </div>
       </footer>
     </div>
     <dialog id="autoSetDialog" class="integration-dialog auto-set-dialog" aria-labelledby="autoSetTitle" aria-describedby="autoSetDescription">
       <div class="section-heading">
-        <h3 id="autoSetTitle">Auto-set best models</h3>
+        <h3 id="autoSetTitle">Pick models for me</h3>
         <button id="closeAutoSet" class="ghost-button" type="button" aria-label="Close">×</button>
       </div>
       <p id="autoSetDescription">
         Picks a model, effort and fallback chain for every slot from the providers you added,
-        after sending each candidate one tiny test request. Nothing is saved until you apply.
+        after sending each candidate one tiny test request. Nothing is saved until you choose Use this setup.
       </p>
       <p id="autoSetStatus" class="message-area" role="status"></p>
       <div id="autoSetPlan" class="auto-set-plan"></div>
@@ -140,7 +170,7 @@
       </p>
       <div class="provider-dialog-footer">
         <button id="cancelAutoSet" class="secondary-button" type="button">Cancel</button>
-        <button id="applyAutoSet" class="primary-button" type="button" disabled>Apply these settings</button>
+        <button id="applyAutoSet" class="primary-button" type="button" disabled>Use this setup</button>
       </div>
     </dialog>
     <dialog id="providerDialog" class="integration-dialog provider-dialog" aria-labelledby="providerDialogTitle">

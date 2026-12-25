@@ -28,7 +28,7 @@ def test_saved_unverified_notice_names_the_credential_owners(
     monkeypatch.setattr(
         "gravityroute.runtime.application.check_credentials", check_credentials
     )
-    page.goto(f"{admin_base_url}/admin")
+    page.goto(f"{admin_base_url}/admin/providers")
     dialog = open_provider(page, provider_id)
     api_key_input(page, key).fill("e2e-saved-unverified")
     dialog.get_by_role("button", name="Save", exact=True).click()
@@ -54,13 +54,14 @@ def test_apply_is_the_only_config_action_and_retains_invalid_edits(
         lambda request: record_config_mutation(request.method, request.url),
     )
     page.emulate_media(reduced_motion="reduce")
-    page.goto(f"{admin_base_url}/admin")
+    page.goto(f"{admin_base_url}/admin/providers")
     expect(page.locator("#messageArea")).to_have_text("")
 
     expect(page.get_by_role("button", name="Validate", exact=True)).to_have_count(0)
-    apply_button = page.get_by_role("button", name="Apply", exact=True)
+    apply_button = page.get_by_role("button", name="Save changes", exact=True)
     expect(apply_button).to_be_disabled()
 
+    page.get_by_role("button", name="Settings", exact=True).click()
     runtime_section = page.locator("#section-runtime")
     concurrency_input = runtime_section.locator("#field-PROVIDER_MAX_CONCURRENCY")
     concurrency_input.fill("0")
@@ -109,9 +110,9 @@ def test_key_rejection_retains_edits_and_restores_focus(
         )
 
     page.route("**/admin/api/config/apply", reject_key)
-    page.goto(f"{admin_base_url}/admin")
+    page.goto(f"{admin_base_url}/admin/providers")
     expect(page.locator("#messageArea")).to_have_text("")
-    page.get_by_role("button", name="Model Config", exact=True).click()
+    page.get_by_role("button", name="Models", exact=True).click()
     other = page.locator("#field-MODEL_SONNET")
     other.fill("open_router/other-edit")
     page.get_by_role("button", name="Providers", exact=True).click()
@@ -174,7 +175,7 @@ def test_unverified_warning_survives_apply(
             json={"status": "running", "instance_id": "new-server"}
         ),
     )
-    page.goto(f"{admin_base_url}/admin")
+    page.goto(f"{admin_base_url}/admin/providers")
     expect(page.locator("#messageArea")).to_have_text("")
     open_provider(page, "nvidia_nim")
     api_key_input(page, "NVIDIA_NIM_API_KEY").fill("new-key")
@@ -184,7 +185,7 @@ def test_unverified_warning_survives_apply(
     )
     expect(page.locator("#dirtyState")).to_have_text("No changes")
     expect(page.locator('[data-provider="nvidia_nim"]')).to_be_enabled()
-    expect(page.locator("#applyButton")).to_have_text("Apply")
+    expect(page.locator("#applyButton")).to_have_text("Save changes")
     expect(page.locator("#messageArea")).to_contain_text("Verification unavailable.")
 
     current = page.locator('[data-provider-check-result="lmstudio"]')
@@ -218,7 +219,7 @@ def test_apply_network_error_unlocks_form_and_keeps_edits(
     page: Page, admin_base_url: str
 ):
     page.route("**/admin/api/config/apply", lambda route: route.abort())
-    page.goto(f"{admin_base_url}/admin")
+    page.goto(f"{admin_base_url}/admin/providers")
     expect(page.locator("#messageArea")).to_have_text("")
     open_provider(page, "nvidia_nim")
     key = api_key_input(page, "NVIDIA_NIM_API_KEY")
@@ -249,7 +250,7 @@ def test_restart_waits_for_a_new_running_server(page: Page, admin_base_url: str)
             }
         ),
     )
-    page.goto(f"{admin_base_url}/admin")
+    page.goto(f"{admin_base_url}/admin/providers")
     expect(page.locator("#messageArea")).to_have_text("")
     page.wait_for_function("!state.startupRequest && !state.startupTimer")
     page.route(status_url, lambda route: route.fulfill(json=status))
@@ -315,7 +316,7 @@ def test_restart_timeout_can_reconnect_without_resubmitting_keys(
 
     page.route("**/admin/api/config/apply", apply_result)
     page.route("**/admin/api/status", status_result)
-    page.goto(f"{admin_base_url}/admin")
+    page.goto(f"{admin_base_url}/admin/providers")
     expect(page.locator("#messageArea")).to_have_text("")
     page.clock.install()
     open_provider(page, "nvidia_nim")
@@ -330,9 +331,9 @@ def test_restart_timeout_can_reconnect_without_resubmitting_keys(
     expect(page.locator("#messageArea")).to_contain_text("Settings were saved")
     expect(page.locator("#messageArea")).to_contain_text("Verification unavailable.")
     expect(page.locator("#view-providers")).to_have_attribute("inert", "")
-    expect(page.get_by_role("link", name="Open Admin")).to_have_attribute(
-        "href", f"{admin_base_url}/admin"
-    )
+    expect(
+        page.locator("#messageArea").get_by_role("link", name="Open GravityRoute")
+    ).to_have_attribute("href", f"{admin_base_url}/admin")
     ready = True
     reconnect.click()
     expect(page.locator('[data-provider="nvidia_nim"]')).to_be_enabled()
@@ -378,7 +379,7 @@ def test_restart_to_another_local_origin_keeps_the_warning(
             json={"status": "running", "instance_id": "new-server"},
         ),
     )
-    page.goto(f"{admin_base_url}/admin")
+    page.goto(f"{admin_base_url}/admin/providers")
     expect(page.locator("#messageArea")).to_have_text("")
     open_provider(page, "nvidia_nim")
     api_key_input(page, "NVIDIA_NIM_API_KEY").fill("new-key")

@@ -30,7 +30,7 @@ def test_connect_and_disconnect_restore_the_file(page: Page, admin_base_url: str
     )
     expect(page.locator("#antigravityStatus")).to_have_text("Not connected")
     expect(page.locator("#antigravityModels li").first).to_have_text(
-        re.compile("^Default: ")
+        re.compile("^Default")
     )
 
     button.click()

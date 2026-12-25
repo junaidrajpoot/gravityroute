@@ -141,7 +141,7 @@ async def test_new_mapping_reaches_a_connected_antigravity(
         async with asyncio.timeout(5):
             while len(model_names(path)) != 2:
                 await asyncio.sleep(0.01)
-        assert model_names(path)[1] == "Opus: Two on NVIDIA NIM"
+        assert model_names(path)[1] == "Pro: Two on NVIDIA NIM"
     finally:
         await runtime.close()
 

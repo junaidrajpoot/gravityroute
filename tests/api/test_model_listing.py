@@ -525,6 +525,6 @@ def test_default_view_lists_antigravity_models() -> None:
     payload = response_object(TestClient(create_test_app(settings)).get("/v1/models"))
     assert [object_payload(row)["id"] for row in object_array(payload["data"])] == [
         "gr-default",
-        "gr-opus",
+        "gr-pro",
     ]
     assert payload["default_model_id"] == "gr-default"

@@ -244,7 +244,14 @@ def _catalog_proxy_env_keys() -> tuple[str, ...]:
 
 
 @pytest.mark.parametrize(
-    "path", ["/admin", "/admin/model_config", "/admin/integrations"]
+    "path",
+    [
+        "/admin",
+        "/admin/providers",
+        "/admin/model_config",
+        "/admin/integrations",
+        "/admin/settings",
+    ],
 )
 def test_admin_page_is_loopback_only(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, path: str
@@ -269,7 +276,7 @@ def test_admin_page_uses_installed_version(
     response = _local_client(create_test_app()).get("/admin")
 
     assert response.status_code == 200
-    assert "<p>Server Control · v9.8.7</p>" in response.text
+    assert "Version 9.8.7</p>" in response.text
     assert 'href="https://github.com/junaidrajpoot/gravityroute"' in response.text
     assert 'target="_blank"' in response.text
     assert 'rel="noopener noreferrer"' in response.text
@@ -737,7 +744,7 @@ def test_admin_static_places_reasoning_fields_in_model_config() -> None:
         encoding="utf-8"
     )
 
-    assert 'sections: ["models", "web_tools"]' in script
+    assert 'sections: ["models"]' in script
     assert 'sections: ["models", "thinking", "web_tools"]' not in script
 
 
@@ -767,7 +774,7 @@ def test_admin_static_model_combobox_owns_dropdown_and_search_behavior() -> None
     assert 'document.createElement("datalist")' not in combobox_script
     assert ".model-combobox-list" in styles
     assert ".model-combobox-option.active" in styles
-    assert styles.count("background-image: var(--dropdown-chevron)") == 2
+    assert ".model-combobox-toggle::before" in styles
 
 
 def test_admin_static_model_combobox_preserves_custom_slugs_and_none_semantics() -> (
@@ -890,7 +897,7 @@ def test_admin_config_masks_secrets_and_exposes_manifest(
         for field in array_payload(body["fields"])
         if object_payload(field)["key"] == "MODEL_FALLBACKS"
     )
-    assert object_payload(fallback_field)["label"] == "Fallback Models"
+    assert object_payload(fallback_field)["label"] == "Shared backups"
     assert object_payload(fallback_field)["value"] is None
     assert object_payload(fallback_field)["nullable"] is True
     assert object_payload(fallback_field)["restart_required"] is False

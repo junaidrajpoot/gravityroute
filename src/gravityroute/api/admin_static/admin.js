@@ -28,30 +28,60 @@ const MASKED_SECRET = "********";
 const NULL_VALUE = "__GR_NULL__";
 const VIEW_GROUPS = [
   {
+    id: "home",
+    label: "Home",
+    summary: "Which model answers for each slot, and whether Antigravity is using them.",
+    icon: '<circle cx="12" cy="12" r="3"/><path d="M19.5 8.5A8.5 8.5 0 1 0 20.5 12"/><circle cx="18.6" cy="6.6" r="1.2"/>',
+    sections: [],
+  },
+  {
     id: "providers",
     label: "Providers",
-    title: "Providers",
-    sections: ["runtime"],
-    containerId: "providersSections",
+    summary: "Add a key for each service you want to use. Keys stay on this computer.",
+    icon: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l3 3"/>',
+    sections: [],
   },
   {
     id: "model_config",
-    label: "Model Config",
-    title: "Model Config",
-    sections: ["models", "web_tools"],
+    label: "Models",
+    summary: "Map each slot to a model and choose what takes over when it fails.",
+    icon: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    sections: ["models"],
     containerId: "modelConfigSections",
   },
   {
     id: "integrations",
     label: "Antigravity",
-    title: "Antigravity",
+    summary: "Connect once. GravityRoute then keeps the model list up to date.",
+    icon: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     sections: [],
-    containerId: "view-integrations",
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    summary: "Server address, access token, limits and web tools.",
+    icon: '<path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v4M16 10v4M10 16v4"/>',
+    sections: ["runtime", "web_tools"],
+    containerId: "settingsSections",
   },
 ];
 
+// Slots in the order people read them; keys are the saved setting names.
+const SLOT_ROUTES = [
+  ["Default", "MODEL", "REASONING_POLICY"],
+  ["Pro", "MODEL_OPUS", "REASONING_OPUS"],
+  ["Flash", "MODEL_SONNET", "REASONING_SONNET"],
+  ["Flash Lite", "MODEL_HAIKU", "REASONING_HAIKU"],
+  ["Architect", "MODEL_FABLE", "REASONING_FABLE"],
+  ["Planner", "MODEL_GPT_6_3_ASTRA", "REASONING_GPT_6_3_ASTRA"],
+  ["Builder", "MODEL_GPT_6_2_ASTRA", "REASONING_GPT_6_2_ASTRA"],
+  ["Coder", "MODEL_GPT_6_ASTRA", "REASONING_GPT_6_ASTRA"],
+  ["Long Context", "MODEL_GPT_6_LUNA", "REASONING_GPT_6_LUNA"],
+  ["Vision", "MODEL_VISION", "REASONING_VISION"],
+];
+
 function viewFromLocation() {
-  return window.location.pathname.split("/")[2] || "providers";
+  return window.location.pathname.split("/")[2] || "home";
 }
 
 const byId = (id) => document.getElementById(id);
@@ -197,6 +227,7 @@ async function load({ providersOnly = false } = {}) {
   if (!providersOnly) renderSections(config.sections, config.fields);
   document.querySelectorAll(".model-list-editor").forEach((element) => element.modelListEditor.refreshKeyOptions());
   byId("configPath").textContent = config.paths.managed;
+  renderHome();
   void refreshLocalStatus(config);
   void refreshStartup();
   void refreshConnectedAccounts();
@@ -214,7 +245,8 @@ function renderNav() {
     button.type = "button";
     button.className = `nav-link${index === 0 ? " active" : ""}`;
     button.dataset.view = view.id;
-    button.textContent = view.label;
+    button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${view.icon}</svg>`;
+    button.append(view.label);
     if (index === 0) {
       button.setAttribute("aria-current", "page");
     }
@@ -230,10 +262,11 @@ function setActiveView(viewId, { scroll = false } = {}) {
   const activeView =
     VIEW_GROUPS.find((view) => view.id === viewId) || VIEW_GROUPS[0];
   state.activeView = activeView.id;
-  byId("pageTitle").textContent = activeView.title;
+  byId("pageTitle").textContent = activeView.label;
+  byId("pageSummary").textContent = activeView.summary;
   renderStartup();
   void refreshStartup();
-  document.querySelector(".action-bar").hidden = activeView.id === "integrations";
+  document.querySelector(".action-bar").hidden = ["home", "integrations"].includes(activeView.id);
 
   document.querySelectorAll(".nav-link").forEach((link) => {
     const selected = link.dataset.view === activeView.id;
@@ -254,13 +287,14 @@ function setActiveView(viewId, { scroll = false } = {}) {
   if (scroll) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-  if (activeView.id === "integrations") {
+  if (["home", "integrations"].includes(activeView.id)) {
     refreshAntigravity();
   }
+  renderHome();
 }
 
 function navigateToView(viewId) {
-  const target = viewId === "providers" ? "/admin" : `/admin/${viewId}`;
+  const target = viewId === "home" ? "/admin" : `/admin/${viewId}`;
   if (window.location.pathname + window.location.search !== target) {
     window.history.pushState({}, "", target);
   }
@@ -271,9 +305,9 @@ function renderProviders(providerStatus) {
   const container = byId("providerGroups");
   container.replaceChildren();
   [
-    ["oauth", "OAuth providers"],
-    ["cloud", "Cloud providers"],
-    ["local", "Local providers"],
+    ["cloud", "Cloud services"],
+    ["oauth", "Sign in with an account"],
+    ["local", "On this computer"],
   ].forEach(([kind, label]) => {
     const group = document.createElement("section");
     group.className = "provider-strip";
@@ -305,12 +339,12 @@ function renderProviders(providerStatus) {
   custom.className = "provider-strip";
   custom.dataset.providerGroup = "custom";
   const heading = document.createElement("h3");
-  heading.textContent = "Custom providers";
+  heading.textContent = "Your own endpoints";
   const add = authButton("Add provider", () => openCustomProviderDialog(), "primary-button");
   add.id = "addCustomProvider";
   add.disabled = !!state.config.custom_providers_locked;
   const empty = document.createElement("p");
-  empty.textContent = "No custom providers yet.";
+  empty.textContent = "None yet. Add any OpenAI- or Anthropic-compatible address.";
   empty.hidden = state.config.custom_providers.length > 0;
   const grid = document.createElement("div");
   grid.className = "provider-grid";
@@ -384,7 +418,7 @@ function renderAutoSetPlan(plan) {
   container.replaceChildren();
   const rows = plan.slots.filter((slot) => slot.model);
   if (!rows.length) {
-    byId("autoSetStatus").textContent = "No usable models found. Add a provider key under Providers first, then try again.";
+    byId("autoSetStatus").textContent = "No usable models found. Add a key under Providers first, then try again.";
     byId("autoSetStatus").className = "message-area error";
     return false;
   }
@@ -476,7 +510,7 @@ async function applyAutoSet() {
     }
     byId("autoSetDialog").close();
     await load();
-    showMessage("Auto-set applied: every slot now has a tested model and fallback chain.", "ok");
+    showMessage("Saved. Every slot now has a tested model and backups.", "ok");
   } catch (error) {
     byId("autoSetStatus").textContent = `Could not apply: ${error.message}`;
     byId("autoSetStatus").className = "message-area error";
@@ -673,7 +707,7 @@ async function openCustomProviderDialog(providerId = null) {
     actions.appendChild(authButton("Remove provider", () => apply(providerId, "delete"), "danger-button"));
     const modelConfig = document.createElement("a");
     modelConfig.href = "/admin/model_config";
-    modelConfig.textContent = "Model Config";
+    modelConfig.textContent = "Models";
     modelConfig.addEventListener("click", (event) => { event.preventDefault(); byId("providerDialog").close(); navigateToView("model_config"); });
     actions.appendChild(modelConfig);
   }
@@ -982,7 +1016,7 @@ function renderProviderCheckResult(providerId) {
 
 function renderSections(sections, fields) {
   state.modelComboboxes.clear();
-  VIEW_GROUPS.filter((view) => view.sections.length).forEach((view) => {
+  VIEW_GROUPS.filter((view) => view.containerId).forEach((view) => {
     byId(view.containerId).innerHTML = "";
   });
 
@@ -1013,7 +1047,7 @@ function renderSections(sections, fields) {
         autoSetButton.type = "button";
         autoSetButton.id = "openAutoSet";
         autoSetButton.className = "primary-button";
-        autoSetButton.textContent = "Auto-set best models";
+        autoSetButton.textContent = "Pick models for me";
         autoSetButton.addEventListener("click", openAutoSet);
         heading.appendChild(autoSetButton);
         const refreshButton = document.createElement("button");
@@ -1054,25 +1088,25 @@ function renderSections(sections, fields) {
 
 function renderModelRoutes(grid, fields) {
   const fieldsByKey = new Map(fields.map((field) => [field.key, field]));
-  const routes = [
-    ["Default", "MODEL", "REASONING_POLICY"],
-    ["Fable", "MODEL_FABLE", "REASONING_FABLE"],
-    ["Opus", "MODEL_OPUS", "REASONING_OPUS"],
-    ["Sonnet", "MODEL_SONNET", "REASONING_SONNET"],
-    ["Haiku", "MODEL_HAIKU", "REASONING_HAIKU"],
-    ["GPT 6.3 Astra", "MODEL_GPT_6_3_ASTRA", "REASONING_GPT_6_3_ASTRA"],
-    ["GPT 6.2 Astra", "MODEL_GPT_6_2_ASTRA", "REASONING_GPT_6_2_ASTRA"],
-    ["GPT 6 Astra", "MODEL_GPT_6_ASTRA", "REASONING_GPT_6_ASTRA"],
-    ["GPT 6 Luna", "MODEL_GPT_6_LUNA", "REASONING_GPT_6_LUNA"],
-    ["Vision (images)", "MODEL_VISION", "REASONING_VISION"],
-  ];
-  for (const [name, modelKey, effortKey] of routes) {
+  const list = document.createElement("div");
+  list.className = "route-list";
+  grid.appendChild(list);
+  for (const [name, modelKey, effortKey] of SLOT_ROUTES) {
     if (!fieldsByKey.has(modelKey) || !fieldsByKey.has(effortKey)) continue;
     const row = document.createElement("div");
     row.className = "model-route-row";
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", `${name} model and effort`);
-    row.append(renderField(fieldsByKey.get(modelKey)), renderField(fieldsByKey.get(effortKey)));
+    row.dataset.slotRow = modelKey;
+    const model = renderField(fieldsByKey.get(modelKey));
+    const effort = renderField(fieldsByKey.get(effortKey));
+    const head = document.createElement("div");
+    head.className = "route-head";
+    const title = document.createElement("h4");
+    title.textContent = name;
+    // The slot's purpose reads as its heading's caption, not as a field hint.
+    head.append(title, ...model.querySelectorAll(":scope > .field-description"));
+    row.append(head, model, effort);
     // Each model's own fallback chain sits right under it, not under "Show advanced".
     // The shared chain (MODEL_FALLBACKS) stays always visible below the table.
     const fallbackKey = modelKey.replace(/^MODEL_/, "MODEL_FALLBACKS_");
@@ -1081,11 +1115,36 @@ function renderModelRoutes(grid, fields) {
       row.appendChild(renderRouteFallbacks(name, fallbackField));
       fieldsByKey.delete(fallbackKey);
     }
-    grid.appendChild(row);
+    list.appendChild(row);
     fieldsByKey.delete(modelKey);
     fieldsByKey.delete(effortKey);
   }
-  fieldsByKey.forEach((field) => grid.appendChild(renderField(field)));
+  const group = (heading, text, keys) => {
+    const members = keys.filter((key) => fieldsByKey.has(key));
+    if (!members.length) return;
+    const section = document.createElement("div");
+    section.className = "option-group";
+    const title = document.createElement("h4");
+    title.textContent = heading;
+    const note = document.createElement("p");
+    note.textContent = text;
+    const fieldGrid = document.createElement("div");
+    fieldGrid.className = "field-grid";
+    members.forEach((key) => {
+      fieldGrid.appendChild(renderField(fieldsByKey.get(key)));
+      fieldsByKey.delete(key);
+    });
+    section.append(title, note, fieldGrid);
+    grid.appendChild(section);
+  };
+  group("Shared backups", "Used by the Default slot and by every slot without backups of its own.", ["MODEL_FALLBACKS"]);
+  group("When a model fails", "How long GravityRoute waits before it switches, and how often it tries again.", [
+    "MODEL_STALL_TIMEOUT_SECONDS", "MODEL_THINKING_TIMEOUT_SECONDS", "MODEL_FALLBACK_COOLDOWN_SECONDS", "MODEL_FALLBACK_RETRY_ROUNDS",
+  ]);
+  group("What Antigravity sees", "These change Antigravity's model list, not how requests are routed.", [
+    "ANTIGRAVITY_ALL_MODELS", "ANTIGRAVITY_CONTEXT_WINDOW",
+  ]);
+  group("More options", "Other model settings.", [...fieldsByKey.keys()]);
 }
 
 function fallbackCount(value) {
@@ -1102,7 +1161,7 @@ function renderRouteFallbacks(name, field) {
   details.className = "route-fallbacks";
   const summary = document.createElement("summary");
   const label = document.createElement("span");
-  label.textContent = `${name} fallback models`;
+  label.textContent = `${name} backups`;
   const count = document.createElement("span");
   count.className = "route-fallbacks-count";
   summary.append(label, count);
@@ -1110,7 +1169,7 @@ function renderRouteFallbacks(name, field) {
   const input = body.querySelector(`#field-${field.key}`);
   const update = () => {
     const total = fallbackCount(input?.value);
-    count.textContent = total ? `${total} in chain` : "uses Fallback Models";
+    count.textContent = total ? `${total} in order` : "uses the shared backups";
   };
   details.open = fallbackCount(field.value) > 0;
   details.append(summary, body);
@@ -1705,7 +1764,7 @@ function setApplying(applying) {
   byId("saveProvider").setAttribute("aria-busy", String(applying));
   byId("applyButton").textContent = state.restart
     ? applying ? "Reconnecting…" : "Reconnect"
-    : applying ? "Applying…" : "Apply";
+    : applying ? "Applying…" : "Save changes";
   updateDirtyState();
 }
 
@@ -1735,7 +1794,7 @@ async function waitForRestart(restart, target) {
 function appendAdminLink(target) {
   const link = document.createElement("a");
   link.href = target.href;
-  link.textContent = "Open Admin";
+  link.textContent = "Open GravityRoute";
   byId("messageArea").append(document.createElement("br"), link);
 }
 
@@ -2163,7 +2222,7 @@ function renderAntigravity() {
   status.className = connected ? "status-pill ok" : "status-pill";
   byId("antigravityDescription").textContent = connected
     ? "Put Antigravity's earlier gateway and model settings back. Its built-in models return after you restart it."
-    : "Point the Antigravity app, IDE and CLI at GravityRoute. While connected, Antigravity shows these models instead of its built-in ones. Your current settings are kept and come back when you disconnect.";
+    : "While connected, Antigravity shows these models instead of its built-in ones. Your current settings are kept and come back when you disconnect.";
   const files = byId("antigravityFiles");
   files.replaceChildren();
   if (paths) {
@@ -2178,9 +2237,17 @@ function renderAntigravity() {
     : "Models Antigravity will show";
   byId("antigravityModels").replaceChildren(...models.map((name) => {
     const item = document.createElement("li");
-    item.textContent = name;
+    const split = name.indexOf(": ");
+    if (split > 0) {
+      const slot = document.createElement("b");
+      slot.textContent = name.slice(0, split);
+      item.append(slot, name.slice(split + 2));
+    } else {
+      item.textContent = name;
+    }
     return item;
   }));
+  renderHome();
 }
 
 async function refreshAntigravity(retry = false, { background = false } = {}) {
@@ -2257,8 +2324,154 @@ new ResizeObserver(([entry]) => {
   );
 }).observe(document.querySelector(".action-bar"), { box: "border-box" });
 
+// ---- Home ----
+
+function savedSlots() {
+  return SLOT_ROUTES.map(([name, modelKey, effortKey]) => {
+    const value = state.fields.get(modelKey)?.value || "";
+    const backups = modelKey === "MODEL" ? "MODEL_FALLBACKS" : modelKey.replace(/^MODEL_/, "MODEL_FALLBACKS_");
+    const effort = state.fields.get(effortKey);
+    const choice = effort?.options?.find((entry) => (entry.value ?? entry) === effort.value);
+    return {
+      name,
+      modelKey,
+      model: value === NULL_VALUE || value === "None" ? "" : value,
+      effort: choice?.label ?? effort?.value ?? "",
+      backups: fallbackCount(state.fields.get(backups)?.value),
+    };
+  });
+}
+
+function openSlot(modelKey) {
+  navigateToView("model_config");
+  document.querySelectorAll(".model-route-row.targeted").forEach((row) => row.classList.remove("targeted"));
+  const row = document.querySelector(`[data-slot-row="${modelKey}"]`);
+  if (!row) return;
+  row.classList.add("targeted");
+  row.scrollIntoView({ block: "center" });
+  row.querySelector("input")?.focus({ preventScroll: true });
+}
+
+function renderHome() {
+  if (!state.config) return;
+  const slots = savedSlots();
+  const connected = antigravity.connected === true;
+  renderOrbit(slots.filter((slot) => !["Default", "Vision"].includes(slot.name)), connected);
+
+  const ready = state.config.provider_status.filter((provider) => provider.kind === "connected_account"
+    ? state.authStatuses.get(provider.provider_id)?.connected
+    : provider.kind !== "local" && provider.status === "configured").length;
+  const mapped = slots.filter((slot) => slot.model && !["Default", "Vision"].includes(slot.name)).length;
+  const steps = [
+    ["Providers", ready > 0,
+      ready ? `${ready} ready to use.` : "Add at least one key so GravityRoute has models to offer.",
+      ready ? "Manage keys" : "Add a key", "providers"],
+    ["Models", mapped > 0,
+      mapped === 8 ? "All 8 slots are mapped." : mapped ? `${mapped} of 8 slots mapped. The others stay out of Antigravity's list.` : "Only the Default model is set. Map a few slots to get a choice in Antigravity.",
+      "Choose models", "model_config"],
+    ["Antigravity", connected,
+      connected ? "Connected. Keep GravityRoute running while you work." : antigravity.connected === null ? "Checking the connection." : "Not connected yet, so Antigravity still uses its own models.",
+      connected ? "View connection" : "Connect", "integrations"],
+  ];
+  byId("homeSteps").replaceChildren(...steps.map(([title, done, text, action, view]) => {
+    const item = document.createElement("li");
+    item.className = `home-step${done ? " done" : ""}`;
+    const mark = document.createElement("span");
+    mark.className = "home-step-mark";
+    mark.setAttribute("role", "img");
+    mark.setAttribute("aria-label", done ? "Done" : "To do");
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    const note = document.createElement("p");
+    note.textContent = text;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = done ? "secondary-button" : "primary-button";
+    button.textContent = action;
+    button.setAttribute("aria-label", `${action}: ${title}`);
+    button.addEventListener("click", () => navigateToView(view));
+    item.append(mark, heading, note, button);
+    return item;
+  }));
+
+  byId("homeRoutes").replaceChildren(...slots.map((slot) => {
+    const row = document.createElement("tr");
+    const name = document.createElement("th");
+    name.scope = "row";
+    name.textContent = slot.name;
+    const model = document.createElement("td");
+    if (slot.model) {
+      const [provider, ...rest] = slot.model.split("/");
+      const source = document.createElement("small");
+      source.textContent = providerDisplayName(provider);
+      model.append(rest.join("/"), source);
+    } else {
+      model.className = "unset";
+      model.textContent = slot.name === "Vision" ? "Images go to the model you picked" : "Not mapped";
+    }
+    const effort = document.createElement("td");
+    effort.textContent = slot.model ? slot.effort : "";
+    const backups = document.createElement("td");
+    backups.textContent = !slot.model ? "" : slot.backups ? String(slot.backups) : slot.name === "Default" ? "None" : "Shared";
+    row.append(name, model, effort, backups);
+    return row;
+  }));
+}
+
+function renderOrbit(slots, connected) {
+  const orbit = byId("homeOrbit");
+  const focused = document.activeElement?.dataset?.orbitSlot;
+  const core = document.createElement("div");
+  core.className = `orbit-core${connected ? " linked" : ""}`;
+  const label = document.createElement("strong");
+  label.textContent = "Antigravity";
+  const status = document.createElement("span");
+  status.textContent = connected ? "Connected" : antigravity.connected === null ? "Checking" : "Not connected";
+  core.append(label, status);
+  const nodes = slots.map((slot, index) => {
+    const angle = ((index + 0.5) / slots.length) * 2 * Math.PI - Math.PI / 2;
+    const node = document.createElement("button");
+    node.type = "button";
+    node.className = `orbit-slot${slot.model ? " mapped" : ""}`;
+    node.dataset.orbitSlot = slot.modelKey;
+    node.style.left = `${50 + 37 * Math.cos(angle)}%`;
+    node.style.top = `${48 + 36 * Math.sin(angle)}%`;
+    node.textContent = slot.name;
+    node.title = slot.model || "Not mapped";
+    node.setAttribute("aria-label", `Edit ${slot.name}: ${slot.model || "not mapped"}`);
+    node.addEventListener("click", () => openSlot(slot.modelKey));
+    return node;
+  });
+  orbit.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="50" cy="48" rx="37" ry="36"/><ellipse cx="50" cy="48" rx="24" ry="25"/></svg>';
+  orbit.append(core, ...nodes);
+  if (focused) nodes.find((node) => node.dataset.orbitSlot === focused)?.focus({ preventScroll: true });
+}
+
+// ---- Appearance ----
+
+function setupTheme() {
+  const buttons = [...document.querySelectorAll("[data-theme-choice]")];
+  const show = () => {
+    const current = document.documentElement.dataset.theme || "auto";
+    buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.themeChoice === current)));
+  };
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    const choice = button.dataset.themeChoice;
+    if (choice === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = choice;
+    try {
+      localStorage.setItem("gr-theme", choice);
+    } catch {
+      // The choice still applies to this page when storage is blocked.
+    }
+    show();
+  }));
+  show();
+}
+
 setupProviderSearch();
 setupAutoSet();
+setupTheme();
 
 load().then(showRestartNotice).catch((error) => {
   showMessage(error.message, "error");

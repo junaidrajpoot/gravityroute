@@ -90,16 +90,18 @@ def attribution(new: dict[str, str]) -> str:
 
 
 def wordmark(name: str, color: str) -> str:
-    width = max(600, 90 + len(name) * 62)
+    width = max(600, 170 + len(name) * 42)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="160" '
         f'viewBox="0 0 {width} 160" role="img" aria-labelledby="title">\n'
         f'  <title id="title">{name}</title>\n'
-        '  <g fill="none" stroke="#5b4cf0" stroke-width="12" stroke-linecap="round">\n'
-        '    <path d="M24 50h28l22 30-22 30H24"/>\n'
-        "  </g>\n"
-        f'  <text x="96" y="104" font-family="system-ui,-apple-system,Segoe UI,'
-        f'sans-serif" font-size="72" font-weight="700" fill="{color}">{name}</text>\n'
+        f'  <path d="M101 45A44 44 0 1 0 112 80H68" fill="none" stroke="{color}" '
+        'stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>\n'
+        '  <circle cx="68" cy="80" r="19" fill="#d9621f"/>\n'
+        '  <circle cx="101" cy="45" r="10" fill="#d9621f"/>\n'
+        '  <text x="146" y="104" font-family="\'Avenir Next\',\'Segoe UI Variable '
+        'Display\',system-ui,sans-serif" font-size="70" font-weight="600" '
+        f'fill="{color}">{name}</text>\n'
         "</svg>\n"
     )
 

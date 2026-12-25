@@ -1,6 +1,6 @@
 """Admin configuration manifest."""
 
-from gravityroute.config.model_slots import GPT_SLOTS, MODEL_SLOTS, VISION_SLOT
+from gravityroute.config.model_slots import DISPLAY_SLOTS, VISION_SLOT
 from gravityroute.config.provider_catalog import PROVIDER_CATALOG
 from gravityroute.config.reasoning import (
     FALLBACK_REASONING_PREFERENCES,
@@ -40,18 +40,18 @@ SECTIONS: tuple[ConfigSectionSpec, ...] = (
     ),
     ConfigSectionSpec(
         "models",
-        "Model Routing",
-        "Choose a model and effort together. Tier overrides can inherit the defaults.",
+        "Slots",
+        "Each slot you map becomes one entry in Antigravity.",
     ),
     ConfigSectionSpec(
         "runtime",
-        "Runtime",
-        "Server API token, rate limits, timeouts, and process settings.",
+        "Server",
+        "Address, access token, limits and timeouts.",
     ),
     ConfigSectionSpec(
         "web_tools",
-        "Web Tools",
-        "Local Anthropic web_search and web_fetch behavior.",
+        "Web tools",
+        "Whether models may search and read the web through this computer.",
     ),
     ConfigSectionSpec(
         "diagnostics",
@@ -71,67 +71,35 @@ SECTIONS: tuple[ConfigSectionSpec, ...] = (
 _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ConfigFieldSpec(
         "MODEL",
-        "Default Model",
+        "Default model",
         "models",
         "model",
-        description="Provider/model used when no tier-specific override applies.",
-    ),
-    ConfigFieldSpec(
-        "MODEL_FABLE",
-        "Fable Override",
-        "models",
-        "optional_model",
-        description="Select None to use the Default Model for Fable requests.",
-    ),
-    ConfigFieldSpec(
-        "MODEL_OPUS",
-        "Opus Override",
-        "models",
-        "optional_model",
-        description="Select None to use the Default Model for Opus requests.",
-    ),
-    ConfigFieldSpec(
-        "MODEL_SONNET",
-        "Sonnet Override",
-        "models",
-        "optional_model",
-        description="Select None to use the Default Model for Sonnet requests.",
-    ),
-    ConfigFieldSpec(
-        "MODEL_HAIKU",
-        "Haiku Override",
-        "models",
-        "optional_model",
-        description="Select None to use the Default Model for Haiku requests.",
+        description="Answers whenever nothing else is mapped.",
     ),
     *(
         ConfigFieldSpec(
             slot.model_env,
-            f"{slot.label} Override",
+            f"{slot.label} model",
             "models",
             "optional_model",
-            description=(
-                f"Adds {slot.label} to Antigravity's model list. Map it to any "
-                "provider model; select None to leave it out."
-            ),
+            description=f"{slot.purpose} None leaves it out of Antigravity.",
         )
-        for slot in GPT_SLOTS
+        for slot in DISPLAY_SLOTS
+        if slot.by_name
     ),
     ConfigFieldSpec(
         VISION_SLOT.model_env,
-        "Vision Model (images)",
+        "Vision model",
         "models",
         "optional_model",
         description=(
-            "When the newest message includes an image (a screenshot or a rendered "
-            "frame), that request goes to this model instead, then to its own "
-            "fallbacks and the original model. Pick a model that accepts images. "
-            "None sends images to the selected model as usual."
+            f"{VISION_SLOT.purpose} Pick one that accepts images. None sends images "
+            "to the model you selected."
         ),
     ),
     ConfigFieldSpec(
         "MODEL_FALLBACKS",
-        "Fallback Models",
+        "Shared backups",
         "models",
         "model_list",
         options=_reasoning_options(FALLBACK_REASONING_PREFERENCES),
@@ -145,20 +113,20 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     *(
         ConfigFieldSpec(
             slot.fallbacks_env,
-            f"{slot.label} Fallback Models",
+            f"{slot.label} backups",
             "models",
             "model_list",
             options=_reasoning_options(FALLBACK_REASONING_PREFERENCES),
             description=(
-                f"Own fallback chain for {slot.label} requests. Leave empty to use "
-                "Fallback Models."
+                f"Tried in order when the {slot.label} model fails. Leave empty to use "
+                "the shared backups."
             ),
         )
-        for slot in MODEL_SLOTS
+        for slot in DISPLAY_SLOTS
     ),
     ConfigFieldSpec(
         "MODEL_FALLBACK_RETRY_ROUNDS",
-        "Fallback Retry Rounds",
+        "Extra rounds",
         "models",
         "number",
         description=(
@@ -169,7 +137,7 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "MODEL_STALL_TIMEOUT_SECONDS",
-        "Stalled Model Timeout (seconds)",
+        "Switch when silent for (seconds)",
         "models",
         "number",
         description=(
@@ -181,7 +149,7 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "MODEL_THINKING_TIMEOUT_SECONDS",
-        "Thinking Time Limit (seconds)",
+        "Switch when only thinking for (seconds)",
         "models",
         "number",
         description=(
@@ -193,7 +161,7 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "MODEL_FALLBACK_COOLDOWN_SECONDS",
-        "Failed Model Cooldown (seconds)",
+        "Rest a failed model for (seconds)",
         "models",
         "number",
         description=(
@@ -203,7 +171,7 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "ANTIGRAVITY_ALL_MODELS",
-        "Show Every Model In Antigravity",
+        "List every provider model",
         "models",
         "boolean",
         description=(
@@ -213,7 +181,7 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "ANTIGRAVITY_CONTEXT_WINDOW",
-        "Largest Context Window",
+        "Largest context window",
         "models",
         "select",
         options=(
@@ -228,102 +196,65 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "REASONING_POLICY",
-        "Default Effort",
+        "Default effort",
         "models",
         "select",
         options=_reasoning_options(ROOT_REASONING_PREFERENCES),
         description=(
-            "Used by inherited routes and direct provider/model requests. From client "
-            "preserves CLI effort. Native Anthropic primary requests use client "
-            "thinking controls."
+            "Slots set to Inherit use this. From client lets Antigravity decide."
         ),
-    ),
-    ConfigFieldSpec(
-        "REASONING_FABLE",
-        "Fable Effort",
-        "models",
-        "select",
-        options=_reasoning_options(ROUTE_REASONING_PREFERENCES),
-    ),
-    ConfigFieldSpec(
-        "REASONING_OPUS",
-        "Opus Effort",
-        "models",
-        "select",
-        options=_reasoning_options(ROUTE_REASONING_PREFERENCES),
-    ),
-    ConfigFieldSpec(
-        "REASONING_SONNET",
-        "Sonnet Effort",
-        "models",
-        "select",
-        options=_reasoning_options(ROUTE_REASONING_PREFERENCES),
-    ),
-    ConfigFieldSpec(
-        "REASONING_HAIKU",
-        "Haiku Effort",
-        "models",
-        "select",
-        options=_reasoning_options(ROUTE_REASONING_PREFERENCES),
     ),
     *(
         ConfigFieldSpec(
             slot.reasoning_env,
-            f"{slot.label} Effort",
+            f"{slot.label} effort",
             "models",
             "select",
             options=_reasoning_options(ROUTE_REASONING_PREFERENCES),
         )
-        for slot in GPT_SLOTS
-    ),
-    ConfigFieldSpec(
-        VISION_SLOT.reasoning_env,
-        "Vision Effort",
-        "models",
-        "select",
-        options=_reasoning_options(ROUTE_REASONING_PREFERENCES),
+        for slot in DISPLAY_SLOTS
     ),
     ConfigFieldSpec(
         "PROXY_AUTH_ENABLED",
-        "Require API Authentication",
+        "Require the access token",
         "runtime",
         "boolean",
         restart_required=True,
-        description="Require the retained API/CLI token on GravityRoute API routes.",
+        description="Turn away requests that do not carry the access token.",
     ),
     ConfigFieldSpec(
         "ANTHROPIC_AUTH_TOKEN",
-        "API/CLI Auth Token",
+        "Access token",
         "runtime",
         "secret",
         secret=True,
         restart_required=True,
         description=(
-            "Retained non-empty token passed to every harness. Authentication can be "
-            "disabled without clearing it."
+            "Antigravity uses this token to reach GravityRoute. It is kept even while "
+            "the token is not required."
         ),
     ),
     ConfigFieldSpec(
         "PROVIDER_RATE_LIMIT",
-        "Provider Rate Limit",
+        "Requests per window",
         "runtime",
         "number",
     ),
     ConfigFieldSpec(
         "PROVIDER_RATE_WINDOW",
-        "Provider Rate Window",
+        "Window length (seconds)",
         "runtime",
         "number",
     ),
     ConfigFieldSpec(
         "PROVIDER_MAX_CONCURRENCY",
-        "Provider Max Concurrency",
+        "Requests at once, per provider",
         "runtime",
         "number",
     ),
     ConfigFieldSpec(
         "PROVIDER_MAX_ATTEMPTS",
-        "Provider Max Attempts",
+        "Tries per model",
         "runtime",
         "number",
         description=(
@@ -333,41 +264,41 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
     ),
     ConfigFieldSpec(
         "HTTP_READ_TIMEOUT",
-        "HTTP Read Timeout",
+        "Read timeout (seconds)",
         "runtime",
         "number",
     ),
     ConfigFieldSpec(
         "HTTP_WRITE_TIMEOUT",
-        "HTTP Write Timeout",
+        "Write timeout (seconds)",
         "runtime",
         "number",
     ),
     ConfigFieldSpec(
         "HTTP_CONNECT_TIMEOUT",
-        "HTTP Connect Timeout",
+        "Connect timeout (seconds)",
         "runtime",
         "number",
     ),
     ConfigFieldSpec(
         "HOST",
-        "Server Host",
+        "Host",
         "runtime",
         restart_required=True,
     ),
     ConfigFieldSpec(
         "PORT",
-        "Server Port",
+        "Port",
         "runtime",
         "number",
         restart_required=True,
     ),
     ConfigFieldSpec(
         "GR_OPEN_BROWSER",
-        "Open Admin on Startup",
+        "Open this page at startup",
         "runtime",
         "boolean",
-        description="Open the Admin UI after the next gr-server launch becomes healthy.",
+        description="Opens your browser once the server is ready.",
     ),
     ConfigFieldSpec(
         "ENABLE_WEB_SERVER_TOOLS",

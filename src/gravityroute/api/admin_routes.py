@@ -56,7 +56,6 @@ _ADMIN_ASSET_MEDIA_TYPES = {
 _ADMIN_ASSET_FILENAMES = frozenset(
     {
         "admin.css",
-        "theme.css",
         "admin.js",
         "form_controls.js",
         "app-icon.svg",
@@ -107,7 +106,9 @@ def admin_page_response() -> HTMLResponse:
 
 
 @router.get("/admin", include_in_schema=False)
+@router.get("/admin/providers", include_in_schema=False)
 @router.get("/admin/model_config", include_in_schema=False)
+@router.get("/admin/settings", include_in_schema=False)
 @router.get("/admin/integrations", include_in_schema=False)
 def admin_page(request: Request):
     require_loopback_admin(request)

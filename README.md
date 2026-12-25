@@ -40,7 +40,7 @@ and prices apply.
 - Use your own models in the Antigravity app, the Antigravity IDE and the `agy` CLI. One connection covers all three.
 - Nothing in Antigravity is patched. GravityRoute only fills in two sections of its settings file, and **Disconnect** puts your earlier settings back.
 - Model changes you save in the browser are sent to Antigravity by themselves.
-- Each entry in the picker names the model that really answers, for example *Opus: Kimi K3.1 Pro on NVIDIA NIM*.
+- Each entry in the picker names the model that really answers, for example *Pro: Kimi K3.1 Pro on NVIDIA NIM*.
 - 61 supported providers, including free, paid, subscription, and local providers.
   - 1.3B+ free tokens per month.
   - GravityRoute follows provider TOS and removes integrations if they stop being allowed.
@@ -56,7 +56,7 @@ and prices apply.
 Free-tier availability and limits are controlled by each provider and may change.
 
 <div align="center">
-  <img src="assets/antigravity-page.png" alt="The Antigravity page in GravityRoute" width="760">
+  <img src="assets/home-page.png" alt="The GravityRoute Home page, with slots orbiting a connected Antigravity" width="760">
 </div>
 
 ## Before You Connect
@@ -70,22 +70,31 @@ Free-tier availability and limits are controlled by each provider and may change
 ### Model slots
 
 A slot is a name you map to any provider model. GravityRoute has a **Default
-Model** and eight slots: Fable, Opus, Sonnet, Haiku, GPT 6.3 Astra, GPT 6.2
-Astra, GPT 6 Astra and GPT 6 Luna. Antigravity lists the default and every slot
+Model** and eight slots: Pro, Flash, Flash Lite, Architect, Planner, Builder,
+Coder and Long Context. Antigravity lists the default and every slot
 you mapped. The slot names are only labels: the text after the colon is the model
 that answers.
 
 Antigravity also runs small background jobs on *pro*, *flash* and *flash lite*
-models. Those use your Opus, Sonnet and Haiku slots, or the Default Model.
+models. Those use your Pro, Flash and Flash Lite slots, or the Default Model.
 
-To list every model your providers offer as well, turn on **Show Every Model In
-Antigravity** in Model Config.
+To list every model your providers offer as well, turn on **List every
+provider model** under **Models**.
+
+In the saved settings, slots keep their original names:
+
+| Slot | Setting | Slot | Setting |
+| --- | --- | --- | --- |
+| Pro | `MODEL_OPUS` | Planner | `MODEL_GPT_6_3_ASTRA` |
+| Flash | `MODEL_SONNET` | Builder | `MODEL_GPT_6_2_ASTRA` |
+| Flash Lite | `MODEL_HAIKU` | Coder | `MODEL_GPT_6_ASTRA` |
+| Architect | `MODEL_FABLE` | Long Context | `MODEL_GPT_6_LUNA` |
 
 ### Fallback chains that keep long jobs running
 
-- **Per-model chains.** Every slot (Fable, Opus, Sonnet, Haiku and the GPT slots)
+- **Per-model chains.** Every slot
   can have its own ordered fallback list (`MODEL_FALLBACKS_<SLOT>`, under
-  *Show advanced* in Model Config). A slot without one uses `MODEL_FALLBACKS`.
+  each slot on the Models page). A slot without one uses `MODEL_FALLBACKS`.
 - **Failed models step aside.** A model that just hit a rate limit, overload,
   timeout or outage is tried last for `MODEL_FALLBACK_COOLDOWN_SECONDS`
   (default 60). Later requests in the same job go straight to a working
@@ -106,26 +115,26 @@ Antigravity** in Model Config.
   Errors a retry cannot fix, such as a bad request or a long provider cooldown,
   reach Antigravity at once.
 
-### One-click setup: Auto-set best models
+### One-click setup: Pick models for me
 
-Add your provider keys, open **Model Config** and click **Auto-set best models**.
+Add your provider keys, open **Models** and click **Pick models for me**.
 GravityRoute looks only at the providers you added and the models they offer you
 (respecting each provider's *Models to show* choice), sends every candidate one
 tiny test request, and proposes a model, effort and fallback chain for every
-slot: planning models for Opus, Fable and GPT 6.3 Astra, coding models for
-Sonnet and the other Astra slots, fast models for Haiku, 1M-context models for
-GPT 6 Luna and image models for Vision. Chains alternate providers so one outage
+slot: planning models for Pro, Architect and Planner, coding models for Flash,
+Builder and Coder, fast models for Flash Lite, 1M-context models for
+Long Context and image models for Vision. Chains alternate providers so one outage
 cannot stop a job, and providers with small context windows, such as
 Cloudflare, come last. Models that fail the test are skipped and listed;
 models that were slow or busy move further back. You see the full plan with a
-status for each model before anything is saved, and **Apply these settings**
+status for each model before anything is saved, and **Use this setup**
 saves it in one click. Run it again whenever free tiers change.
 
 ### Free models only, by default
 
 OpenRouter lists hundreds of models, and most are paid. In each provider's
 **Configure** dialog, **Models to show** picks **Free models only**, **Paid
-models only** or **All models** for the Model Config dropdowns and for
+models only** or **All models** for the Models page and for
 Antigravity's list. OpenRouter and CLOD start on *Free models only*; Kilo, ZenMux,
 TokenRouter, NaraRoute, OrcaRouter and xKiro start on *All models*. Models you
 have already mapped always stay available. A model counts as free when the
@@ -135,9 +144,8 @@ without credit.
 
 ### Per-model fallback chains
 
-Every row in Model Config's routing table (Default, Fable, Opus, Sonnet, Haiku,
-the GPT slots and Vision) has its own **fallback models** list right under it.
-A row with an empty list uses the Default row's chain.
+Every slot has its own **backups** list right under it. A slot with an empty list
+uses the **Shared backups**.
 
 ### Vision model for screenshots and rendered frames
 
@@ -203,7 +211,7 @@ gr-server
 ```
 
 GravityRoute listens on `http://127.0.0.1:8463`, a port chosen so it can run next to
-AnyRoute CC (8462) and other local gateways. To change it, set **Port** under **Runtime** in Admin.
+AnyRoute CC (8462) and other local gateways. To change it, set **Port** under **Settings**.
 
 If the Admin page doesn't open by itself, go to
 [http://127.0.0.1:8463/admin](http://127.0.0.1:8463/admin). When using
@@ -216,15 +224,15 @@ If the Admin page doesn't open by itself, go to
 1. Create an API key at [build.nvidia.com/settings/api-keys](https://build.nvidia.com/settings/api-keys).
 2. Open the Admin page.
 3. Open NVIDIA NIM in **Providers**, click **Add key**, paste the key, and click **Save**.
-4. Click **Auto-set best models**. It tests the models your keys can use and suggests ones that answer right now.
-5. Check the suggestion and click **Apply**.
+4. Click **Pick models for me**. It tests the models your keys can use and suggests ones that answer right now.
+5. Check the suggestion and click **Use this setup**.
 
-To protect the local proxy with a bearer token, enable **Proxy Authentication**
-in Admin.
+To protect the local proxy with a bearer token, turn on **Require the
+access token** under **Settings**.
 
 **The key box is locked, or says "set on this computer"?** Your computer already
 has that key saved as an environment variable, often from another tool. GravityRoute
-uses it, so you can go straight to Auto-set. To use a different key, remove the
+uses it, so you can go straight to step 4. To use a different key, remove the
 old one first. For OpenRouter it is called `OPENROUTER_API_KEY`:
 
 - **Windows:** open Start, search for **environment variables**, choose **Edit
@@ -247,32 +255,32 @@ GravityRoute if needed and then runs the `agy` CLI through it.
 ## Choose A Provider
 
 1. Open a provider link below for its key, models, or setup instructions.
-2. In the Admin UI, configure the listed setting. For OpenAI / ChatGPT
+2. In the GravityRoute page, configure the listed setting. For OpenAI / ChatGPT
    subscription access, use **Providers → OAuth providers** instead.
 3. Search the `MODEL` dropdown and select a model. If the provider cannot list
    models, enter `<provider-id>/<exact-provider-model-id>` manually.
 4. Click **Apply**.
 
-Optional: add an ordered **Fallback Models** list under **Model Config**. It
+Optional: add an ordered **Shared backups** list under **Models**. It
 applies to Antigravity and every API client. A failed request may reach and consume usage
 from more than one provider before succeeding.
 
 Provider modals support numbered API keys. Use **Add key**, remove rows, or drag their handles to reorder them. GravityRoute uses key 1.
 
-For another API endpoint, open **Providers → Custom providers → Add provider**. Enter its API base URL, optional keys, and API format. Leave **Model IDs** empty to discover models automatically, or enter one upstream model ID per line. Save, then select a model in **Model Config**.
+For another API endpoint, open **Providers → Your own endpoints → Add provider**. Enter its API base URL, optional keys, and API format. Leave **Model IDs** empty to discover models automatically, or enter one upstream model ID per line. Save, then select a model in **Model Config**.
 
 <details>
 <summary><strong>Provider catalog</strong></summary>
 
-| Provider | Admin UI setting | Example `MODEL` |
+| Provider | GravityRoute page setting | Example `MODEL` |
 | --- | --- | --- |
 | [NVIDIA NIM](https://build.nvidia.com/settings/api-keys) | `NVIDIA_NIM_API_KEY` | `nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b` |
 | [OpenRouter](https://openrouter.ai/keys) | `OPENROUTER_API_KEY` | `open_router/openrouter/free` |
 | [Groq](https://console.groq.com/keys) | `GROQ_API_KEY` | `groq/llama-3.3-70b-versatile` |
 | [ClinePass](https://docs.cline.bot/getting-started/clinepass) | `CLINE_API_KEY` | `cline_pass/cline-pass/kimi-k3` |
-| [OpenAI / ChatGPT](https://learn.chatgpt.com/docs/auth) | Connect ChatGPT in the Admin UI | `openai/<model-id>` |
+| [OpenAI / ChatGPT](https://learn.chatgpt.com/docs/auth) | Connect ChatGPT in the GravityRoute page | `openai/<model-id>` |
 | [OpenAI API](https://platform.openai.com/api-keys) | `OPENAI_API_KEY` | `openai_api/gpt-5.6-sol` |
-| [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-sdk/auth/authenticate) | Connect GitHub Copilot in the Admin UI | `github_copilot/<model-id>` |
+| [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-sdk/auth/authenticate) | Connect GitHub Copilot in the GravityRoute page | `github_copilot/<model-id>` |
 | [xAI (Grok)](https://console.x.ai/team/default/api-keys) | `XAI_API_KEY` | `xai/grok-4.5` |
 | [Alibaba Cloud](https://www.alibabacloud.com/help/en/model-studio/get-api-key) | `ALIBABA_CLOUD_API_KEY` | `alibaba_cloud/<model-id>` |
 | [QwenCloud Token Plan](https://home.qwencloud.com/api-keys) | `QWENCLOUD_API_KEY` | `qwencloud/qwen3.7-plus` |
@@ -336,7 +344,7 @@ For another API endpoint, open **Providers → Custom providers → Add provider
 <summary><strong>Provider-specific setup</strong></summary>
 
 - OpenAI / ChatGPT uses your ChatGPT subscription rather than an API key. Connect from
-  **Providers → OAuth providers → OpenAI / ChatGPT → Connect** in the Admin UI
+  **Providers → Sign in with an account → OpenAI / ChatGPT → Connect** in the GravityRoute page
   and finish signing in through your browser. Restart Antigravity after connecting.
 - Anthropic uses a separately billed API key. Add it under
   **Providers → Cloud providers → Anthropic → Configure**, then choose a discovered
@@ -346,7 +354,7 @@ For another API endpoint, open **Providers → Custom providers → Add provider
   include IDs that cannot handle coding requests. Choose a text-generation model.
 - GitHub Copilot uses your signed-in GitHub account and subscription. Install
   [Copilot CLI 1.0.83](https://github.com/github/copilot-cli/releases/tag/v1.0.83)
-  on PATH, then choose **Providers → OAuth providers → GitHub Copilot → Connect**.
+  on PATH, then choose **Providers → Sign in with an account → GitHub Copilot → Connect**.
   Finish signing in, then select a `github_copilot/<model-id>` from the model picker.
   Available models and quotas depend on your subscription and organization policies.
   Restart Antigravity after connecting.
@@ -413,7 +421,7 @@ Provider cards show the checked endpoint and response time, with a useful messag
 
 `MODEL` is the fallback for every request. Select a model for `MODEL_FABLE`, `MODEL_OPUS`, `MODEL_SONNET`, or `MODEL_HAIKU` to give that slot its own model. Select **None** to use `MODEL`.
 
-In **Admin UI → Model Config**, add **Fallback Models** in the order GravityRoute should try them if the selected model fails. Each fallback has its own reasoning effort: **Inherit**, **Off**, **From client**, **Low**, **Medium**, **High**, **X-High**, or **Max**.
+In **Models**, add **Shared backups** in the order GravityRoute should try them if the selected model fails. Each fallback has its own reasoning effort: **Inherit**, **Off**, **From client**, **Low**, **Medium**, **High**, **X-High**, or **Max**.
 
 Choose a model, effort, and API key number in the bottom row, then click **+**. **Key 1**, **Key 2**, and so on refer to the current numbered keys in that provider's settings. Edit the selections in place, drag the handle to change the order, or click the red trash button to remove a fallback.
 
@@ -424,7 +432,7 @@ Choose a model, effort, and API key number in the bottom row, then click **+**. 
 <details>
 <summary><strong>Reasoning control</strong></summary>
 
-Open **Admin UI → Model Config → Model Routing** and choose an effort beside each model. **Default Effort** starts at **From client**. Fable, Opus, Sonnet, and Haiku start at **Inherit**.
+Open **Models** and choose an effort beside each model. **Default effort** starts at **From client**. The other slots start at **Inherit**.
 
 | Selection | Behavior |
 | --- | --- |
@@ -457,8 +465,8 @@ Antigravity is the supported client, but any client or SDK for these APIs can
 call GravityRoute. Set the base URL to
 `http://127.0.0.1:8463/v1` for OpenAI clients and `http://127.0.0.1:8463` for
 Anthropic and Gemini clients.
-Every GravityRoute model works on every endpoint. If Proxy
-Authentication is enabled, use its token as the client's API key, or add
+Every GravityRoute model works on every endpoint. If the access token
+is required, use its token as the client's API key, or add
 `-H "Authorization: Bearer <token>"` to each `curl` request.
 List the available models with `curl "http://127.0.0.1:8463/v1/models?view=messages"`.
 

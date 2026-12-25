@@ -12,7 +12,7 @@ def _shown(page: Page) -> list[str]:
 
 
 def test_search_filters_cards_groups_and_count(page: Page, admin_base_url: str):
-    page.goto(f"{admin_base_url}/admin")
+    page.goto(f"{admin_base_url}/admin/providers")
     search = page.get_by_role("searchbox", name="Search providers")
     expect(page.locator("#providerSearchCount")).to_contain_text("providers")
 
@@ -37,7 +37,7 @@ def test_search_filters_cards_groups_and_count(page: Page, admin_base_url: str):
 
 
 def test_slash_focuses_search(page: Page, admin_base_url: str):
-    page.goto(f"{admin_base_url}/admin")
+    page.goto(f"{admin_base_url}/admin/providers")
     expect(page.locator("#providerSearchCount")).to_contain_text("providers")
     page.locator("body").press("/")
     expect(page.get_by_role("searchbox", name="Search providers")).to_be_focused()

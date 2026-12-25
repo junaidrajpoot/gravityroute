@@ -20,9 +20,9 @@ class PystrayDesktopTray:
             _create_icon(),
             "GravityRoute",
             Menu(
-                MenuItem("Open Admin", self._open_admin, default=True),
-                MenuItem("Check Server Status", self._check_status),
-                MenuItem("Restart Server", self._restart_server),
+                MenuItem("Open GravityRoute", self._open_admin, default=True),
+                MenuItem("Server status", self._check_status),
+                MenuItem("Restart server", self._restart_server),
                 Menu.SEPARATOR,
                 MenuItem("Quit", self._quit),
             ),

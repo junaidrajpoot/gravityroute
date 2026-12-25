@@ -25,7 +25,7 @@ def test_admin_page_spacing_matches_visible_action_bar(
     page: Page, admin_base_url: str, width: int
 ):
     page.set_viewport_size({"width": width, "height": 720})
-    page.goto(f"{admin_base_url}/admin")
+    page.goto(f"{admin_base_url}/admin/providers")
     expect(page.locator("#messageArea")).to_have_text("")
 
     def assert_spacing():
@@ -67,7 +67,7 @@ def test_admin_page_spacing_matches_visible_action_bar(
                 measurements["top"], abs=1
             )
 
-    for title in ("Providers", "Model Config"):
+    for title in ("Providers", "Models", "Settings"):
         page.get_by_role("button", name=title, exact=True).click()
         expect(page.locator("#pageTitle")).to_have_text(title)
         assert_spacing()
@@ -90,9 +90,9 @@ def test_admin_page_spacing_matches_visible_action_bar(
 
 
 def test_settings_text_fields_opt_out_of_autofill(page: Page, admin_base_url: str):
-    page.goto(f"{admin_base_url}/admin")
+    page.goto(f"{admin_base_url}/admin/providers")
     expect(page.locator("#messageArea")).to_have_text("")
-    for title in ("Providers", "Model Config", "Antigravity"):
+    for title in ("Providers", "Models", "Antigravity", "Settings"):
         page.get_by_role("button", name=title, exact=True).click()
         assert_autofill_opt_out(page)
     page.get_by_role("button", name="Providers", exact=True).click()
@@ -113,11 +113,13 @@ def test_settings_text_fields_opt_out_of_autofill(page: Page, admin_base_url: st
 def test_selected_admin_tab_survives_refresh_and_browser_navigation(
     page: Page, admin_base_url: str
 ):
-    page.goto(f"{admin_base_url}/admin")
+    page.goto(f"{admin_base_url}/admin/providers")
     for title, path in (
-        ("Model Config", "/admin/model_config"),
+        ("Models", "/admin/model_config"),
         ("Antigravity", "/admin/integrations"),
-        ("Providers", "/admin"),
+        ("Settings", "/admin/settings"),
+        ("Home", "/admin"),
+        ("Providers", "/admin/providers"),
     ):
         page.get_by_role("button", name=title, exact=True).click()
         expect(page).to_have_url(f"{admin_base_url}{path}")
@@ -127,7 +129,7 @@ def test_selected_admin_tab_survives_refresh_and_browser_navigation(
             "aria-current", "page"
         )
     page.go_back()
-    expect(page.locator("#pageTitle")).to_have_text("Antigravity")
+    expect(page.locator("#pageTitle")).to_have_text("Home")
     page.go_forward()
     expect(page.locator("#pageTitle")).to_have_text("Providers")
 
@@ -138,7 +140,7 @@ def test_admin_storage_denial_keeps_admin_usable(page: Page, admin_base_url: str
     page.add_init_script("""Object.defineProperty(window, 'sessionStorage', {
       get() { throw new DOMException('Storage is denied', 'SecurityError'); }
     });""")
-    page.goto(f"{admin_base_url}/admin")
+    page.goto(f"{admin_base_url}/admin/providers")
     expect(page.locator('[data-provider="nvidia_nim"]')).to_be_visible()
     page.get_by_role("button", name="Antigravity", exact=True).click()
     expect(page.locator("#openAntigravity")).to_be_enabled()
@@ -160,12 +162,10 @@ def test_admin_loads_current_release_assets_before_rendering_dynamic_content(
 
     page.on("request", record_request)
     page.on("pageerror", record_page_error)
-    page.goto(f"{admin_base_url}/admin")
+    page.goto(f"{admin_base_url}/admin/providers")
 
     expect(page.locator('[data-provider="nvidia_nim"]')).to_be_visible()
-    expect(page.locator(".brand p")).to_have_text(
-        f"Server Control · v{package_version()}"
-    )
+    expect(page.locator(".brand p")).to_have_text(f"Version {package_version()}")
     logo_link = page.get_by_role("link", name="Open GravityRoute on GitHub")
     expect(logo_link).to_be_visible()
     expect(logo_link).to_have_attribute(

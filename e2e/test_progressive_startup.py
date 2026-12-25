@@ -31,7 +31,7 @@ def test_discovery_error_is_visible_in_provider_card_and_refresh_result(
             json={"provider_id": "nvidia_nim", "ok": False, "message": http_message}
         ),
     )
-    page.goto(f"{admin_base_url}/admin")
+    page.goto(f"{admin_base_url}/admin/providers")
     card = page.locator('[data-provider-check-result="nvidia_nim"]')
     expect(card).to_have_text(proxy_message)
     dialog = open_provider(page, "nvidia_nim")
@@ -66,7 +66,7 @@ def test_provider_progress_preserves_settings(page: Page, admin_base_url: str):
         route.fulfill(json=data)
 
     page.route("**/admin/api/status", status)
-    page.goto(f"{admin_base_url}/admin")
+    page.goto(f"{admin_base_url}/admin/providers")
     dialog = open_provider(page, "open_router")
     test = dialog.get_by_role("button", name="Refresh models", exact=True)
     expect(test).to_be_disabled()

@@ -129,14 +129,14 @@ def test_installed_native_app_lifecycle(installed_desktop: InstalledDesktop):
         assert child["prefix"] == str(installed["venv"])
         assert Path(string_payload(child["package"])).is_relative_to(installed["venv"])
 
-        command(output, "Restart Server")
+        command(output, "Restart server")
         restarted = wait_status(port, previous=string_payload(initial["instance_id"]))
         assert restarted["instance_id"] != initial["instance_id"]
         assert process.poll() is None
         command(output, "Quit")
         assert process.wait(timeout=30) == 0
         report = decode_object(output.read_text())
-        assert report["actions"] == ["Restart Server", "Quit"]
+        assert report["actions"] == ["Restart server", "Quit"]
         assert report["loop_finished"]
     with socket.socket() as freed:
         assert freed.connect_ex(("127.0.0.1", port)) != 0

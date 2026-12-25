@@ -1,4 +1,4 @@
-"""GPT 6 Astra, GPT 6.3 Astra and GPT 6 Luna work like the Claude tier slots."""
+"""Coder, Planner and Long Context work like the Claude tier slots."""
 
 import json
 
@@ -122,9 +122,7 @@ def test_only_mapped_gpt_slots_are_listed_for_claude_code() -> None:
 
     settings = _settings(MODEL_GPT_6_3_ASTRA="open_router/free/astra")
     models = gpt_slot_models(settings)
-    assert [(m.id, m.display_name) for m in models] == [
-        ("gpt-6.3-astra", "GPT 6.3 Astra")
-    ]
+    assert [(m.id, m.display_name) for m in models] == [("gpt-6.3-astra", "Planner")]
 
 
 IMAGE_TOOL_RESULT = [
@@ -254,7 +252,7 @@ def test_slot_requests_tell_the_model_its_slot_and_real_model() -> None:
     assert isinstance(system, str)
     assert system.startswith("Base prompt.")
     assert (
-        "You're using GPT 6.3 Astra in Antigravity, served right now by "
+        "You're using Planner in Antigravity, served right now by "
         "Gemini Flash Latest on Gemini." in system
     )
 
@@ -269,7 +267,7 @@ def test_block_system_prompts_keep_their_blocks() -> None:
     system = routed.request.system
     assert isinstance(system, list) and len(system) == 2
     assert system[0].text == "Block."
-    assert "You're using GPT 6 Luna in Antigravity" in system[1].text
+    assert "You're using Long Context in Antigravity" in system[1].text
 
 
 def test_claude_models_are_left_unchanged() -> None:
@@ -291,15 +289,15 @@ def test_identity_sentence_names_provider_model_and_fallback_kind() -> None:
     from gravityroute.application.slot_identity import identity_sentence
 
     assert identity_sentence(
-        "GPT 6.3 Astra",
+        "Planner",
         "nvidia_nim/moonshotai/kimi-k3.1-pro",
         ["open_router/z-ai/glm-5.3:free", "cloudflare/@cf/openai/gpt-oss-120b"],
     ) == (
-        "You're using GPT 6.3 Astra in Antigravity, served right now by Kimi K3.1 "
+        "You're using Planner in Antigravity, served right now by Kimi K3.1 "
         "Pro on NVIDIA NIM (with automatic fallback to other free models)."
     )
     assert identity_sentence(
-        "GPT 6 Luna",
+        "Long Context",
         "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
         ["open_router/vendor/paid-model"],
     ).endswith(

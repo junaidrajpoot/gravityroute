@@ -62,7 +62,7 @@ def merge_custom_provider(
                     references.append(key)
             if references:
                 raise ValueError(
-                    "Change these Model Config settings before removing the provider: "
+                    "Change these settings under Models before removing the provider: "
                     + ", ".join(references)
                 )
             definitions.pop(provider_id, None)

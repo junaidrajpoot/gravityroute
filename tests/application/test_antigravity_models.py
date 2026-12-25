@@ -27,8 +27,8 @@ def test_lists_default_and_mapped_slots_named_after_the_serving_model() -> None:
     )
     assert [(m.model_id, m.display_name) for m in _models(settings)] == [
         ("gr-default", "Default: Kimi K3.1 Pro on NVIDIA NIM"),
-        ("gr-opus", "Opus: GLM 5.3 on OpenRouter"),
-        ("gr-gpt-6-astra", "GPT 6 Astra: Qwen4 35B on NVIDIA NIM"),
+        ("gr-pro", "Pro: GLM 5.3 on OpenRouter"),
+        ("gr-coder", "Coder: Qwen4 35B on NVIDIA NIM"),
     ]
 
 
@@ -70,7 +70,7 @@ def test_limits_follow_the_provider_and_the_chosen_maximum() -> None:
                 supports_thinking=False,
             ),
         ),
-        key=lambda model: ["gr-default", "gr-opus", "gr-sonnet"].index(model.model_id),
+        key=lambda model: ["gr-default", "gr-pro", "gr-flash"].index(model.model_id),
     )
     assert (default.context_tokens, default.output_tokens) == (200_000, 65_536)
     assert opus.context_tokens == 400_000
@@ -104,5 +104,5 @@ def test_background_tiers_use_mapped_slots_or_the_default() -> None:
     assert config["tiers"] == {
         "pro": ["gr-default"],
         "flash": ["gr-default"],
-        "flashLite": ["gr-haiku"],
+        "flashLite": ["gr-flash-lite"],
     }

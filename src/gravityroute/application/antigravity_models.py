@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from gravityroute.config.model_refs import split_provider_model_ref
-from gravityroute.config.model_slots import MODEL_SLOTS, ModelSlot
+from gravityroute.config.model_slots import DISPLAY_SLOTS
 from gravityroute.core.json_types import JsonObject
 from gravityroute.core.model_capabilities import ModelInputModality
 
@@ -21,7 +21,6 @@ if TYPE_CHECKING:
 
     from .ports import ModelCatalogPort
 
-# Slot ids contain the slot's match text, so normal model routing resolves them.
 # The default id matches no slot and therefore uses the Default Model.
 DEFAULT_MODEL_ID = "gr-default"
 # Antigravity caps the output of models it does not know unless told otherwise.
@@ -48,10 +47,6 @@ class AntigravityModel:
             "supportsImages": self.supports_images,
             "supportsThinking": self.supports_thinking,
         }
-
-
-def slot_model_id(slot: ModelSlot) -> str:
-    return f"gr-{slot.client_id or slot.match}"
 
 
 def antigravity_models(
@@ -91,12 +86,10 @@ def antigravity_models(
             DEFAULT_MODEL_ID, label("Default", settings.model), by_ref[settings.model]
         )
     ]
-    for slot in MODEL_SLOTS:
+    for slot in DISPLAY_SLOTS:
         ref: str | None = getattr(settings, slot.model_field)
         if slot.by_name and ref is not None:
-            models.append(
-                entry(slot_model_id(slot), label(slot.label, ref), by_ref[ref])
-            )
+            models.append(entry(slot.public_id, label(slot.label, ref), by_ref[ref]))
     if settings.antigravity_all_models:
         models.extend(
             entry(model.wire_slug, model.display_name, model)
@@ -108,7 +101,7 @@ def antigravity_models(
 def antigravity_model_config(models: tuple[AntigravityModel, ...]) -> JsonObject:
     """Return the ``models`` section of Antigravity's shared config file."""
     ids = {model.model_id for model in models}
-    slots = {slot.key: slot_model_id(slot) for slot in MODEL_SLOTS if slot.by_name}
+    slots = {slot.key: slot.public_id for slot in DISPLAY_SLOTS if slot.by_name}
 
     def tier(key: str) -> str:
         return slots[key] if slots[key] in ids else DEFAULT_MODEL_ID
