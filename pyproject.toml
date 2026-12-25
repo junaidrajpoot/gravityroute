@@ -40,6 +40,10 @@ dependencies = [
     "pyperclip>=1.11.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/junaidrajpoot/gravityroute"
+Issues = "https://github.com/junaidrajpoot/gravityroute/issues"
+
 [project.scripts]
 gr-server = "gravityroute.cli.entrypoints:serve"
 gr-doctor = "gravityroute.cli.entrypoints:doctor"

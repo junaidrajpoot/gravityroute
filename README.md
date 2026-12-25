@@ -63,6 +63,7 @@ Free-tier availability and limits are controlled by each provider and may change
 
 - **Antigravity's built-in models are replaced while you are connected.** Switch back on Home at any time.
 - **The gateway setting GravityRoute uses is built into Antigravity, but Google does not document it for personal use.** Google's plans page lists custom endpoints in the app as unsupported, so an Antigravity update could change or remove it.
+- **Other devices on your network can reach GravityRoute by default.** They can use its models without a token, but not open its settings. To limit it to your own computer, set **Host** to `127.0.0.1` under **Settings**, or turn on **Require the access token**.
 - **Read [Google's Antigravity terms](https://antigravity.google/terms) and decide for yourself.** GravityRoute does not modify Antigravity and never uses your Google sign-in, but Google has not said that this setup is allowed.
 
 ## What GravityRoute Adds
