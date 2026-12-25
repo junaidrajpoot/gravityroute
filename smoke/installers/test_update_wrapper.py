@@ -134,12 +134,12 @@ def test_installed_update_delegates_and_survives_replacement(
         if powershell is None:
             pytest.skip("Windows PowerShell is required for the native update wrapper")
         env["PSMODULEPATH"] = powershell_module_paths[powershell]
-        body = """param([switch] $Update, [switch] $RtkHeadroom)
+        body = """param([switch] $Update)
 $answer = Read-Host 'Continue'
-Write-Output "installer:$Update|$RtkHeadroom|$answer|$env:GR_INSTALL_VERSION"
+Write-Output "installer:$Update|$Update|$answer|$env:GR_INSTALL_VERSION"
 [IO.File]::WriteAllText($env:GR_TEST_LAUNCHER, 'exit /b 99')
 """
-        arguments = "-RtkHeadroom"
+        arguments = ""
         expected = "installer:True|True|yes|"
         body += {"exit": "exit 23", "error": "throw 'installer failed'"}.get(
             outcome, ""
@@ -149,8 +149,8 @@ Write-Output "installer:$Update|$RtkHeadroom|$answer|$env:GR_INSTALL_VERSION"
 printf 'installer:%s|%s|%s|%s\\n' "$1" "$2" "$answer" "${GR_INSTALL_VERSION-}"
 printf 'exit 99\\n' > "$GR_TEST_LAUNCHER"
 """
-        arguments = ["--rtk-headroom"]
-        expected = "installer:--update|--rtk-headroom|yes|"
+        arguments = ["--update"]
+        expected = "installer:--update|--update|yes|"
         body += {"exit": "exit 23", "error": "exit 1"}.get(outcome, "")
     if real_installer:
         suffix = "ps1" if os.name == "nt" else "sh"
@@ -164,7 +164,7 @@ printf 'exit 99\\n' > "$GR_TEST_LAUNCHER"
         else:
             body += 'printf "marker:[%s]\\n" "${_GR_INSTALLER_RELEASE-}"\nexit 0\n'
             boundary = "\ninitialize_install_log\n"
-            expected = "installer:--update|--rtk-headroom|yes|2.0.0"
+            expected = "installer:--update|--update|yes|2.0.0"
         assert source.count(boundary) == 1
         body = source.replace(boundary, "\n" + body + boundary)
     latest = LATEST.get(outcome, "2.0.0")

@@ -15,12 +15,7 @@ from gravityroute.core.stream_delivery import (
     bind_stream_delivery,
 )
 from gravityroute.core.trace import TRACE_PAYLOAD_BINDING
-from gravityroute.harnesses import (
-    claude_desktop_integration,
-    claude_integration,
-    claude_onboarding,
-    jetbrains_acp_integration,
-)
+from gravityroute.harnesses import antigravity_integration
 from gravityroute.providers.base import ProviderConfig
 from tests.providers.support import (
     immediate_admission,
@@ -68,38 +63,14 @@ def _isolate_managed_config(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     """Keep every test away from real home, checkout, and running-server config."""
 
     config_dir = tmp_path / ".gravityroute"
-    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / ".claude"))
     monkeypatch.setattr(
-        jetbrains_acp_integration,
+        antigravity_integration,
         "config_path",
-        lambda: tmp_path / ".jetbrains/acp.json",
-    )
-    monkeypatch.setattr(
-        jetbrains_acp_integration,
-        "registry_path",
-        lambda: tmp_path / "jetbrains/installed.json",
-    )
-    monkeypatch.setattr(
-        jetbrains_acp_integration, "system_root", lambda: tmp_path / "jetbrains/systems"
-    )
-    monkeypatch.setattr(
-        claude_desktop_integration, "config_root", lambda: tmp_path / "Claude-3p"
-    )
-    monkeypatch.setattr(claude_desktop_integration, "check_unmanaged", lambda: None)
-    monkeypatch.setattr(
-        claude_desktop_integration,
-        "legacy_windows_root",
-        lambda: tmp_path / "LegacyClaude-3p",
+        lambda: tmp_path / ".gemini/config/config.json",
     )
     monkeypatch.setattr(paths, "config_dir_path", lambda: config_dir)
     monkeypatch.setattr(env_migrations, "legacy_env_paths", lambda: ())
     monkeypatch.setattr(env_migrations, "verified_checkout_env_path", lambda: None)
-    monkeypatch.setattr(
-        claude_integration, "settings_path", lambda: tmp_path / "vscode/settings.json"
-    )
-    monkeypatch.setattr(
-        claude_onboarding, "state_path", lambda: tmp_path / ".claude.json"
-    )
     clear_settings_cache()
     yield
     clear_settings_cache()

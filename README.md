@@ -15,44 +15,35 @@
 [![Formatter: Ruff](https://img.shields.io/badge/Formatter-ruff-bf4b00.svg?style=for-the-badge)](https://github.com/astral-sh/ruff)
 [![Logging: Loguru](https://img.shields.io/badge/logging-loguru-00695c.svg?style=for-the-badge)](https://github.com/Delgan/loguru)
 
-[Quick Start](#quick-start) · [Providers](#choose-a-provider) · [Integrations](#integrations) · [API](#use-the-api-directly) · [Manage](#manage-your-installation)
+[Quick Start](#quick-start) · [Providers](#choose-a-provider) · [Connecting](#integrations) · [API](#use-the-api-directly) · [Manage](#manage-your-installation)
 
 </div>
 
 <p align="center">
-  <em>Independent open-source project. Not affiliated with or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic.</em>
+  <em>Independent open-source project. Not affiliated with or endorsed by Google. Google Antigravity and Gemini are trademarks of Google LLC.</em>
 </p>
 
 <!-- rebrand:attribution:start -->
-> **GravityRoute** is an independently maintained fork of [free-claude-code](https://github.com/Alishahryar1/free-claude-code) by Ali Khokhar and contributors, licensed under the GNU AGPL v3. It focuses on Claude Code: per-model fallback chains for long jobs, a 1M context window, GPT model slots and a redesigned Admin UI. See [LICENSE](LICENSE); the source of every release is available in this repository.
+> **GravityRoute** is a fork of [AnyRoute CC](https://github.com/junaidrajpoot/anyroute), which is itself a fork of [free-claude-code](https://github.com/Alishahryar1/free-claude-code) by Ali Khokhar and contributors. All are licensed under the GNU AGPL v3. GravityRoute connects Google Antigravity instead of Claude Code. See [LICENSE](LICENSE); the source of every release is available in this repository.
 <!-- rebrand:attribution:end -->
 
-**GravityRoute** lets you use **Claude Code free** of API charges with free-tier
-models from OpenRouter, NVIDIA NIM, Gemini and 60+ other providers. Run it from
-the terminal, the Claude Desktop app, VS Code or JetBrains. Claude Code's
-**Fable 5.2**, **Opus 5.6**, **Sonnet 5.6** and **Haiku 5.5** model choices,
-plus the **GPT 6 Astra**, **GPT 6.2 Astra**, **GPT 6.3 Astra** and **GPT 6 Luna** slots, each map
-to any model you pick, with automatic fallback for long jobs and a 1M context
-window. It is a Claude Code-focused fork of **Free Claude Code**.
+**GravityRoute** lets you use **Google Antigravity** with models from OpenRouter,
+NVIDIA NIM, Gemini and 60+ other providers. You manage keys, models and fallbacks
+on one page in your browser, press **Connect** once, and the models appear in
+Antigravity's own model picker.
 
-You don't need an Anthropic subscription or API key. Requests go to the provider models you configure,
-not to Anthropic's models, and each provider's own free-tier limits apply.
+Requests go to the provider models you configure, and each provider's own limits
+and prices apply.
 
 ## Features
 
-- Run [Claude Code](https://code.claude.com/docs/en/overview) on models from any supported provider.
-  - Route Claude Code's [Fable 5.2](https://www.anthropic.com/claude/fable), [Opus 5.6](https://www.anthropic.com/claude/opus), [Sonnet 5.6](https://www.anthropic.com/claude/sonnet), and [Haiku 5.5](https://www.anthropic.com/claude/haiku) choices to the models you choose, or send everything to one model.
-  - Add **GPT 6 Astra**, **GPT 6.2 Astra**, **GPT 6.3 Astra** and **GPT 6 Luna** to Claude Code's `/model` picker and map each to any provider model, such as a free OpenRouter, NVIDIA NIM or Gemini model.
-  - Native streaming, tool use, and interleaved thinking are preserved.
-  - Pick GravityRoute models from Claude Code's native `/model` picker.
-- Use Claude Code wherever you work:
-  - The terminal, with `gr-claude`.
-  - The [Claude Desktop](https://claude.ai/download) app.
-  - The Claude Code extensions for [VS Code](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code) and [JetBrains](https://www.jetbrains.com/) (Claude Agent over ACP).
+- Use your own models in the Antigravity app, the Antigravity IDE and the `agy` CLI. One connection covers all three.
+- Nothing in Antigravity is patched. GravityRoute only fills in two sections of its settings file, and **Disconnect** puts your earlier settings back.
+- Model changes you save in the browser are sent to Antigravity by themselves.
+- Each entry in the picker names the model that really answers, for example *Opus: Kimi K3.1 Pro on NVIDIA NIM*.
 - 61 supported providers, including free, paid, subscription, and local providers.
   - 1.3B+ free tokens per month.
   - GravityRoute follows provider TOS and removes integrations if they stop being allowed.
-- Up to 90% lower token usage using [RTK](https://github.com/rtk-ai/rtk) and [Headroom](https://github.com/headroomlabs-ai/headroom).
 - State-of-the-art reliability features so you can keep coding through provider outages:
   - Automatic retries.
   - Configurable rate limits.
@@ -65,28 +56,30 @@ not to Anthropic's models, and each provider's own free-tier limits apply.
 Free-tier availability and limits are controlled by each provider and may change.
 
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/admin-page-dark.png">
-    <img src="assets/admin-page.png" alt="GravityRoute Admin UI" width="760">
-  </picture>
-  <p><em>The GravityRoute Admin UI. It follows your system's light or dark mode.</em></p>
+  <img src="assets/antigravity-page.png" alt="The Antigravity page in GravityRoute" width="760">
 </div>
+
+## Before You Connect
+
+- **Antigravity's built-in models are replaced while you are connected.** Disconnect and restart Antigravity to get them back.
+- **The gateway setting GravityRoute uses is built into Antigravity, but Google does not document it for personal use.** Google's plans page lists custom endpoints in the app as unsupported, so an Antigravity update could change or remove it.
+- **Read [Google's Antigravity terms](https://antigravity.google/terms) and decide for yourself.** GravityRoute does not modify Antigravity and never uses your Google sign-in, but Google has not said that this setup is allowed.
 
 ## What GravityRoute Adds
 
-### GPT model slots
+### Model slots
 
-Besides Fable, Opus, Sonnet and Haiku, Claude Code can pick four more names in
-`/model`: **GPT 6 Astra** (`gpt-6-astra`), **GPT 6.2 Astra** (`gpt-6.2-astra`),
-**GPT 6.3 Astra** (`gpt-6.3-astra`) and **GPT 6 Luna** (`gpt-6-luna`). Map each one to any model you have
-configured, such as a free OpenRouter, NVIDIA NIM or Gemini model, in
-**Model Config**. A slot shows up in `/model` (in the CLI and in Claude Desktop)
-once it is mapped. Each slot has its own effort setting.
+A slot is a name you map to any provider model. GravityRoute has a **Default
+Model** and eight slots: Fable, Opus, Sonnet, Haiku, GPT 6.3 Astra, GPT 6.2
+Astra, GPT 6 Astra and GPT 6 Luna. Antigravity lists the default and every slot
+you mapped. The slot names are only labels: the text after the colon is the model
+that answers.
 
-| Setting | What it does |
-| --- | --- |
-| `MODEL_GPT_6_ASTRA`, `MODEL_GPT_6_2_ASTRA`, `MODEL_GPT_6_3_ASTRA`, `MODEL_GPT_6_LUNA` | The provider model each slot uses. Unset slots use `MODEL`. |
-| `REASONING_GPT_6_ASTRA`, ... | Effort for that slot. |
+Antigravity also runs small background jobs on *pro*, *flash* and *flash lite*
+models. Those use your Opus, Sonnet and Haiku slots, or the Default Model.
+
+To list every model your providers offer as well, turn on **Show Every Model In
+Antigravity** in Model Config.
 
 ### Fallback chains that keep long jobs running
 
@@ -108,10 +101,10 @@ once it is mapped. Each slot has its own effort setting.
   thinking already shown instead of starting over. A model that has started its
   answer is never interrupted.
 - **Whole-chain retries.** If every model fails with a temporary error before
-  any output reaches Claude Code, GravityRoute waits 5s, then 15s, then 30s, and
+  any output reaches Antigravity, GravityRoute waits 5s, then 15s, then 30s, and
   runs the chain again, up to `MODEL_FALLBACK_RETRY_ROUNDS` times (default 2).
   Errors a retry cannot fix, such as a bad request or a long provider cooldown,
-  reach Claude Code at once.
+  reach Antigravity at once.
 
 ### One-click setup: Auto-set best models
 
@@ -132,8 +125,8 @@ saves it in one click. Run it again whenever free tiers change.
 
 OpenRouter lists hundreds of models, and most are paid. In each provider's
 **Configure** dialog, **Models to show** picks **Free models only**, **Paid
-models only** or **All models** for the Model Config dropdowns and for Claude
-Code's `/model` list. OpenRouter and CLOD start on *Free models only*; Kilo, ZenMux,
+models only** or **All models** for the Model Config dropdowns and for
+Antigravity's list. OpenRouter and CLOD start on *Free models only*; Kilo, ZenMux,
 TokenRouter, NaraRoute, OrcaRouter and xKiro start on *All models*. Models you
 have already mapped always stay available. A model counts as free when the
 provider reports a zero price or names it `:free` / `-free`. CLOD
@@ -149,52 +142,17 @@ A row with an empty list uses the Default row's chain.
 ### Vision model for screenshots and rendered frames
 
 Set **Vision Model** (`MODEL_VISION`) to a model that accepts images. When the
-newest message carries an image, such as a screenshot Claude Code just read,
+newest message carries an image, such as a screenshot,
 that request goes to the vision model, then to its own fallbacks
 (`MODEL_FALLBACKS_VISION`), then to the model you asked for. Everything else
 stays on your normal models. Without it, text-only models get a note that an
 image was left out.
 
-### 1M context window
+### Context window
 
-Claude Code cannot see a gateway model's real context size. It compacts at a
-400K auto window on 1M models and can assume less for unknown model IDs.
-GravityRoute sets the window from `CLAUDE_CONTEXT_WINDOW` (default **1M**; 400K and
-200K are also offered) for `gr-claude`, the VS Code and JetBrains extensions and
-the Claude Desktop app, and makes Claude Code compact at 90% of it (900K on 1M)
-so it never runs into the model's own limit. For Desktop, it writes `autoCompactWindow` to
-`~/.claude/settings.json` without overriding a value you set yourself. Pick a
-smaller window only if your models reject long prompts. Run `/context` in
-Claude Code to check.
-
-<div align="center">
-  <img src="assets/admin-model-routing.png" alt="GPT model slots in Model Config" width="760">
-</div>
-
-**Recipe:** [Astra-style setup with free models](docs/astra-setup.md) maps every
-slot by role (planning, coding, vision), ends each chain with Cloudflare, and sets
-up long autonomous runs.
-
-**Try it:** [turn an idea into a playable game](examples/html-game/README.md),
-[make an animated video with a voice](examples/animated-video/README.md),
-turn [your own script and images into a narrated video](examples/narrated-video/README.md),
-or [make a short video from one idea](examples/video-maker/README.md). All of them work
-with a free model.
-
-**Claude Desktop still shows 200K?** Connect it from Admin, then start a *new*
-session; older sessions keep their old window. The label is what Claude plans
-for, so a model with a smaller real limit can still refuse a very long job.
-
-On some Macs, Claude Code also takes 20 seconds or more to start because it
-reads every certificate in the system keychain, and Desktop gives up on the
-window meanwhile. Using Claude Code's built-in certificates fixes that until you
-next log in (skip this if your network needs a company certificate):
-
-```bash
-launchctl setenv CLAUDE_CODE_CERT_STORE bundled
-```
-
-Then fully quit and reopen Claude Desktop.
+GravityRoute tells Antigravity each model's real context window, up to **Largest
+Context Window** (1M by default). A model that does not report one is listed with
+200K.
 
 ## Quick Start
 
@@ -214,8 +172,6 @@ It does not work in Command Prompt (CMD).
 ```powershell
 & ([scriptblock]::Create((irm "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/main/scripts/install.ps1")))
 ```
-
-The installer sets up GravityRoute and Claude Code. When prompted, you can optionally enable [RTK](https://github.com/rtk-ai/rtk) + [Headroom](https://github.com/headroomlabs-ai/headroom) token optimization for Claude Code.
 
 ### 2. Start GravityRoute
 
@@ -247,8 +203,7 @@ gr-server
 ```
 
 GravityRoute listens on `http://127.0.0.1:8463`, a port chosen so it can run next to
-upstream free-claude-code (8082) and other local gateways. Installs from before
-v1.2 keep 8082. To change it, set **Port** under **Runtime** in Admin.
+AnyRoute CC (8462) and other local gateways. To change it, set **Port** under **Runtime** in Admin.
 
 If the Admin page doesn't open by itself, go to
 [http://127.0.0.1:8463/admin](http://127.0.0.1:8463/admin). When using
@@ -280,19 +235,14 @@ old one first. For OpenRouter it is called `OPENROUTER_API_KEY`:
 
 Then quit GravityRoute, restart your computer, and open GravityRoute again.
 
-### 4. Run Claude Code
+### 4. Connect Antigravity
 
-```bash
-gr-claude
-```
+1. Open **Antigravity** in Admin and click **Connect**.
+2. Quit Antigravity completely, then open it again.
+3. Pick a model from the model picker.
 
-`gr-claude` starts GravityRoute if needed and launches Claude Code pointed at it. It also opens the Admin page. If your Claude Code settings files point at another gateway (for example Claude Code Router), `gr-claude` overrides those keys for its own session only; the files are not changed. To use
-the Claude Desktop app or the VS Code / JetBrains extensions instead, see
-[Integrations](#integrations). Other tools and SDKs can call GravityRoute directly. See [Use The API Directly](#use-the-api-directly).
-
-<a id="model-picker"></a>
-
-Run `/model` in Claude Code to pick any GravityRoute model or slot.
+Keep GravityRoute running while you use Antigravity. In a terminal, `gr-agy` starts
+GravityRoute if needed and then runs the `agy` CLI through it.
 
 ## Choose A Provider
 
@@ -304,7 +254,7 @@ Run `/model` in Claude Code to pick any GravityRoute model or slot.
 4. Click **Apply**.
 
 Optional: add an ordered **Fallback Models** list under **Model Config**. It
-applies to every Claude Code surface and API client. A failed request may reach and consume usage
+applies to Antigravity and every API client. A failed request may reach and consume usage
 from more than one provider before succeeding.
 
 Provider modals support numbered API keys. Use **Add key**, remove rows, or drag their handles to reorder them. GravityRoute uses key 1.
@@ -387,7 +337,7 @@ For another API endpoint, open **Providers → Custom providers → Add provider
 
 - OpenAI / ChatGPT uses your ChatGPT subscription rather than an API key. Connect from
   **Providers → OAuth providers → OpenAI / ChatGPT → Connect** in the Admin UI
-  and finish signing in through your browser. Restart an already-running Claude Code session after connecting.
+  and finish signing in through your browser. Restart Antigravity after connecting.
 - Anthropic uses a separately billed API key. Add it under
   **Providers → Cloud providers → Anthropic → Configure**, then choose a discovered
   model. Multi-workspace keys also require `ANTHROPIC_WORKSPACE_ID`.
@@ -399,7 +349,7 @@ For another API endpoint, open **Providers → Custom providers → Add provider
   on PATH, then choose **Providers → OAuth providers → GitHub Copilot → Connect**.
   Finish signing in, then select a `github_copilot/<model-id>` from the model picker.
   Available models and quotas depend on your subscription and organization policies.
-  Restart an already-running Claude Code session after connecting.
+  Restart Antigravity after connecting.
 - Azure OpenAI uses the deployment names from your resource. Set
   `AZURE_OPENAI_BASE_URL` to its complete v1 endpoint, such as
   `https://YOUR-RESOURCE-NAME.openai.azure.com/openai/v1/`, and select a
@@ -461,7 +411,7 @@ Provider cards show the checked endpoint and response time, with a useful messag
 <details>
 <summary><strong>Optional model-tier routing</strong></summary>
 
-`MODEL` is the fallback for every request. Select a model for `MODEL_FABLE`, `MODEL_OPUS`, `MODEL_SONNET`, or `MODEL_HAIKU` to override an individual Claude Code tier. Select **None** to use `MODEL`.
+`MODEL` is the fallback for every request. Select a model for `MODEL_FABLE`, `MODEL_OPUS`, `MODEL_SONNET`, or `MODEL_HAIKU` to give that slot its own model. Select **None** to use `MODEL`.
 
 In **Admin UI → Model Config**, add **Fallback Models** in the order GravityRoute should try them if the selected model fails. Each fallback has its own reasoning effort: **Inherit**, **Off**, **From client**, **Low**, **Medium**, **High**, **X-High**, or **Max**.
 
@@ -488,33 +438,22 @@ Open **Admin UI → Model Config → Model Routing** and choose an effort beside
 <a id="integrations"></a>
 <a id="connect-your-client"></a>
 
-## Integrations
+## How Connecting Works
 
-`gr-claude` automatically starts the server.
+**Connect** changes one file, `~/.gemini/config/config.json`, which the Antigravity
+app, IDE and CLI share. It sets the `gateway` and `models` sections and leaves the
+rest alone. Your earlier values are kept in
+`~/.gravityroute/antigravity-connection.json`, and **Disconnect** restores them.
 
-For the Claude Desktop app and editor extensions, install the client, start GravityRoute,
-then open **Admin UI → Integrations** and click **Connect** on its card.
-
-- **Claude Code in VS Code**: Install the [Claude Code extension](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code).
-- **Claude Desktop**: Install [Claude Desktop](https://claude.ai/download). Fully quit it before connecting or disconnecting, then reopen it. Disconnect returns to normal Claude sign-in.
-- **Claude Code in JetBrains ACP**: Install Claude Agent in JetBrains AI Assistant and start it once, then click **Connect** in GravityRoute. Reopen the IDE, select **Claude Code (GravityRoute)**, and start a new chat. After JetBrains updates the agent, restart GravityRoute before starting a new chat. Requires a local IDE in its standard installation locations.
-
-Reload VS Code or restart the app/IDE after connecting. In Claude Desktop, select an GravityRoute
-model from the model picker. Reload or restart the client when GravityRoute reports updated settings. Use
-**Disconnect** on the same card to remove the integration.
-
-To complete Claude Code onboarding separately, open **Admin UI → Integrations →
-Claude Code onboarding** and click **Complete onboarding**. Connecting Claude Code
-in VS Code also completes onboarding.
-
-Run GravityRoute on the same computer and in the same user environment as the client you
-are configuring.
+- **Changed a model?** Antigravity's list updates by itself. Reopen Antigravity to see it.
+- **Models missing?** Check that GravityRoute is running and the page says *Connected*. Variables starting with `AGY_LLM_GATEWAY_` override the file, so remove old ones.
+- **Work computer?** Your organization's Antigravity policy can override these settings.
 
 <a id="use-the-api-directly"></a>
 
 ## Use The API Directly
 
-Claude Code is the supported client, but any client or SDK for these APIs can
+Antigravity is the supported client, but any client or SDK for these APIs can
 call GravityRoute. Set the base URL to
 `http://127.0.0.1:8463/v1` for OpenAI clients and `http://127.0.0.1:8463` for
 Anthropic and Gemini clients.
@@ -585,11 +524,11 @@ gr-update
 
 If `gr-update` is unavailable or fails, try running the [install command](#install) again.
 
-To reinstall GravityRoute or change optional components while already up to date, run the [installer](#install) directly.
+To reinstall GravityRoute while already up to date, run the [installer](#install) directly.
 
 ### Uninstall
 
-Stop every running GravityRoute command and quit connected desktop/editor apps before uninstalling.
+Stop every running GravityRoute command and quit Antigravity before uninstalling. Your earlier Antigravity settings are restored.
 
 **Removes**
 
@@ -599,7 +538,7 @@ Stop every running GravityRoute command and quit connected desktop/editor apps b
 **Keeps**
 
 - uv and Python
-- Claude Code, RTK, and Headroom
+- Antigravity
 
 macOS/Linux:
 

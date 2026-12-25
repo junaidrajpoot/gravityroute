@@ -587,7 +587,10 @@ def _assert_browser_probe_exits(
         check=False,
     )
     assert completed.returncode == 0, completed.stdout + completed.stderr
-    assert "GravityRoute exited while preserving its resource ownership" in completed.stdout
+    assert (
+        "GravityRoute exited while preserving its resource ownership"
+        in completed.stdout
+    )
 
 
 def test_external_probe_is_cancelled_before_any_request(

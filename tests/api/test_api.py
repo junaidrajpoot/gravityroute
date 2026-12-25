@@ -163,7 +163,7 @@ def test_models_list(client: TestClient) -> None:
     data = response_object(response)
     assert data["has_more"] is False
     ids = [object_payload(item)["id"] for item in array_payload(data["data"])]
-    assert "claude-sonnet-5-5" in ids
+    assert "gr-default" in ids
     assert data["first_id"] == ids[0]
     assert data["last_id"] == ids[-1]
     assert response.headers["x-request-id"] == response.headers["request-id"]
@@ -339,7 +339,8 @@ def test_create_message_pre_start_provider_error_returns_terminal_json(
     terminal_trace = next(
         call.kwargs
         for call in trace.call_args_list
-        if call.kwargs.get("event") == "gravityroute.api.response.terminal_execution_error"
+        if call.kwargs.get("event")
+        == "gravityroute.api.response.terminal_execution_error"
     )
     assert terminal_trace == {
         "stage": "egress",

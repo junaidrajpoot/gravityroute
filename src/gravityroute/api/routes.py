@@ -426,5 +426,5 @@ async def list_models(
     return build_models_list_response(
         snapshot.settings,
         snapshot,
-        view=view or x_gr_model_view or ModelCatalogView.CLAUDE,
+        view=view or x_gr_model_view or ModelCatalogView.ANTIGRAVITY,
     )

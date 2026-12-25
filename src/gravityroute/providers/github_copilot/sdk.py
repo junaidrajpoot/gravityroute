@@ -247,7 +247,7 @@ class SdkRuntime:
                         await client.start()
                 except Exception:
                     raise CopilotUnavailable(
-                        "Could not reconnect Copilot to remove an GravityRoute session record. Retry disconnect to finish cleanup."
+                        "Could not reconnect Copilot to remove a GravityRoute session record. Retry disconnect to finish cleanup."
                     ) from None
             failed_sessions: list[SdkSession] = []
             for session in self._sessions:
@@ -285,7 +285,7 @@ class SdkRuntime:
             return
         if self._sessions or self._pending_session_ids:
             raise CopilotUnavailable(
-                "Copilot stopped, but an GravityRoute session record could not be removed. Retry disconnect to finish cleanup."
+                "Copilot stopped, but a GravityRoute session record could not be removed. Retry disconnect to finish cleanup."
             )
         self._client = None
         if self._directory is not None:

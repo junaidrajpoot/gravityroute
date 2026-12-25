@@ -46,7 +46,9 @@ def release(tmp_path: Path):
         if name.startswith("src/")
     }
     for name in ("gr-update", "gr-update.cmd"):
-        wheel[f"gravityroute-1.2.3.data/scripts/{name}"] = files[f"scripts/update/{name}"]
+        wheel[f"gravityroute-1.2.3.data/scripts/{name}"] = files[
+            f"scripts/update/{name}"
+        ]
     wheel["gravityroute-1.2.3.dist-info/METADATA"] = metadata
     wheel["gravityroute-1.2.3.dist-info/entry_points.txt"] = (
         "[console_scripts]\nar-server=gravityroute.cli:serve\n"

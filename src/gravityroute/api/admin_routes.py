@@ -256,122 +256,36 @@ async def models(
     return _model_options(services)
 
 
-@router.get("/admin/api/integrations/claude-onboarding")
-async def claude_onboarding_status(
-    request: Request,
-    services: ApiServices = Depends(get_services),
-):
-    require_loopback_admin(request)
-    return await _integration_response(services.integrations.claude_onboarding_status)
-
-
-@router.post("/admin/api/integrations/claude-onboarding/complete")
-async def complete_claude_onboarding(
-    request: Request,
-    services: ApiServices = Depends(get_services),
-):
-    require_loopback_admin(request)
-    return await _integration_response(services.integrations.complete_claude_onboarding)
-
-
-@router.get("/admin/api/integrations/claude-vscode")
-async def claude_vscode_status(
-    request: Request,
-    services: ApiServices = Depends(get_services),
-):
-    require_loopback_admin(request)
-    return await _integration_response(services.integrations.claude_vscode_status)
-
-
-@router.post("/admin/api/integrations/claude-vscode/connect")
-async def connect_claude_vscode(
-    request: Request,
-    services: ApiServices = Depends(get_services),
-):
-    require_loopback_admin(request)
-    return await _integration_response(services.integrations.connect_claude_vscode)
-
-
-@router.post("/admin/api/integrations/claude-vscode/refresh")
-async def refresh_claude_vscode(
-    request: Request,
-    services: ApiServices = Depends(get_services),
-):
-    require_loopback_admin(request)
-    return await _integration_response(services.integrations.refresh_claude_vscode)
-
-
-@router.post("/admin/api/integrations/claude-vscode/disconnect")
-async def disconnect_claude_vscode(
-    request: Request,
-    services: ApiServices = Depends(get_services),
-):
-    require_loopback_admin(request)
-    return await _integration_response(services.integrations.disconnect_claude_vscode)
-
-
-@router.get("/admin/api/integrations/claude-desktop")
-async def claude_desktop_status(
+@router.get("/admin/api/integrations/antigravity")
+async def antigravity_status(
     request: Request, services: ApiServices = Depends(get_services)
 ):
     require_loopback_admin(request)
-    return await _integration_response(services.integrations.claude_desktop_status)
+    return await _integration_response(services.integrations.antigravity_status)
 
 
-@router.post("/admin/api/integrations/claude-desktop/connect")
-async def connect_claude_desktop(
+@router.post("/admin/api/integrations/antigravity/connect")
+async def connect_antigravity(
     request: Request, services: ApiServices = Depends(get_services)
 ):
     require_loopback_admin(request)
-    return await _integration_response(services.integrations.connect_claude_desktop)
+    return await _integration_response(services.integrations.connect_antigravity)
 
 
-@router.post("/admin/api/integrations/claude-desktop/disconnect")
-async def disconnect_claude_desktop(
+@router.post("/admin/api/integrations/antigravity/disconnect")
+async def disconnect_antigravity(
     request: Request, services: ApiServices = Depends(get_services)
 ):
     require_loopback_admin(request)
-    return await _integration_response(services.integrations.disconnect_claude_desktop)
+    return await _integration_response(services.integrations.disconnect_antigravity)
 
 
-@router.post("/admin/api/integrations/claude-desktop/refresh")
-async def refresh_claude_desktop(
+@router.post("/admin/api/integrations/antigravity/refresh")
+async def refresh_antigravity(
     request: Request, services: ApiServices = Depends(get_services)
 ):
     require_loopback_admin(request)
-    return await _integration_response(services.integrations.refresh_claude_desktop)
-
-
-@router.get("/admin/api/integrations/jetbrains-acp")
-async def jetbrains_acp_status(
-    request: Request, services: ApiServices = Depends(get_services)
-):
-    require_loopback_admin(request)
-    return await _integration_response(services.integrations.jetbrains_acp_status)
-
-
-@router.post("/admin/api/integrations/jetbrains-acp/connect")
-async def connect_jetbrains_acp(
-    request: Request, services: ApiServices = Depends(get_services)
-):
-    require_loopback_admin(request)
-    return await _integration_response(services.integrations.connect_jetbrains_acp)
-
-
-@router.post("/admin/api/integrations/jetbrains-acp/disconnect")
-async def disconnect_jetbrains_acp(
-    request: Request, services: ApiServices = Depends(get_services)
-):
-    require_loopback_admin(request)
-    return await _integration_response(services.integrations.disconnect_jetbrains_acp)
-
-
-@router.post("/admin/api/integrations/jetbrains-acp/refresh")
-async def refresh_jetbrains_acp(
-    request: Request, services: ApiServices = Depends(get_services)
-):
-    require_loopback_admin(request)
-    return await _integration_response(services.integrations.refresh_jetbrains_acp)
+    return await _integration_response(services.integrations.refresh_antigravity)
 
 
 async def _integration_response(

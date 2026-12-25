@@ -42,7 +42,7 @@ def test_cli_scripts_are_registered() -> None:
     assert pyproject["project"]["scripts"] == {
         "gr-server": "gravityroute.cli.entrypoints:serve",
         "gr-doctor": "gravityroute.cli.entrypoints:doctor",
-        "gr-claude": "gravityroute.cli.launchers.claude:launch",
+        "gr-agy": "gravityroute.cli.launchers.agy:launch",
     }
     assert pyproject["project"]["gui-scripts"] == {
         "gr-desktop": "gravityroute.cli.desktop_entrypoint:launch",
@@ -438,43 +438,3 @@ def test_serve_handles_keyboard_interrupt_without_traceback() -> None:
 
     clear_settings_cache.assert_not_called()
     kill_all.assert_not_called()
-
-
-@pytest.mark.parametrize("auto_mode_server", ["0", "1"])
-def test_claude_child_env_targets_current_proxy_config(auto_mode_server: str) -> None:
-    from gravityroute.harnesses.claude import build_claude_proxy_env
-
-    env = build_claude_proxy_env(
-        proxy_root_url="http://127.0.0.1:9090",
-        auth_token="proxy-token",
-        base_env={
-            "PATH": "keep",
-            "ANTHROPIC_API_URL": "https://api.anthropic.com/v1",
-            "ANTHROPIC_BASE_URL": "https://api.anthropic.com",
-            "ANTHROPIC_AUTH_TOKEN": "old-token",
-            "ANTHROPIC_API_KEY": "official-key",
-            "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "0",
-            "CLAUDE_CODE_AUTO_MODE_SERVER": auto_mode_server,
-            "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
-            "DISABLE_AUTOUPDATER": "0",
-            "DISABLE_FEEDBACK_COMMAND": "0",
-            "DISABLE_ERROR_REPORTING": "0",
-            "DISABLE_TELEMETRY": "0",
-        },
-    )
-
-    assert env["PATH"] == "keep"
-    assert env["ANTHROPIC_BASE_URL"] == "http://127.0.0.1:9090"
-    assert env["ANTHROPIC_AUTH_TOKEN"] == "proxy-token"
-    assert env["CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY"] == "1"
-    assert env["CLAUDE_CODE_AUTO_MODE_SERVER"] == auto_mode_server
-    assert env["CLAUDE_CODE_AUTO_COMPACT_WINDOW"] == "900000"
-    assert env["DISABLE_AUTOUPDATER"] == "0"
-    assert env["DISABLE_FEEDBACK_COMMAND"] == "1"
-    assert env["DISABLE_ERROR_REPORTING"] == "1"
-    assert env["DISABLE_TELEMETRY"] == "0"
-    assert env["NO_PROXY"] == "127.0.0.1,localhost,::1"
-    assert env["no_proxy"] == env["NO_PROXY"]
-    assert "ANTHROPIC_API_URL" not in env
-    assert "ANTHROPIC_API_KEY" not in env
-    assert "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC" not in env

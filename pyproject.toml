@@ -5,12 +5,10 @@ build-backend = "hatchling.build"
 [project]
 name = "gravityroute"
 dynamic = ["version"]
-description = "Use Claude Code free with OpenRouter, NVIDIA NIM, Gemini and 60+ providers: map Fable 5.2, Opus 5.6, Sonnet 5.6, GPT 6 Astra and GPT 6 Luna to any model, with auto fallback and a 1M context window"
+description = "Use Google Antigravity with models from OpenRouter, NVIDIA NIM, Gemini and 60+ providers: manage models in your browser, with automatic fallback"
 keywords = [
-    "claude-code", "free-claude-code", "claude-code-free", "llm-gateway", "llm-proxy",
-    "openrouter", "nvidia-nim", "gemini", "model-fallback", "fable-5.2", "opus-5.5",
-    "sonnet-5.5", "gpt-6-astra", "gpt-6.2-astra", "gpt-6.3-astra", "gpt-6-luna",
-    "claude-desktop", "cloudflare-workers-ai",
+    "antigravity", "google-antigravity", "antigravity-models", "llm-gateway", "llm-proxy",
+    "openrouter", "nvidia-nim", "gemini", "model-fallback", "cloudflare-workers-ai",
 ]
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -45,7 +43,7 @@ dependencies = [
 [project.scripts]
 gr-server = "gravityroute.cli.entrypoints:serve"
 gr-doctor = "gravityroute.cli.entrypoints:doctor"
-gr-claude = "gravityroute.cli.launchers.claude:launch"
+gr-agy = "gravityroute.cli.launchers.agy:launch"
 
 [project.gui-scripts]
 gr-desktop = "gravityroute.cli.desktop_entrypoint:launch"
@@ -146,16 +144,12 @@ preset = "strict"
 min-severity = "warn"
 enabled-ignores = []
 python-version = "3.14"
-search-path = ["src", ".", "examples/narrated-video", "examples/video-maker"]
+search-path = ["src", "."]
 ignore-missing-imports = [
     "pystray",
     "pystray.**",
     "PIL",
     "PIL.**",
-    # Installed by uv when the example runs, not by the project.
-    "imageio_ffmpeg",
-    "kokoro_onnx",
-    "numpy",
 ]
 
 [tool.pyrefly.errors]

@@ -4,25 +4,16 @@ set -eu
 # Filled from the selected release before installation; placeholders are for dry-run.
 PYTHON_VERSION="<release-python>"
 MIN_UV_VERSION="<release-uv-minimum>"
-CLAUDE_INSTALL_URL="https://claude.ai/install.sh"
-RTK_VERSION="0.44.2"
 GR_WHEEL_STEM="gravityroute"
-HEADROOM_PACKAGE="headroom-ai[mcp]==0.40.0"
-RTK_RELEASE_BASE_URL="https://github.com/rtk-ai/rtk/releases/download/v$RTK_VERSION"
 UV_INSTALL_URL="https://astral.sh/uv/install.sh"
 # Include retired entry points so updates reject older GravityRoute processes before replacement.
-GR_COMMANDS="gr-desktop gr-server gr-claude gr-doctor gr-update gravityroute"
+GR_COMMANDS="gr-desktop gr-server gr-agy gr-doctor gr-update gravityroute"
 
 dry_run=0
 update_only=0
 gr_install_version=${GR_INSTALL_VERSION:-}
-install_claude=1
-enable_rtk_headroom=0
 temporary_file=""
-temporary_binary=""
 tool_bin=""
-rtk_path=""
-headroom_path=""
 install_log=""
 install_log_warning=0
 install_report_started=0
@@ -45,10 +36,9 @@ show_usage() {
     cat <<'USAGE'
 Usage: install.sh [options]
 
-Installs or updates GravityRoute and installs or verifies Claude Code.
+Installs or updates GravityRoute.
 
 Options:
-  --rtk-headroom           Install and configure RTK + Headroom token optimization.
   --update                 Skip when GravityRoute is already this release or newer.
   --dry-run                Print commands without running them.
   --help                   Show this help text.
@@ -136,7 +126,6 @@ print_installer_retry() {
         fi
         printf 'sh -s --'
     fi
-    [ "$enable_rtk_headroom" -eq 0 ] || printf ' --rtk-headroom'
     printf '\n'
 }
 
@@ -175,64 +164,6 @@ finish_install() {
     fi
     cleanup
     exit "$install_exit_code"
-}
-
-installer_is_interactive() {
-    [ -t 1 ] && ( : </dev/tty ) 2>/dev/null
-}
-
-prompt_yes_no() {
-    question=$1
-    default_answer=${2:-no}
-    case "$default_answer" in
-        yes) prompt='[Y/n]' ;;
-        no) prompt='[y/N]' ;;
-        *) fail "Unsupported prompt default: $default_answer" ;;
-    esac
-
-    while :; do
-        printf '%s %s ' "$question" "$prompt" >&4
-        if ! IFS= read -r answer <&3; then
-            fail "Could not read the installer selection."
-        fi
-        case "$answer" in
-            '')
-                if [ "$default_answer" = "yes" ]; then
-                    return 0
-                fi
-                return 1
-                ;;
-            [Yy]|[Yy][Ee][Ss]) return 0 ;;
-            [Nn]|[Nn][Oo]) return 1 ;;
-            *) printf 'Please answer Y or N.\n' >&4 ;;
-        esac
-    done
-}
-
-choose_installer_options() {
-    selection_input=$1
-    selection_output=$2
-    exec 3<"$selection_input"
-    exec 4>"$selection_output"
-
-    if command -v claude >/dev/null 2>&1; then
-        printf 'Claude Code already installed; will verify.\n' >&4
-        install_claude=1
-    elif prompt_yes_no "Install Claude Code for gr-claude?" yes; then
-        install_claude=1
-    else
-        install_claude=0
-        printf 'Skipping Claude Code. Install it later to use gr-claude; Claude Desktop and IDE extensions can still use GravityRoute.\n' >&4
-    fi
-
-    if [ "$enable_rtk_headroom" -eq 0 ]; then
-        if prompt_yes_no "Enable RTK + Headroom token optimization for Claude Code?" no; then
-            enable_rtk_headroom=1
-        fi
-    fi
-
-    exec 3<&-
-    exec 4>&-
 }
 
 step() {
@@ -281,9 +212,6 @@ run() {
 cleanup() {
     if [ -n "$temporary_file" ] && [ -e "$temporary_file" ]; then
         rm -f "$temporary_file"
-    fi
-    if [ -n "$temporary_binary" ] && [ -e "$temporary_binary" ]; then
-        rm -f "$temporary_binary"
     fi
 }
 
@@ -363,8 +291,8 @@ gr_process_ids() {
         ' || true
 }
 
-# An update stops GravityRoute's own background server first (Claude sessions,
-# which gr-claude runs, are left alone) and reopens the app afterwards.
+# An update stops GravityRoute's own background server first (Antigravity CLI
+# sessions, which gr-agy runs, are left alone) and reopens the app afterwards.
 GR_SERVER_COMMANDS="gr-desktop gr-server"
 restart_desktop_after_update=0
 
@@ -487,200 +415,6 @@ verify_command() {
 
     command_path=$(command -v "$command_name" 2>/dev/null) || fail "$display_name was installed, but '$command_name' is not available on PATH."
     run "$command_path" --version
-}
-
-verify_rtk_command() {
-    if [ "$dry_run" -eq 1 ]; then
-        print_command env RTK_TELEMETRY_DISABLED=1 rtk --version
-        print_command env RTK_TELEMETRY_DISABLED=1 rtk gain
-        return 0
-    fi
-
-    rtk_path=$(command -v rtk 2>/dev/null) || fail "RTK was installed, but 'rtk' is not available on PATH."
-    print_command env RTK_TELEMETRY_DISABLED=1 "$rtk_path" --version
-    if ! RTK_TELEMETRY_DISABLED=1 "$rtk_path" --version; then
-        fail "The 'rtk' command at $rtk_path is not a compatible Rust Token Killer installation. Remove the conflicting command from PATH, then rerun the installer."
-    fi
-
-    print_command env RTK_TELEMETRY_DISABLED=1 "$rtk_path" gain
-    if ! RTK_TELEMETRY_DISABLED=1 "$rtk_path" gain; then
-        fail "The 'rtk' command at $rtk_path is not a compatible Rust Token Killer installation. Remove the conflicting command from PATH, then rerun the installer."
-    fi
-}
-
-select_rtk_release() {
-    rtk_platform=$(uname -s)
-    rtk_architecture=$(uname -m)
-    case "$rtk_platform:$rtk_architecture" in
-        Linux:x86_64|Linux:amd64)
-            rtk_asset_name="rtk-x86_64-unknown-linux-musl.tar.gz"
-            rtk_asset_sha256="d94cc2a3e57fa534892b5235a726e7eeb7523f205a5f8f48f853bfcae7be7e33"
-            ;;
-        Linux:aarch64|Linux:arm64)
-            rtk_asset_name="rtk-aarch64-unknown-linux-gnu.tar.gz"
-            rtk_asset_sha256="5cd3f7fa2697faf9e5b77a10ce4e699006e02d4752d792f06550697eb4b8e8a9"
-            ;;
-        Darwin:x86_64|Darwin:amd64)
-            rtk_asset_name="rtk-x86_64-apple-darwin.tar.gz"
-            rtk_asset_sha256="636f808db86b2cefab7db7dd9393da8b6e4721bb2ffaa0644e3ffa52d3420d81"
-            ;;
-        Darwin:aarch64|Darwin:arm64)
-            rtk_asset_name="rtk-aarch64-apple-darwin.tar.gz"
-            rtk_asset_sha256="b7c2218eca538b54e63fa594a8ce58bd3716851b01b3b0dc026515323baf6393"
-            ;;
-        *)
-            fail "RTK $RTK_VERSION does not provide a release for $rtk_platform $rtk_architecture."
-            ;;
-    esac
-}
-
-install_rtk() {
-    select_rtk_release
-    rtk_archive_url="$RTK_RELEASE_BASE_URL/$rtk_asset_name"
-    if [ "$dry_run" -eq 1 ]; then
-        print_command curl -fsSL "$rtk_archive_url" -o "<temporary-archive>"
-        printf '+ verify pinned SHA-256 for %s\n' "$rtk_asset_name"
-        printf '+ extract rtk to %s\n' "${HOME:-~}/.local/bin/rtk"
-        return 0
-    fi
-
-    [ -n "${HOME:-}" ] || fail "HOME is required to install RTK."
-    temporary_file=$(mktemp "${TMPDIR:-/tmp}/gr-rtk.XXXXXX") || fail "Unable to create a temporary RTK archive."
-    print_command curl -fsSL "$rtk_archive_url" -o "$temporary_file"
-    if curl -fsSL "$rtk_archive_url" -o "$temporary_file"; then
-        :
-    else
-        status=$?
-        fail "Could not download RTK $RTK_VERSION (curl exit code $status)."
-    fi
-    [ -s "$temporary_file" ] || fail "The downloaded RTK archive was empty."
-
-    if command -v sha256sum >/dev/null 2>&1; then
-        print_command sha256sum "$temporary_file"
-        rtk_actual_sha256=$(sha256sum "$temporary_file") || fail "Could not hash the downloaded RTK archive."
-    elif command -v shasum >/dev/null 2>&1; then
-        print_command shasum -a 256 "$temporary_file"
-        rtk_actual_sha256=$(shasum -a 256 "$temporary_file") || fail "Could not hash the downloaded RTK archive."
-    else
-        fail "RTK installation requires sha256sum or shasum for checksum verification."
-    fi
-    rtk_actual_sha256=${rtk_actual_sha256%% *}
-    [ "$rtk_actual_sha256" = "$rtk_asset_sha256" ] || fail "RTK checksum verification failed for $rtk_asset_name."
-
-    if rtk_archive_entries=$(tar -tzf "$temporary_file"); then
-        :
-    else
-        fail "The verified RTK archive could not be inspected."
-    fi
-    [ "$rtk_archive_entries" = "rtk" ] || fail "The verified RTK archive did not contain exactly one root rtk executable."
-
-    rtk_install_directory="$HOME/.local/bin"
-    run mkdir -p "$rtk_install_directory"
-    temporary_binary=$(mktemp "$rtk_install_directory/.rtk.XXXXXX") || fail "Unable to create a temporary RTK executable."
-    print_command tar -xOzf "$temporary_file" rtk
-    if tar -xOzf "$temporary_file" rtk >"$temporary_binary"; then
-        :
-    else
-        fail "The verified RTK archive could not be extracted."
-    fi
-    [ -s "$temporary_binary" ] || fail "The verified RTK executable was empty."
-    run chmod +x "$temporary_binary"
-    run mv "$temporary_binary" "$rtk_install_directory/rtk"
-    temporary_binary=""
-    rm -f "$temporary_file"
-    temporary_file=""
-}
-
-ensure_rtk() {
-    if command -v rtk >/dev/null 2>&1; then
-        printf 'RTK already found on PATH; verifying it without updating it.\n'
-    else
-        install_rtk
-        add_known_bin_directories
-    fi
-
-    verify_rtk_command
-}
-
-run_rtk_init() {
-    print_command env RTK_TELEMETRY_DISABLED=1 rtk "$@"
-    if [ "$dry_run" -eq 1 ]; then
-        return 0
-    fi
-
-    rtk_started=$(date +%s)
-    write_install_log "$(print_command "$rtk_path" "$@")"
-    if RTK_TELEMETRY_DISABLED=1 "$rtk_path" "$@"; then
-        write_install_log "RTK configuration completed after $(($(date +%s) - rtk_started))s"
-        return 0
-    else
-        status=$?
-    fi
-
-    fail "RTK configuration failed with exit code $status. Correct the reported RTK error, then rerun the installer."
-}
-
-ensure_rtk_claude_config_directory() {
-    if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
-        rtk_claude_config_directory=$CLAUDE_CONFIG_DIR
-    else
-        [ -n "${HOME:-}" ] || fail "HOME is required to configure RTK for Claude Code."
-        rtk_claude_config_directory="$HOME/.claude"
-    fi
-    run mkdir -p "$rtk_claude_config_directory"
-}
-
-configure_rtk_for_claude() {
-    [ "$enable_rtk_headroom" -eq 1 ] || return 0
-
-    step "Installing and configuring RTK token optimization"
-    ensure_rtk
-
-    if [ "$install_claude" -eq 1 ]; then
-        ensure_rtk_claude_config_directory
-        run_rtk_init init --global --auto-patch
-    else
-        printf 'RTK hook setup skipped: Claude Code was not selected.\n'
-    fi
-}
-
-ensure_headroom() {
-    if command -v headroom >/dev/null 2>&1; then
-        headroom_path=$(command -v headroom)
-        printf 'Headroom already found on PATH; verifying it without updating it.\n'
-    else
-        run uv tool install --python "$PYTHON_VERSION" "$HEADROOM_PACKAGE"
-        if [ "$dry_run" -eq 1 ]; then
-            headroom_path="<uv-tool-bin>/headroom"
-        else
-            add_uv_tool_bin_directory
-            headroom_path="$tool_bin/headroom"
-            [ -x "$headroom_path" ] || fail "Headroom installation did not create $headroom_path."
-        fi
-    fi
-    run "$headroom_path" --version
-    run "$headroom_path" mcp install --help
-}
-
-configure_headroom_for_claude() {
-    if [ "$install_claude" -eq 0 ]; then
-        printf 'Headroom registration skipped: Claude Code was not selected.\n'
-        return 0
-    fi
-    # Upstream resolves the server executable from PATH.
-    run env "PATH=$(dirname "$headroom_path"):$PATH" "$headroom_path" mcp install --agent claude
-}
-
-ensure_claude() {
-    if command -v claude >/dev/null 2>&1; then
-        install_step_outcome=Reused
-        printf 'Claude Code already found on PATH; verifying it.\n'
-    else
-        download_and_run "$CLAUDE_INSTALL_URL" bash "Claude Code"
-        add_known_bin_directories
-    fi
-
-    verify_command claude "Claude Code"
 }
 
 current_uv_version() {
@@ -824,9 +558,6 @@ ensure_uv() {
 parse_args() {
     while [ "$#" -gt 0 ]; do
         case "$1" in
-            --rtk-headroom)
-                enable_rtk_headroom=1
-                ;;
             --dry-run)
                 dry_run=1
                 ;;
@@ -890,7 +621,7 @@ configure_and_verify_gravityroute() {
 
     if [ "$dry_run" -eq 1 ]; then
         print_command uv tool dir --bin
-        printf '+ verify gr-desktop, gr-server, gr-claude, gr-doctor, and gr-update in the uv tool bin directory\n'
+        printf '+ verify gr-desktop, gr-server, gr-agy, gr-doctor, and gr-update in the uv tool bin directory\n'
         print_command gr-server --version
         return 0
     fi
@@ -898,7 +629,7 @@ configure_and_verify_gravityroute() {
     add_uv_tool_bin_directory
     start_install_step "GravityRoute verification"
 
-    for command_name in gr-desktop gr-server gr-claude gr-doctor gr-update; do
+    for command_name in gr-desktop gr-server gr-agy gr-doctor gr-update; do
         [ -x "$tool_bin/$command_name" ] || fail "GravityRoute installation did not create $tool_bin/$command_name."
     done
 
@@ -931,10 +662,7 @@ show_installer_next_steps() {
     else
         printf '\nGravityRoute is installed and verified. Start the proxy with: gr-server\n'
     fi
-    if [ "$install_claude" -eq 1 ]; then
-        printf 'Run Claude Code with: gr-claude\n'
-    fi
-    printf 'Connect Claude Desktop, VS Code, or JetBrains from the GravityRoute Admin UI.\n'
+    printf 'Then add your provider keys in Admin and press Connect on the Antigravity page.\n'
 }
 
 installed_gr_version() {
@@ -1082,51 +810,22 @@ step "Checking for running GravityRoute processes"
 [ "$dry_run" -eq 1 ] || stop_gr_servers_for_update
 assert_no_gr_processes_running
 
-if installer_is_interactive; then
-    step "Choosing installer options"
-    choose_installer_options /dev/tty /dev/tty
-fi
-
 printf '\nInstallation plan:\n  Install or update GravityRoute.\n'
-[ "$install_claude" -eq 0 ] || printf '  Verify or install: Claude Code\n'
-[ "$enable_rtk_headroom" -eq 0 ] || printf '  Run RTK + Headroom setup for Claude Code.\n'
 printf 'Press Ctrl+C to cancel. You can rerun the installer afterward.\n'
 pending_steps=$(
     printf 'uv\n'
-    [ "$install_claude" -eq 0 ] || printf 'Claude Code\n'
     printf 'GravityRoute package\nPATH configuration\nGravityRoute verification\n'
     [ "$(uname -s)" != Darwin ] || printf 'Desktop integration\n'
-    [ "$enable_rtk_headroom" -eq 0 ] || printf 'Headroom verification\nRTK configuration\nHeadroom configuration\n'
 )
 install_stage_count=$(printf '%s\n' "$pending_steps" | wc -l | tr -d ' ')
 
 step "Checking installation prerequisites"
 require_command curl
-if [ "$install_claude" -eq 1 ]; then
-    require_command bash
-fi
 require_command sh
 require_command mktemp
-if [ "$enable_rtk_headroom" -eq 1 ] && ! command -v rtk >/dev/null 2>&1; then
-    require_command tar
-    if [ "$dry_run" -eq 0 ] &&
-        ! command -v sha256sum >/dev/null 2>&1 &&
-        ! command -v shasum >/dev/null 2>&1; then
-        fail "RTK installation requires sha256sum or shasum for checksum verification."
-    fi
-fi
-
-if [ "$dry_run" -eq 0 ]; then
-    if [ "$enable_rtk_headroom" -eq 1 ] && ! command -v rtk >/dev/null 2>&1; then select_rtk_release; fi
-fi
 
 start_install_step uv "Ensuring uv $MIN_UV_VERSION or newer is installed"
 ensure_uv
-
-if [ "$install_claude" -eq 1 ]; then
-    start_install_step "Claude Code" "Ensuring Claude Code is installed"
-    ensure_claude
-fi
 
 start_install_step "GravityRoute package" "Installing or updating GravityRoute"
 install_gravityroute
@@ -1137,14 +836,6 @@ if [ "$(uname -s)" = "Darwin" ]; then
     start_install_step "Desktop integration" "Installing the GravityRoute desktop launcher"
     install_macos_desktop_app
     desktop_ready=1
-fi
-if [ "$enable_rtk_headroom" -eq 1 ]; then
-    start_install_step "Headroom verification"
-    ensure_headroom
-    start_install_step "RTK configuration"
-    configure_rtk_for_claude
-    start_install_step "Headroom configuration"
-    configure_headroom_for_claude
 fi
 complete_install_step
 [ "$dry_run" -eq 1 ] || restart_desktop_app_after_update

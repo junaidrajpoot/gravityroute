@@ -55,7 +55,9 @@ async def mistral_wire(
             http_client=httpx2.AsyncClient(transport=httpx2.MockTransport(generation)),
         )
 
-    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI", side_effect=sdk):
+    with patch(
+        "gravityroute.providers.openai_chat.client.AsyncOpenAI", side_effect=sdk
+    ):
         provider = MistralProvider(
             make_provider_config(
                 api_key="test-mistral-key", base_url="https://api.mistral.ai/v1"

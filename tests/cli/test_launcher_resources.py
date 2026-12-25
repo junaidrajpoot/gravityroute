@@ -48,11 +48,11 @@ def test_interrupt_kills_and_waits_for_registered_child(
         patch.object(common, "unregister_pid", side_effect=unregister),
         pytest.raises(KeyboardInterrupt),
     ):
-        launcher("claude")([])
+        launcher("agy")([])
     assert events == ["register", "kill", "unregister"]
     assert process.wait.call_count == 2
 
 
-def test_claude_launch_allocates_no_directory(launch_capture: LaunchCapture) -> None:
-    launch("claude", [])
+def test_cli_launch_allocates_no_directory(launch_capture: LaunchCapture) -> None:
+    launch("agy", [])
     assert not launcher_temp_dir_path().exists()

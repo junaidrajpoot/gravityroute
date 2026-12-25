@@ -11,17 +11,12 @@ from smoke.conftest import (
     provider_xdist_group,
 )
 from smoke.lib.config import (
-    ALL_TARGETS,
     DEFAULT_TARGETS,
     MISTRAL_REASONING_SMOKE_DEFAULT_MODEL,
-    NVIDIA_NIM_CLI_DEFAULT_MODELS,
-    OPT_IN_TARGETS,
     PROVIDER_SMOKE_DEFAULT_MODELS,
     TARGET_REQUIRED_ENV,
     ProviderModel,
     SmokeConfig,
-    nvidia_nim_cli_model_refs,
-    openrouter_free_cli_model_refs,
 )
 
 
@@ -52,7 +47,6 @@ def _smoke_config(
         provider_matrix=provider_matrix,
         timeout_s=45.0,
         prompt="Reply with exactly: GR_SMOKE_PONG",
-        claude_bin="claude",
         worker_id="main",
         settings=_settings() if settings is None else settings,
     )
@@ -61,21 +55,6 @@ def _smoke_config(
 def test_ollama_is_default_smoke_target() -> None:
     assert "ollama" in DEFAULT_TARGETS
     assert "ollama" in TARGET_REQUIRED_ENV
-
-
-def test_nvidia_nim_cli_is_opt_in_smoke_target() -> None:
-    assert "nvidia_nim_cli" not in DEFAULT_TARGETS
-    assert "nvidia_nim_cli" in OPT_IN_TARGETS
-    assert "nvidia_nim_cli" in ALL_TARGETS
-    assert "nvidia_nim_cli" in TARGET_REQUIRED_ENV
-    assert "openrouter_free_cli" not in DEFAULT_TARGETS
-    assert "openrouter_free_cli" in OPT_IN_TARGETS
-    assert "openrouter_free_cli" in ALL_TARGETS
-    assert "openrouter_free_cli" in TARGET_REQUIRED_ENV
-    assert "nvidia_nim_vision" not in DEFAULT_TARGETS
-    assert "nvidia_nim_vision" in OPT_IN_TARGETS
-    assert "nvidia_nim_vision" in ALL_TARGETS
-    assert "nvidia_nim_vision" in TARGET_REQUIRED_ENV
 
 
 def test_ollama_provider_configuration_uses_base_url() -> None:
@@ -1144,71 +1123,6 @@ def test_provider_smoke_does_not_include_default_local_urls_when_unmapped(
     assert config.provider_smoke_models() == []
 
 
-def test_nvidia_nim_cli_default_models_are_normalized() -> None:
-    refs = nvidia_nim_cli_model_refs({})
-
-    assert tuple(refs) == (
-        "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
-        "nvidia_nim/moonshotai/kimi-k3",
-        "nvidia_nim/minimaxai/minimax-m3.1-flash",
-        "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
-    )
-    assert set(refs.values()) == {"nvidia_nim_cli_default"}
-
-
-def test_nvidia_nim_cli_models_override_and_append() -> None:
-    refs = nvidia_nim_cli_model_refs(
-        {
-            "GR_SMOKE_NIM_MODELS": "z-ai/glm-5.2,nvidia_nim/custom/model",
-            "GR_SMOKE_NIM_EXTRA_MODELS": "moonshotai/kimi-k3,z-ai/glm-5.2",
-        }
-    )
-
-    assert tuple(refs) == (
-        "nvidia_nim/z-ai/glm-5.2",
-        "nvidia_nim/custom/model",
-        "nvidia_nim/moonshotai/kimi-k3",
-    )
-    assert refs["nvidia_nim/z-ai/glm-5.2"] == "GR_SMOKE_NIM_MODELS"
-    assert refs["nvidia_nim/moonshotai/kimi-k3"] == "GR_SMOKE_NIM_EXTRA_MODELS"
-
-
-def test_nvidia_nim_cli_models_reject_empty_override() -> None:
-    try:
-        nvidia_nim_cli_model_refs({"GR_SMOKE_NIM_MODELS": " , "})
-    except ValueError as exc:
-        assert "GR_SMOKE_NIM_MODELS" in str(exc)
-    else:
-        raise AssertionError("expected empty NVIDIA NIM CLI model override to fail")
-
-
-def test_nvidia_nim_cli_models_preserve_namespaced_upstream_model() -> None:
-    refs = nvidia_nim_cli_model_refs({"GR_SMOKE_NIM_MODELS": "open_router/model"})
-
-    assert refs == {
-        "nvidia_nim/open_router/model": "GR_SMOKE_NIM_MODELS",
-    }
-
-
-def test_smoke_config_returns_nvidia_nim_cli_provider_models(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.delenv("GR_SMOKE_NIM_MODELS", raising=False)
-    monkeypatch.delenv("GR_SMOKE_NIM_EXTRA_MODELS", raising=False)
-    config = _smoke_config(
-        settings=_settings(
-            MODEL="nvidia_nim/z-ai/glm-5.2",
-            NVIDIA_NIM_API_KEY="nim-key",
-        )
-    )
-
-    models = config.nvidia_nim_cli_models()
-
-    assert models[0].provider == "nvidia_nim"
-    assert models[0].full_model == f"nvidia_nim/{NVIDIA_NIM_CLI_DEFAULT_MODELS[0]}"
-    assert models[0].source == "nvidia_nim_cli_default"
-
-
 def test_smoke_config_requires_explicit_nvidia_nim_vision_model(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -1228,80 +1142,6 @@ def test_smoke_config_requires_explicit_nvidia_nim_vision_model(
         full_model="nvidia_nim/meta/llama-3.2-11b-vision-instruct",
         source="GR_SMOKE_MODEL_NVIDIA_NIM_VISION",
     )
-
-
-def test_openrouter_free_cli_default_models_are_normalized() -> None:
-    refs = openrouter_free_cli_model_refs({})
-
-    assert tuple(refs) == (
-        "open_router/nvidia/nemotron-3-super-120b-a12b:free",
-        "open_router/poolside/laguna-s-2.1:free",
-        "open_router/poolside/laguna-xs-2.1:free",
-    )
-    assert set(refs.values()) == {"openrouter_free_cli_default"}
-
-
-def test_openrouter_free_cli_models_override_and_append() -> None:
-    refs = openrouter_free_cli_model_refs(
-        {
-            "GR_SMOKE_OPENROUTER_FREE_MODELS": (
-                "poolside/laguna-s-2.1:free,open_router/custom/model:free"
-            ),
-            "GR_SMOKE_OPENROUTER_FREE_EXTRA_MODELS": (
-                "poolside/laguna-xs-2.1:free,poolside/laguna-s-2.1:free"
-            ),
-        }
-    )
-
-    assert tuple(refs) == (
-        "open_router/poolside/laguna-s-2.1:free",
-        "open_router/custom/model:free",
-        "open_router/poolside/laguna-xs-2.1:free",
-    )
-    assert refs["open_router/poolside/laguna-s-2.1:free"] == (
-        "GR_SMOKE_OPENROUTER_FREE_MODELS"
-    )
-    assert refs["open_router/poolside/laguna-xs-2.1:free"] == (
-        "GR_SMOKE_OPENROUTER_FREE_EXTRA_MODELS"
-    )
-
-
-def test_openrouter_free_cli_models_reject_empty_override() -> None:
-    try:
-        openrouter_free_cli_model_refs({"GR_SMOKE_OPENROUTER_FREE_MODELS": " , "})
-    except ValueError as exc:
-        assert "GR_SMOKE_OPENROUTER_FREE_MODELS" in str(exc)
-    else:
-        raise AssertionError("expected empty OpenRouter free CLI override to fail")
-
-
-def test_openrouter_free_cli_models_preserve_namespaced_upstream_model() -> None:
-    refs = openrouter_free_cli_model_refs(
-        {"GR_SMOKE_OPENROUTER_FREE_MODELS": "nvidia_nim/model"}
-    )
-
-    assert refs == {
-        "open_router/nvidia_nim/model": "GR_SMOKE_OPENROUTER_FREE_MODELS",
-    }
-
-
-def test_smoke_config_returns_openrouter_free_cli_provider_models(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.delenv("GR_SMOKE_OPENROUTER_FREE_MODELS", raising=False)
-    monkeypatch.delenv("GR_SMOKE_OPENROUTER_FREE_EXTRA_MODELS", raising=False)
-    config = _smoke_config(
-        settings=_settings(
-            MODEL="open_router/poolside/laguna-s-2.1:free",
-            OPENROUTER_API_KEY="openrouter-key",
-        )
-    )
-
-    models = config.openrouter_free_cli_models()
-
-    assert models[0].provider == "open_router"
-    assert models[0].full_model == "open_router/nvidia/nemotron-3-super-120b-a12b:free"
-    assert models[0].source == "openrouter_free_cli_default"
 
 
 def test_xkiro_provider_configuration_uses_documented_free_model(

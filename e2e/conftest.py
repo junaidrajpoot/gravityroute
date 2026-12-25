@@ -12,6 +12,8 @@ import pytest
 import uvicorn
 from playwright.sync_api import Page, expect
 
+from e2e.artifacts import failure_artifacts_recorder as failure_artifacts_recorder
+from e2e.server_shutdown import ServerLoop, join_server
 from gravityroute.api.app import create_app
 from gravityroute.api.ports import ApiServices
 from gravityroute.application.model_metadata import ProviderModelInfo
@@ -29,12 +31,7 @@ from gravityroute.core.anthropic.models import MessagesRequest
 from gravityroute.core.openai_responses import OpenAIResponsesRequest
 from gravityroute.core.reasoning import DEFAULT_REASONING_POLICY, ReasoningPolicy
 from gravityroute.core.stream_output import StreamOutput
-from gravityroute.harnesses import (
-    claude_desktop_integration,
-    claude_integration,
-    claude_onboarding,
-    jetbrains_acp_integration,
-)
+from gravityroute.harnesses import antigravity_integration
 from gravityroute.providers.base import BaseProvider, ProviderConfig
 from gravityroute.providers.credential_validation import (
     CredentialCheck,
@@ -45,8 +42,6 @@ from gravityroute.runtime.application import ApplicationRuntime
 from gravityroute.runtime.asgi import RuntimeASGIApp
 from gravityroute.runtime.configuration import ConfigurationService
 from gravityroute.runtime.provider_manager import ProviderRuntimeManager
-from e2e.artifacts import failure_artifacts_recorder as failure_artifacts_recorder
-from e2e.server_shutdown import ServerLoop, join_server
 from tests.web_tools_support import StubWebToolsClient
 
 
@@ -154,34 +149,9 @@ def admin_base_url(
 
     config_dir = tmp_path / ".gravityroute"
     monkeypatch.setattr(
-        jetbrains_acp_integration,
+        antigravity_integration,
         "config_path",
-        lambda: tmp_path / ".jetbrains/acp.json",
-    )
-    monkeypatch.setattr(
-        jetbrains_acp_integration,
-        "registry_path",
-        lambda: tmp_path / "jetbrains/installed.json",
-    )
-    monkeypatch.setattr(
-        jetbrains_acp_integration, "system_root", lambda: tmp_path / "jetbrains/systems"
-    )
-    monkeypatch.setattr(
-        claude_desktop_integration, "config_root", lambda: tmp_path / "Claude-3p"
-    )
-    monkeypatch.setattr(claude_desktop_integration, "check_unmanaged", lambda: None)
-    monkeypatch.setattr(
-        claude_desktop_integration,
-        "legacy_windows_root",
-        lambda: tmp_path / "LegacyClaude-3p",
-    )
-    monkeypatch.setattr(
-        claude_onboarding, "state_path", lambda: tmp_path / ".claude.json"
-    )
-    monkeypatch.setattr(
-        claude_integration,
-        "settings_path",
-        lambda: tmp_path / "vscode" / "settings.json",
+        lambda: tmp_path / ".gemini/config/config.json",
     )
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))

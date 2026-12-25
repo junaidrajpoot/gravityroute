@@ -97,7 +97,6 @@ Default targets:
 | `api` | messages, count_tokens full payload, errors | configured provider for streaming and non-streaming messages |
 | `auth` | canonical bearer auth, conflicting legacy headers, invalid/missing auth | none; test sets an isolated token |
 | `cli` | server entrypoint, Claude CLI adaptive thinking, automatic WebSearch, Auto-mode classifier | Claude CLI binary and provider only for real CLI; connected OpenAI account for Auto mode; `GR_SMOKE_RUN_WEB_TOOLS=1` for WebSearch |
-| `clients` | VS Code and JetBrains Claude Code protocol payloads | configured provider |
 | `config` | env precedence, removed-env migration, proxy/timeouts | none |
 | `extensibility` | provider runtime construction | none |
 | `providers` | multi-turn text, adaptive thinking history, tools, disconnect, errors | configured providers, optional `GR_SMOKE_MODEL_*` |
@@ -111,9 +110,7 @@ Heavy targets are opt-in:
 
 | Target | Product scenarios | Required environment |
 | --- | --- | --- |
-| `nvidia_nim_cli` | Claude Code CLI feature matrix across NIM models | `NVIDIA_NIM_API_KEY`, Claude CLI |
 | `nvidia_nim_vision` | Claude-style image tool result reaches a NIM vision model as pixels | `NVIDIA_NIM_API_KEY`, `GR_SMOKE_MODEL_NVIDIA_NIM_VISION` |
-| `openrouter_free_cli` | Claude Code CLI feature matrix across OpenRouter free models | `OPENROUTER_API_KEY`, Claude CLI |
 
 ## Examples
 

@@ -5,27 +5,12 @@ from pathlib import Path
 import pytest
 
 from gravityroute.core.json_types import JsonObject
-from gravityroute.harnesses import (
-    claude_desktop_integration as desktop,
-)
-from gravityroute.harnesses import (
-    claude_integration as claude,
-)
-from gravityroute.harnesses import (
-    jetbrains_acp_integration as jetbrains,
-)
-from tests.fixture_parameters import fixture_parameter
+from gravityroute.harnesses import antigravity_integration
 
 
-@pytest.fixture(params=["claude", "desktop", "jetbrains"])
-def native_reader(request: pytest.FixtureRequest):
-    readers = {
-        "claude": claude._read_object,
-        "desktop": desktop._read,
-        "jetbrains": jetbrains._read,
-    }
-    harness: str = fixture_parameter(request, str)
-    return readers[harness], False
+@pytest.fixture
+def native_reader() -> tuple[Callable[[Path], JsonObject], bool]:
+    return antigravity_integration._read, False
 
 
 def source_for(source: str, array: bool):

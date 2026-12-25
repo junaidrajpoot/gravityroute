@@ -1,1 +1,1 @@
-"""CLI integration for installed launchers and the Claude Code launcher."""
+"""CLI integration for installed launchers and the Antigravity CLI launcher."""

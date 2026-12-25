@@ -131,7 +131,7 @@ class ProviderOption:
     choices: tuple[tuple[str, str], ...] = ()
 
 
-# Which discovered models appear in the Admin dropdowns and Claude Code's
+# Which discovered models appear in the Admin dropdowns and Antigravity's
 # /model list. Mapped models are always kept and keep working.
 MODEL_FILTER_OPTION_NAME = "model_filter"
 MODEL_FILTER_CHOICES = (
@@ -155,7 +155,7 @@ def model_filter_option(env_prefix: str, default: str) -> ProviderOption:
         label="Models to show",
         description=(
             "Which of this provider's models appear in the model dropdowns and in "
-            "Claude Code's /model list. Models you already mapped always stay "
+            "Antigravity's model list. Models you already mapped always stay "
             "available."
         ),
         default=default,

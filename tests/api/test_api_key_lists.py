@@ -124,7 +124,9 @@ async def test_intervening_managed_write_during_probe_cannot_publish_or_overwrit
         await release.wait()
         return ()
 
-    monkeypatch.setattr("gravityroute.runtime.application.check_credentials", held_checks)
+    monkeypatch.setattr(
+        "gravityroute.runtime.application.check_credentials", held_checks
+    )
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app), base_url="http://127.0.0.1"
     ) as client:

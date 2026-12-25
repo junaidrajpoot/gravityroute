@@ -9,7 +9,7 @@ import pytest
 GR_COMMANDS = (
     "gr-desktop",
     "gr-server",
-    "gr-claude",
+    "gr-agy",
     "gr-doctor",
     "gr-update",
     "gravityroute",
@@ -188,7 +188,7 @@ if [ "${1:-}" = "tool" ] && [ "${2:-}" = "uninstall" ]; then
         echo 'Tool `gravityroute` is not installed' >&2
         exit 2
     fi
-    for name in gr-desktop gr-server gr-claude gr-doctor gr-update gravityroute; do
+    for name in gr-desktop gr-server gr-agy gr-doctor gr-update gravityroute; do
         /bin/rm -f "$FAKE_TOOL_BIN/$name"
     done
     echo "Uninstalled gravityroute"
@@ -970,8 +970,12 @@ def test_uninstall_sh_removes_only_this_users_copy_from_the_shared_folder(
     app = shared / "GravityRoute.app"
     resources = app / "Contents/Resources"
     resources.mkdir(parents=True)
-    (resources / ".gravityroute-owner").write_text("io.github.junaidrajpoot.gravityroute\n")
-    (resources / ".gravityroute-home").write_text(f"{home if mine else '/Users/other'}\n")
+    (resources / ".gravityroute-owner").write_text(
+        "io.github.junaidrajpoot.gravityroute\n"
+    )
+    (resources / ".gravityroute-home").write_text(
+        f"{home if mine else '/Users/other'}\n"
+    )
     personal = home / "Applications/GravityRoute.app"
     link = home / "Desktop/GravityRoute.app"
     if mine:

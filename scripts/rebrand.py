@@ -79,12 +79,12 @@ def protect_attribution(text: str) -> tuple[str, str | None]:
 def attribution(new: dict[str, str]) -> str:
     return (
         f"{ATTRIBUTION_START}\n"
-        f"> **{new['name']}** is an independently maintained fork of "
-        f"[free-claude-code]({UPSTREAM_URL}) by Ali Khokhar and contributors, "
-        "licensed under the GNU AGPL v3. It focuses on Claude Code: per-model "
-        "fallback chains for long jobs, a 1M context window, GPT model slots "
-        "and a redesigned Admin UI. See [LICENSE](LICENSE); the source of every "
-        "release is available in this repository.\n"
+        f"> **{new['name']}** is a fork of "
+        "[AnyRoute CC](https://github.com/junaidrajpoot/anyroute), which is itself a "
+        f"fork of [free-claude-code]({UPSTREAM_URL}) by Ali Khokhar and contributors. "
+        f"All are licensed under the GNU AGPL v3. {new['name']} connects Google "
+        "Antigravity instead of Claude Code. See [LICENSE](LICENSE); the source of "
+        "every release is available in this repository.\n"
         f"{ATTRIBUTION_END}"
     )
 

@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from gravityroute.application.antigravity_models import antigravity_models
 from gravityroute.application.model_catalog import (
     ModelCatalog,
     context_window_for_client,
@@ -15,8 +16,6 @@ from gravityroute.application.routing import supports_native_messages
 from gravityroute.config.model_slots import GPT_SLOTS
 from gravityroute.config.settings import Settings
 from gravityroute.core.gateway_model_ids import (
-    desktop_model_id,
-    desktop_slot_model_id,
     gateway_model_id,
     no_thinking_gateway_model_id,
 )
@@ -31,8 +30,8 @@ _REASONING_EFFORTS = ("none", "minimal", "low", "medium", "high", "xhigh", "max"
 class ModelCatalogView(StrEnum):
     """Client-specific projections of the application model inventory."""
 
+    ANTIGRAVITY = "antigravity"
     CLAUDE = "claude"
-    CLAUDE_DESKTOP = "claude-desktop"
     MESSAGES = "messages"
     RESPONSES = "responses"
 
@@ -76,10 +75,6 @@ class ModelResponse(BaseModel):
     inference_idle_timeout_seconds: int | None = Field(
         default=None, serialization_alias="inferenceIdleTimeoutSecs"
     )
-    # Claude Desktop reads these from a gateway's /v1/models: a model that
-    # supports and prefers 1M opens its sessions with the 1M context window.
-    supports_1m: bool | None = None
-    prefer_1m: bool | None = None
 
 
 class ModelsListResponse(BaseModel):
@@ -107,7 +102,6 @@ SUPPORTED_CLAUDE_MODELS = [
         display_name="Claude Sonnet 5.6",
         created_at=DISCOVERED_MODEL_CREATED_AT,
     ),
-    # Older Claude Desktop versions hide claude-... ids newer than themselves.
     ModelResponse(
         id="claude-opus-5-5",
         display_name="Claude Opus 5.5",
@@ -130,51 +124,51 @@ def build_models_list_response(
     settings: Settings,
     runtime: ModelCatalogPort,
     *,
-    view: ModelCatalogView = ModelCatalogView.CLAUDE,
+    view: ModelCatalogView = ModelCatalogView.ANTIGRAVITY,
 ) -> ModelsListResponse:
     """Return the application model inventory in the requested client view."""
+    if view is ModelCatalogView.ANTIGRAVITY:
+        return _build_antigravity_models_response(settings, runtime)
     catalog = read_model_catalog(runtime, settings)
-    if view in {ModelCatalogView.CLAUDE, ModelCatalogView.CLAUDE_DESKTOP}:
-        desktop = view is ModelCatalogView.CLAUDE_DESKTOP
-        response = _build_claude_models_response(
-            catalog,
-            desktop=desktop,
-            slot_models=gpt_slot_models(settings, desktop=desktop),
+    if view is ModelCatalogView.CLAUDE:
+        return _build_claude_models_response(
+            catalog, slot_models=gpt_slot_models(settings)
         )
-        return _with_context_window(response, settings.claude_context_window)
     return _build_direct_models_response(catalog, view=view)
 
 
-ONE_MILLION_TOKENS = 1_000_000
-
-
-def _with_context_window(
-    response: ModelsListResponse, context_window: int
+def _build_antigravity_models_response(
+    settings: Settings, runtime: ModelCatalogPort
 ) -> ModelsListResponse:
-    """Tell Claude Desktop to open every model with the 1M window when set."""
-    if context_window < ONE_MILLION_TOKENS:
-        return response
-    # Copies: the Claude model entries are shared module constants.
-    flags = {"supports_1m": True, "prefer_1m": True}
-    return response.model_copy(
-        update={"data": [model.model_copy(update=flags) for model in response.data]}
+    """List the same models that Connect writes into Antigravity's config."""
+    models = [
+        ModelResponse(
+            id=model.model_id,
+            display_name=model.display_name,
+            created_at=DISCOVERED_MODEL_CREATED_AT,
+            context_window_tokens=model.context_tokens,
+            max_output_tokens=model.output_tokens,
+        )
+        for model in antigravity_models(settings, runtime)
+    ]
+    return ModelsListResponse(
+        data=models,
+        first_id=models[0].id,
+        has_more=False,
+        last_id=models[-1].id,
+        default_model_id=models[0].id,
     )
 
 
-def gpt_slot_models(settings: Settings, *, desktop: bool) -> list[ModelResponse]:
-    """Advertise each GPT slot that is mapped to a model.
-
-    Claude Desktop drops ``claude-...`` ids it does not know, so it gets the
-    same encoded id form as its other gateway models; routing decodes it.
-    """
+def gpt_slot_models(settings: Settings) -> list[ModelResponse]:
+    """Advertise each GPT slot that is mapped to a model."""
     models: list[ModelResponse] = []
     for slot in GPT_SLOTS:
         if getattr(settings, slot.model_field) is None or slot.client_id is None:
             continue
-        model_id = desktop_slot_model_id(slot.client_id) if desktop else slot.client_id
         models.append(
             ModelResponse(
-                id=model_id,
+                id=slot.client_id,
                 display_name=slot.label,
                 created_at=DISCOVERED_MODEL_CREATED_AT,
             )
@@ -185,7 +179,6 @@ def gpt_slot_models(settings: Settings, *, desktop: bool) -> list[ModelResponse]
 def _build_claude_models_response(
     catalog: ModelCatalog,
     *,
-    desktop: bool = False,
     slot_models: list[ModelResponse] | None = None,
 ) -> ModelsListResponse:
     """Keep shortcuts first and provider variants together in catalog order."""
@@ -196,7 +189,7 @@ def _build_claude_models_response(
         if native or model.supports_reasoning is not False:
             models.append(
                 _discovered_model_response(
-                    desktop_model_id(ref) if desktop else gateway_model_id(ref),
+                    gateway_model_id(ref),
                     display_name=ref if native else model.display_name,
                 )
             )
@@ -204,9 +197,7 @@ def _build_claude_models_response(
             continue
         models.append(
             _discovered_model_response(
-                desktop_model_id(ref, no_thinking=True)
-                if desktop
-                else no_thinking_gateway_model_id(ref),
+                no_thinking_gateway_model_id(ref),
                 display_name=(
                     f"{model.display_name.removesuffix(' (no thinking)')} (no thinking)"
                 ),

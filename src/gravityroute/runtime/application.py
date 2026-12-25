@@ -162,7 +162,7 @@ class ApplicationRuntime:
                     event="server.starting",
                     instance_id=self.instance_id,
                     gr_version=package_version(),
-                ).info("Starting Claude Code Proxy...")
+                ).info("Starting GravityRoute...")
                 await _await_owned_task(
                     asyncio.create_task(self._configuration.initialize())
                 )

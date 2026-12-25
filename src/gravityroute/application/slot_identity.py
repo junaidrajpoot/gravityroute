@@ -4,7 +4,7 @@ Claude Code only gives the model an opaque model id. For a named slot (GPT 6.3
 Astra, Opus, ...) GravityRoute adds one system line with the sentence to use when
 asked which model it is, naming the model that actually serves the request:
 
-    You're using GPT 6.3 Astra in Claude Code, served right now by Kimi K3.1
+    You're using GPT 6.3 Astra in Antigravity, served right now by Kimi K3.1
     Pro on NVIDIA NIM (with automatic fallback to other free models).
 
 When a fallback takes over, the line is rewritten to name the fallback.
@@ -72,7 +72,7 @@ def served_by(ref: str) -> str:
 
 
 def identity_sentence(label: str, served_ref: str, fallbacks: Sequence[str]) -> str:
-    sentence = f"You're using {label} in Claude Code, served right now by {served_by(served_ref)}"
+    sentence = f"You're using {label} in Antigravity, served right now by {served_by(served_ref)}"
     if fallbacks:
         kind = "free models" if all(_is_free(ref) for ref in fallbacks) else "models"
         sentence += f" (with automatic fallback to other {kind})"

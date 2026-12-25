@@ -6,8 +6,8 @@ from typing import cast
 import pytest
 from playwright.sync_api import Locator, Page, Route, expect
 
-from gravityroute.core.json_types import load_json_value
 from e2e.provider_support import close_provider, open_provider
+from gravityroute.core.json_types import load_json_value
 from tests.wire_payload import (
     array_payload,
     object_payload,

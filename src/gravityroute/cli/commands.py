@@ -182,7 +182,9 @@ class ServerSupervisor:
         with self._lock:
             self._run_scheduled = False
             if self._running:
-                raise RuntimeError("The GravityRoute server supervisor is already running.")
+                raise RuntimeError(
+                    "The GravityRoute server supervisor is already running."
+                )
             if self.stop_event.is_set():
                 return
             self._running = True
@@ -409,7 +411,7 @@ def load_server_settings() -> Settings:
 
 
 def _external_gr_status(settings: Settings, *, timeout: float) -> dict[str, Any] | None:
-    """Return the status payload an GravityRoute instance reports on this port, or None for other servers."""
+    """Return the status payload a GravityRoute instance reports on this port, or None for other servers."""
     url = f"{local_proxy_root_url(settings)}/admin/api/status"
     with open_local_request(Request(url), timeout=timeout) as response:
         payload = load_json_value(response.read().decode("utf-8"))

@@ -15,7 +15,7 @@ $ArCommands = @(
     # Every entry point, so installations are fully stopped and removed.
     "gr-desktop",
     "gr-server",
-    "gr-claude",
+    "gr-agy",
     "gr-doctor",
     "gr-update",
     "gravityroute"
@@ -28,7 +28,7 @@ function Show-Usage {
 Usage: uninstall.ps1 [options]
 
 Removes the GravityRoute uv tool and deletes ~/.gravityroute/ after removal is verified.
-Does not remove uv, Claude Code, RTK, Headroom, the uv-managed Python runtime, or shared PATH entries.
+Does not remove uv, Antigravity, the uv-managed Python runtime, or shared PATH entries.
 
 Options:
   -DryRun                Print commands without running them.
@@ -164,7 +164,7 @@ function Initialize-UvContext {
     }
 }
 
-function Uninstall-FreeClaudeCode {
+function Uninstall-GravityRoute {
     Write-Host "+ uv tool uninstall $PackageName"
     if ($DryRun) {
         return
@@ -349,7 +349,7 @@ Write-Step "Disconnecting GravityRoute editor/app integrations"
 Disconnect-ArIntegrations
 
 Write-Step "Removing the GravityRoute uv tool"
-Uninstall-FreeClaudeCode
+Uninstall-GravityRoute
 
 Write-Step "Verifying GravityRoute entry points were removed"
 Confirm-ArCommandsRemoved
@@ -366,5 +366,5 @@ if ($DryRun) {
 }
 else {
     Write-Host "GravityRoute has been removed and verified."
-    Write-Host "uv, Claude Code, RTK, Headroom, the uv-managed Python runtime, and shared PATH entries were left installed."
+    Write-Host "uv, Antigravity, the uv-managed Python runtime, and shared PATH entries were left installed."
 }

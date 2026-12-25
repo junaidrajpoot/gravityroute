@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve GravityRoute. Keep changes focused, test the behavior you change, and preserve the public Claude Code workflows (CLI, Claude Desktop, and the VS Code / JetBrains extensions).
+Thanks for helping improve GravityRoute. Keep changes focused, test the behavior you change, and keep connecting and disconnecting Antigravity safe.
 
 ## Before Opening A Pull Request
 

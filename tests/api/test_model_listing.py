@@ -53,7 +53,7 @@ def _cache_models(app: FastAPI, provider_id: str, *model_ids: str) -> None:
     )
 
 
-@pytest.mark.parametrize("view", ["claude", "claude-desktop"])
+@pytest.mark.parametrize("view", ["claude"])
 @pytest.mark.parametrize("overrides", [False, True])
 def test_claude_shortcuts_are_exactly_four_current_versions_and_route_by_tier(
     view: str, overrides: bool
@@ -142,7 +142,7 @@ def test_models_list_includes_configured_refs_cached_provider_models_and_aliases
         "anthropic/claude-opus",
     )
 
-    response = TestClient(app).get("/v1/models")
+    response = TestClient(app).get("/v1/models?view=claude")
 
     assert response.status_code == 200
     data = response_object(response)
@@ -205,7 +205,7 @@ def test_claude_models_use_custom_provider_display_name_without_changing_ids() -
         },
     )
 
-    response = TestClient(app).get("/v1/models")
+    response = TestClient(app).get("/v1/models?view=claude")
 
     assert response.status_code == 200
     rows = {
@@ -236,7 +236,7 @@ def test_models_list_uses_thinking_metadata_for_cached_models() -> None:
         },
     )
 
-    response = TestClient(app).get("/v1/models")
+    response = TestClient(app).get("/v1/models?view=claude")
 
     assert response.status_code == 200
     ids = [
@@ -262,7 +262,7 @@ def test_models_list_uses_cached_metadata_for_configured_refs() -> None:
         {ProviderModelInfo("plain-model", supports_thinking=False)},
     )
 
-    response = TestClient(app).get("/v1/models")
+    response = TestClient(app).get("/v1/models?view=claude")
 
     ids = [
         object_payload(item)["id"]
@@ -282,7 +282,7 @@ def test_models_list_includes_cached_wafer_models() -> None:
     )
     _cache_models(app, "wafer", "DeepSeek-V4-Pro", "MiniMax-M2.7")
 
-    response = TestClient(app).get("/v1/models")
+    response = TestClient(app).get("/v1/models?view=claude")
 
     ids = [
         object_payload(item)["id"]
@@ -303,7 +303,7 @@ def test_models_list_includes_fallback_refs_without_cached_discovery() -> None:
         )
     )
 
-    response = TestClient(app).get("/v1/models")
+    response = TestClient(app).get("/v1/models?view=claude")
 
     assert response.status_code == 200
     ids = [
@@ -317,7 +317,7 @@ def test_models_list_includes_fallback_refs_without_cached_discovery() -> None:
 def test_models_list_works_with_empty_discovery_catalog() -> None:
     app = create_test_app(_settings())
 
-    response = TestClient(app).get("/v1/models")
+    response = TestClient(app).get("/v1/models?view=claude")
 
     assert response.status_code == 200
     ids = [
@@ -496,7 +496,7 @@ def test_claude_model_view_does_not_expose_capability_fields() -> None:
         },
     )
 
-    rows = response_object(TestClient(app).get("/v1/models"))["data"]
+    rows = response_object(TestClient(app).get("/v1/models?view=claude"))["data"]
 
     assert all(
         "supportsReasoning" not in object_payload(row)
@@ -511,3 +511,20 @@ def test_unknown_model_view_is_rejected() -> None:
     response = TestClient(create_test_app(_settings())).get("/v1/models?view=other")
 
     assert response.status_code == 422
+
+
+def test_default_view_lists_antigravity_models() -> None:
+    settings = _settings().model_copy(
+        update={
+            "model_fable": None,
+            "model_opus": "deepseek/opus-target",
+            "model_sonnet": None,
+            "model_haiku": None,
+        }
+    )
+    payload = response_object(TestClient(create_test_app(settings)).get("/v1/models"))
+    assert [object_payload(row)["id"] for row in object_array(payload["data"])] == [
+        "gr-default",
+        "gr-opus",
+    ]
+    assert payload["default_model_id"] == "gr-default"

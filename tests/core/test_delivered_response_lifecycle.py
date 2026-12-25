@@ -199,7 +199,9 @@ def test_handoff_fallback_preserves_already_closed_item_status(
     )
     continuation = ContinuationStream(response)
     continuation.begin(handoff=True)
-    monkeypatch.setattr("gravityroute.core.delivered_response.RECOVERY_RETENTION_BYTES", 1)
+    monkeypatch.setattr(
+        "gravityroute.core.delivered_response.RECOVERY_RETENTION_BYTES", 1
+    )
     for event in continuation.boundary():
         response.observe(event)
     result = continuation.finalize(

@@ -40,7 +40,9 @@ def require_unset_environment(base_env: Mapping[str, str], keys: Sequence[str]) 
 
     for key in keys:
         if base_env.get(key, "").strip():
-            raise ValueError(f"{key} is already set. Unset it before using GravityRoute.")
+            raise ValueError(
+                f"{key} is already set. Unset it before using GravityRoute."
+            )
 
 
 def with_local_proxy_bypass(

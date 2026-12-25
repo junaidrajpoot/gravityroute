@@ -30,7 +30,9 @@ def launch(argv: Sequence[str] | None = None) -> None:
         print("Usage: gr-desktop [--export-icon PATH]", file=sys.stderr)
         raise SystemExit(2)
     if sys.platform not in {"darwin", "win32"}:
-        print("GravityRoute Desktop is supported on Windows and macOS.", file=sys.stderr)
+        print(
+            "GravityRoute Desktop is supported on Windows and macOS.", file=sys.stderr
+        )
         raise SystemExit(1)
 
     enable_dpi_awareness()

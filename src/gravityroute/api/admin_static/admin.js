@@ -43,8 +43,8 @@ const VIEW_GROUPS = [
   },
   {
     id: "integrations",
-    label: "Integrations",
-    title: "Integrations",
+    label: "Antigravity",
+    title: "Antigravity",
     sections: [],
     containerId: "view-integrations",
   },
@@ -117,9 +117,7 @@ function renderStartup() {
   state.config.provider_status.forEach((provider) => {
     renderProviderCheckResult(provider.provider_id);
   });
-  renderClaudeIntegration();
-  renderJetBrainsIntegration();
-  renderClaudeDesktopIntegration();
+  renderAntigravity();
 }
 
 async function refreshStartup() {
@@ -257,10 +255,7 @@ function setActiveView(viewId, { scroll = false } = {}) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   if (activeView.id === "integrations") {
-    refreshClaudeIntegration();
-    refreshClaudeOnboarding();
-    refreshJetBrainsIntegration();
-    refreshClaudeDesktopIntegration();
+    refreshAntigravity();
   }
 }
 
@@ -2093,108 +2088,6 @@ window.addEventListener("popstate", () => {
   setActiveView(viewId, { scroll: false });
 });
 
-try {
-  for (const key of Object.keys(sessionStorage)) {
-    if (key.startsWith("ar.chat.draft.")) sessionStorage.removeItem(key);
-  }
-} catch {
-  console.warn("Chat draft cleanup deferred until the next page load: storage unavailable");
-}
-
-const claudeIntegrationDialog = byId("claudeIntegrationDialog");
-const claudeIntegration = { connected: null, busy: false, paths: null, update: null };
-const claudeIntegrationPath = "/admin/api/integrations/claude-vscode";
-const claudeOnboardingDialog = byId("claudeOnboardingDialog");
-const claudeOnboarding = { completed: null, busy: false, paths: null, refreshAfterSave: false };
-const claudeOnboardingPath = "/admin/api/integrations/claude-onboarding";
-
-function renderClaudeOnboarding() {
-  const { completed, busy, paths, checkRequest } = claudeOnboarding;
-  const button = byId("openClaudeOnboarding");
-  button.textContent = busy ? checkRequest ? "Loading…" : "Saving…" : completed === null ? "Retry" : completed ? "Completed" : "Complete onboarding";
-  button.disabled = busy || completed === true;
-  button.setAttribute("aria-busy", String(busy));
-  const action = byId("confirmClaudeOnboarding");
-  action.textContent = busy ? "Saving…" : "Complete onboarding";
-  action.disabled = busy || completed !== false;
-  const files = byId("claudeOnboardingFiles");
-  files.replaceChildren();
-  if (paths) {
-    const item = document.createElement("li");
-    const code = document.createElement("code");
-    code.textContent = paths.claude_state;
-    item.appendChild(code);
-    files.appendChild(item);
-  }
-}
-
-async function refreshClaudeOnboarding({ replaceCheck = false } = {}) {
-  if (claudeOnboarding.busy && !claudeOnboarding.checkRequest) {
-    claudeOnboarding.refreshAfterSave = true;
-    return;
-  }
-  if (replaceCheck && claudeOnboarding.checkRequest) {
-    claudeOnboarding.checkRequest = null;
-    claudeOnboarding.busy = false;
-  }
-  const request = beginIntegrationCheck(claudeOnboarding);
-  if (!request) return;
-  renderClaudeOnboarding();
-  try {
-    const result = await api(claudeOnboardingPath);
-    if (!currentIntegrationCheck(claudeOnboarding, request)) return;
-    claudeOnboarding.completed = result.completed;
-    claudeOnboarding.paths = result.paths;
-    integrationMessage("claudeOnboardingMessage", "");
-  } catch (error) {
-    if (!currentIntegrationCheck(claudeOnboarding, request)) return;
-    claudeOnboarding.completed = null;
-    integrationMessage("claudeOnboardingMessage", error.message, true);
-  } finally {
-    finishIntegrationCheck(claudeOnboarding, request, renderClaudeOnboarding);
-  }
-}
-
-byId("openClaudeOnboarding").addEventListener("click", () => {
-  if (claudeOnboarding.completed === null) {
-    void refreshClaudeOnboarding();
-    return;
-  }
-  integrationMessage("claudeOnboardingDialogMessage", "");
-  claudeOnboardingDialog.showModal();
-});
-byId("confirmClaudeOnboarding").addEventListener("click", async () => {
-  if (byId("confirmClaudeOnboarding").disabled) return;
-  claudeOnboarding.busy = true;
-  renderClaudeOnboarding();
-  integrationMessage("claudeOnboardingDialogMessage", "");
-  integrationMessage("claudeOnboardingMessage", "");
-  try {
-    const result = await api(`${claudeOnboardingPath}/complete`, { method: "POST" });
-    claudeOnboarding.completed = result.completed;
-    claudeOnboardingDialog.close();
-    integrationMessage("claudeOnboardingMessage", "Claude onboarding completed.");
-  } catch (error) {
-    integrationMessage("claudeOnboardingDialogMessage", error.message, true);
-    integrationMessage("claudeOnboardingMessage", error.message, true);
-  } finally {
-    claudeOnboarding.busy = false;
-    renderClaudeOnboarding();
-    if (claudeOnboarding.refreshAfterSave) {
-      claudeOnboarding.refreshAfterSave = false;
-      void refreshClaudeOnboarding();
-    }
-  }
-});
-byId("closeClaudeOnboarding").addEventListener("click", () => claudeOnboardingDialog.close());
-claudeOnboardingDialog.addEventListener("click", (event) => {
-  if (event.target !== claudeOnboardingDialog) return;
-  const bounds = claudeOnboardingDialog.getBoundingClientRect();
-  if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
-    claudeOnboardingDialog.close();
-  }
-});
-
 function integrationMessage(id, message, error = false) {
   const element = byId(id);
   element.textContent = message;
@@ -2230,9 +2123,7 @@ function finishIntegrationCheck(integration, request, render) {
 function refreshIntegrationUpdates(previous, current) {
   if (state.activeView !== "integrations") return;
   for (const [id, integration, refresh, messageId, message] of [
-    ["claude-vscode", claudeIntegration, refreshClaudeIntegration, "claudeIntegrationMessage", "Settings updated. Reload VS Code."],
-    ["jetbrains-acp", jetBrainsIntegration, refreshJetBrainsIntegration, "jetBrainsIntegrationMessage", "Settings updated. Reopen JetBrains and start a new chat."],
-    ["claude-desktop", claudeDesktopIntegration, refreshClaudeDesktopIntegration, "claudeDesktopIntegrationMessage", "Settings updated. Reopen Claude Desktop."],
+    ["antigravity", antigravity, refreshAntigravity, "antigravityMessage", "Model list updated. Reopen Antigravity to see it."],
   ]) {
     const phase = current?.[id]?.state;
     // Successful actions clear update metadata, not the last observed state.
@@ -2250,306 +2141,111 @@ function refreshIntegrationUpdates(previous, current) {
   }
 }
 
-function renderClaudeIntegration() {
-  const { connected, paths } = claudeIntegration;
-  const busy = claudeIntegration.busy || integrationUpdating(claudeIntegration, "claude-vscode");
+const antigravityDialog = byId("antigravityDialog");
+const antigravity = { connected: null, busy: false, paths: null, models: [], update: null };
+const antigravityPath = "/admin/api/integrations/antigravity";
+
+function renderAntigravity() {
+  const { connected, paths, models } = antigravity;
+  const busy = antigravity.busy || integrationUpdating(antigravity, "antigravity");
   const action = connected ? "Disconnect" : "Connect";
-  byId("openClaudeIntegration").textContent = busy ? "Loading…" : connected === null ? "Retry" : action;
-  byId("openClaudeIntegration").disabled = busy;
-  byId("openClaudeIntegration").setAttribute("aria-busy", String(busy));
-  byId("confirmClaudeIntegration").textContent = busy ? "Saving…" : action;
-  byId("confirmClaudeIntegration").disabled = busy || connected === null;
-  byId("openClaudeIntegration").className = connected && !busy ? "danger-button" : "primary-button";
-  byId("confirmClaudeIntegration").className = connected ? "danger-button" : "primary-button";
-  byId("claudeIntegrationDescription").textContent = connected
-    ? "Remove GravityRoute's VS Code settings."
-    : "Will set GravityRoute's URL and token, enable model discovery, skip VS Code login, and complete Claude onboarding.";
-  const files = byId("claudeIntegrationFiles");
+  const open = byId("openAntigravity");
+  open.textContent = busy ? "Loading…" : connected === null ? "Retry" : action;
+  open.disabled = busy;
+  open.setAttribute("aria-busy", String(busy));
+  open.className = connected && !busy ? "danger-button" : "primary-button";
+  const confirm = byId("confirmAntigravity");
+  confirm.textContent = busy ? "Saving…" : action;
+  confirm.disabled = busy || connected === null;
+  confirm.className = connected ? "danger-button" : "primary-button";
+  const status = byId("antigravityStatus");
+  status.textContent = connected === null ? "Checking" : connected ? "Connected" : "Not connected";
+  status.className = connected ? "status-pill ok" : "status-pill";
+  byId("antigravityDescription").textContent = connected
+    ? "Put Antigravity's earlier gateway and model settings back. Its built-in models return after you restart it."
+    : "Point the Antigravity app, IDE and CLI at GravityRoute. While connected, Antigravity shows these models instead of its built-in ones. Your current settings are kept and come back when you disconnect.";
+  const files = byId("antigravityFiles");
   files.replaceChildren();
   if (paths) {
-    const targets = connected ? [paths.vscode_settings] : [paths.vscode_settings, paths.claude_state];
-    targets.forEach((path) => {
-      const item = document.createElement("li");
-      const code = document.createElement("code");
-      code.textContent = path;
-      item.appendChild(code);
-      files.appendChild(item);
-    });
+    const item = document.createElement("li");
+    const code = document.createElement("code");
+    code.textContent = paths.antigravity_config;
+    item.append(code);
+    files.append(item);
   }
+  byId("antigravityModelsHeading").textContent = connected
+    ? "Models in Antigravity"
+    : "Models Antigravity will show";
+  byId("antigravityModels").replaceChildren(...models.map((name) => {
+    const item = document.createElement("li");
+    item.textContent = name;
+    return item;
+  }));
 }
 
-async function refreshClaudeIntegration(retry = false, { background = false } = {}) {
-  if (!background) integrationMessage("claudeIntegrationMessage", "");
-  const request = beginIntegrationCheck(claudeIntegration);
+async function refreshAntigravity(retry = false, { background = false } = {}) {
+  if (!background) integrationMessage("antigravityMessage", "");
+  const request = beginIntegrationCheck(antigravity);
   if (!request) return;
-  renderClaudeIntegration();
+  renderAntigravity();
   try {
-    if (retry) await api(`${claudeIntegrationPath}/refresh`, { method: "POST" });
-    const result = await api(claudeIntegrationPath);
-    if (!currentIntegrationCheck(claudeIntegration, request)) return;
-    claudeIntegration.connected = result.connected;
-    claudeIntegration.paths = result.paths;
-    claudeIntegration.update = result.update;
-    if (result.update?.state === "failed") integrationMessage("claudeIntegrationMessage", result.update.message, true);
-    else if (byId("claudeIntegrationMessage").classList.contains("error")) integrationMessage("claudeIntegrationMessage", "");
+    if (retry) await api(`${antigravityPath}/refresh`, { method: "POST" });
+    const result = await api(antigravityPath);
+    if (!currentIntegrationCheck(antigravity, request)) return;
+    antigravity.connected = result.connected;
+    antigravity.paths = result.paths;
+    antigravity.models = result.models || [];
+    antigravity.update = result.update;
+    if (result.update?.state === "failed") integrationMessage("antigravityMessage", result.update.message, true);
+    else if (byId("antigravityMessage").classList.contains("error")) integrationMessage("antigravityMessage", "");
   } catch (error) {
-    if (!currentIntegrationCheck(claudeIntegration, request)) return;
-    claudeIntegration.connected = null;
-    claudeIntegration.update = null;
-    integrationMessage("claudeIntegrationMessage", error.message, true);
+    if (!currentIntegrationCheck(antigravity, request)) return;
+    antigravity.connected = null;
+    antigravity.update = null;
+    integrationMessage("antigravityMessage", error.message, true);
   } finally {
-    finishIntegrationCheck(claudeIntegration, request, renderClaudeIntegration);
+    finishIntegrationCheck(antigravity, request, renderAntigravity);
   }
 }
 
-byId("openClaudeIntegration").addEventListener("click", () => {
-  if (claudeIntegration.connected === null) {
-    refreshClaudeIntegration(claudeIntegration.update?.state === "failed");
+byId("openAntigravity").addEventListener("click", () => {
+  if (antigravity.connected === null) {
+    refreshAntigravity(antigravity.update?.state === "failed");
     return;
   }
-  integrationMessage("claudeIntegrationDialogMessage", "");
-  claudeIntegrationDialog.showModal();
+  integrationMessage("antigravityDialogMessage", "");
+  antigravityDialog.showModal();
 });
-byId("confirmClaudeIntegration").addEventListener("click", async () => {
-  if (byId("confirmClaudeIntegration").disabled) return;
-  const disconnect = claudeIntegration.connected;
-  claudeIntegration.busy = true;
-  renderClaudeIntegration();
-  integrationMessage("claudeIntegrationDialogMessage", "");
-  integrationMessage("claudeIntegrationMessage", "");
+byId("confirmAntigravity").addEventListener("click", async () => {
+  if (byId("confirmAntigravity").disabled) return;
+  const disconnect = antigravity.connected;
+  antigravity.busy = true;
+  renderAntigravity();
+  integrationMessage("antigravityDialogMessage", "");
+  integrationMessage("antigravityMessage", "");
   try {
-    const result = await api(`${claudeIntegrationPath}/${disconnect ? "disconnect" : "connect"}`, { method: "POST" });
-    claudeIntegration.connected = result.connected;
-    claudeIntegration.update = null;
-    claudeIntegrationDialog.close();
-    integrationMessage("claudeIntegrationMessage", disconnect
-      ? "Settings removed. Reload VS Code to disconnect."
-      : "Settings saved. Reload VS Code to connect.");
+    const result = await api(`${antigravityPath}/${disconnect ? "disconnect" : "connect"}`, { method: "POST" });
+    antigravity.connected = result.connected;
+    antigravity.models = result.models || [];
+    antigravity.update = null;
+    antigravityDialog.close();
+    integrationMessage("antigravityMessage", disconnect
+      ? "Settings restored. Quit and reopen Antigravity to finish."
+      : "Connected. Quit and reopen Antigravity, then pick a model.");
   } catch (error) {
-    integrationMessage("claudeIntegrationDialogMessage", error.message, true);
-    integrationMessage("claudeIntegrationMessage", error.message, true);
+    integrationMessage("antigravityDialogMessage", error.message, true);
+    integrationMessage("antigravityMessage", error.message, true);
   } finally {
-    claudeIntegration.busy = false;
-    renderClaudeIntegration();
-    if (!disconnect) void refreshClaudeOnboarding({ replaceCheck: true });
+    antigravity.busy = false;
+    renderAntigravity();
   }
 });
-byId("closeClaudeIntegration").addEventListener("click", () => claudeIntegrationDialog.close());
-claudeIntegrationDialog.addEventListener("click", (event) => {
-  if (event.target !== claudeIntegrationDialog) return;
-  const bounds = claudeIntegrationDialog.getBoundingClientRect();
+byId("closeAntigravity").addEventListener("click", () => antigravityDialog.close());
+antigravityDialog.addEventListener("click", (event) => {
+  if (event.target !== antigravityDialog) return;
+  const bounds = antigravityDialog.getBoundingClientRect();
   if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
-    claudeIntegrationDialog.close();
-  }
-});
-
-const jetBrainsIntegrationDialog = byId("jetBrainsIntegrationDialog");
-const jetBrainsIntegration = { connected: null, busy: false, paths: null, update: null };
-const jetBrainsIntegrationPath = "/admin/api/integrations/jetbrains-acp";
-
-function renderJetBrainsIntegration() {
-  const { connected, paths } = jetBrainsIntegration;
-  const busy = jetBrainsIntegration.busy || integrationUpdating(jetBrainsIntegration, "jetbrains-acp");
-  const action = connected ? "Disconnect" : "Connect";
-  byId("openJetBrainsIntegration").textContent = busy ? "Loading…" : connected === null ? "Retry" : action;
-  byId("openJetBrainsIntegration").disabled = busy;
-  byId("openJetBrainsIntegration").setAttribute("aria-busy", String(busy));
-  byId("confirmJetBrainsIntegration").textContent = busy ? "Saving…" : action;
-  byId("confirmJetBrainsIntegration").disabled = busy || connected === null;
-  byId("openJetBrainsIntegration").className = connected && !busy ? "danger-button" : "primary-button";
-  byId("confirmJetBrainsIntegration").className = connected ? "danger-button" : "primary-button";
-  byId("jetBrainsIntegrationDescription").textContent = connected
-    ? "Remove the Claude Code (GravityRoute) agent, including its custom settings. Finish any configuration edits first."
-    : "Add Claude Code (GravityRoute) using JetBrains' installed Claude Agent. Start that agent once before connecting, and finish any configuration edits.";
-  const files = byId("jetBrainsIntegrationFiles");
-  files.replaceChildren();
-  if (paths) {
-    const targets = [paths.acp_config];
-    targets.forEach((path) => {
-      const item = document.createElement("li");
-      const code = document.createElement("code");
-      code.textContent = path;
-      item.appendChild(code);
-      files.appendChild(item);
-    });
-  }
-}
-
-async function refreshJetBrainsIntegration(retry = false, { background = false } = {}) {
-  if (!background) integrationMessage("jetBrainsIntegrationMessage", "");
-  const request = beginIntegrationCheck(jetBrainsIntegration);
-  if (!request) return;
-  renderJetBrainsIntegration();
-  try {
-    if (retry) await api(`${jetBrainsIntegrationPath}/refresh`, { method: "POST" });
-    const result = await api(jetBrainsIntegrationPath);
-    if (!currentIntegrationCheck(jetBrainsIntegration, request)) return;
-    jetBrainsIntegration.connected = result.connected;
-    jetBrainsIntegration.paths = result.paths;
-    jetBrainsIntegration.update = result.update;
-    if (result.update?.state === "failed") integrationMessage("jetBrainsIntegrationMessage", result.update.message, true);
-    else if (byId("jetBrainsIntegrationMessage").classList.contains("error")) integrationMessage("jetBrainsIntegrationMessage", "");
-  } catch (error) {
-    if (!currentIntegrationCheck(jetBrainsIntegration, request)) return;
-    jetBrainsIntegration.connected = null;
-    jetBrainsIntegration.update = null;
-    integrationMessage("jetBrainsIntegrationMessage", error.message, true);
-  } finally {
-    finishIntegrationCheck(jetBrainsIntegration, request, renderJetBrainsIntegration);
-  }
-}
-
-byId("openJetBrainsIntegration").addEventListener("click", () => {
-  if (jetBrainsIntegration.connected === null) {
-    refreshJetBrainsIntegration(jetBrainsIntegration.update?.state === "failed");
-    return;
-  }
-  integrationMessage("jetBrainsIntegrationDialogMessage", "");
-  jetBrainsIntegrationDialog.showModal();
-});
-byId("confirmJetBrainsIntegration").addEventListener("click", async () => {
-  if (byId("confirmJetBrainsIntegration").disabled) return;
-  const disconnect = jetBrainsIntegration.connected;
-  jetBrainsIntegration.busy = true;
-  renderJetBrainsIntegration();
-  integrationMessage("jetBrainsIntegrationDialogMessage", "");
-  integrationMessage("jetBrainsIntegrationMessage", "");
-  try {
-    const result = await api(`${jetBrainsIntegrationPath}/${disconnect ? "disconnect" : "connect"}`, { method: "POST" });
-    jetBrainsIntegration.connected = result.connected;
-    jetBrainsIntegration.update = null;
-    jetBrainsIntegrationDialog.close();
-    integrationMessage("jetBrainsIntegrationMessage", disconnect
-      ? "Agent removed. Reopen JetBrains to disconnect."
-      : "Settings saved. Reopen JetBrains, select Claude Code (GravityRoute), and start a new chat.");
-  } catch (error) {
-    integrationMessage("jetBrainsIntegrationDialogMessage", error.message, true);
-    integrationMessage("jetBrainsIntegrationMessage", error.message, true);
-  } finally {
-    jetBrainsIntegration.busy = false;
-    renderJetBrainsIntegration();
-  }
-});
-byId("closeJetBrainsIntegration").addEventListener("click", () => jetBrainsIntegrationDialog.close());
-jetBrainsIntegrationDialog.addEventListener("click", (event) => {
-  if (event.target !== jetBrainsIntegrationDialog) return;
-  const bounds = jetBrainsIntegrationDialog.getBoundingClientRect();
-  if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
-    jetBrainsIntegrationDialog.close();
-  }
-});
-
-const claudeDesktopIntegrationDialog = byId("claudeDesktopIntegrationDialog");
-const claudeDesktopIntegration = { connected: null, disconnectPending: false, busy: false, paths: null, update: null };
-const claudeDesktopIntegrationPath = "/admin/api/integrations/claude-desktop";
-
-function renderClaudeDesktopIntegration() {
-  const { connected, paths, disconnectPending } = claudeDesktopIntegration;
-  const busy = claudeDesktopIntegration.busy || integrationUpdating(claudeDesktopIntegration, "claude-desktop");
-  const disconnect = disconnectPending || connected;
-  const action = disconnectPending ? "Retry disconnect" : connected ? "Disconnect" : "Connect";
-  byId("openClaudeDesktopIntegration").textContent = busy ? "Loading…" : connected === null && !disconnectPending ? "Retry" : action;
-  byId("openClaudeDesktopIntegration").disabled = busy;
-  byId("openClaudeDesktopIntegration").setAttribute("aria-busy", String(busy));
-  byId("confirmClaudeDesktopIntegration").textContent = busy ? "Saving…" : action;
-  byId("confirmClaudeDesktopIntegration").disabled = busy || (connected === null && !disconnectPending);
-  byId("openClaudeDesktopIntegration").className = disconnect && !busy ? "danger-button" : "primary-button";
-  byId("confirmClaudeDesktopIntegration").className = disconnect ? "danger-button" : "primary-button";
-  byId("claudeDesktopIntegrationDescription").textContent = disconnectPending
-    ? "Finish removing GravityRoute's configuration. Fully quit Claude Desktop before retrying, then reopen it."
-    : connected
-    ? "Remove GravityRoute's configuration and return to normal Claude sign-in. Fully quit Claude Desktop first, then reopen it."
-    : "Set GravityRoute as Claude Desktop's gateway. Fully quit Claude Desktop before connecting, then reopen it.";
-  const files = byId("claudeDesktopIntegrationFiles");
-  files.replaceChildren();
-  if (paths) {
-    const targets = Object.values(paths);
-    targets.forEach((path) => {
-      const item = document.createElement("li");
-      const code = document.createElement("code");
-      code.textContent = path;
-      item.appendChild(code);
-      files.appendChild(item);
-    });
-  }
-}
-
-async function refreshClaudeDesktopIntegration(retry = false, { background = false } = {}) {
-  if (!background) integrationMessage("claudeDesktopIntegrationMessage", "");
-  const request = beginIntegrationCheck(claudeDesktopIntegration);
-  if (!request) return;
-  renderClaudeDesktopIntegration();
-  try {
-    if (retry) await api(`${claudeDesktopIntegrationPath}/refresh`, { method: "POST" });
-    const result = await api(claudeDesktopIntegrationPath);
-    if (!currentIntegrationCheck(claudeDesktopIntegration, request)) return;
-    claudeDesktopIntegration.connected = result.connected;
-    claudeDesktopIntegration.disconnectPending = result.disconnect_pending;
-    claudeDesktopIntegration.paths = result.paths;
-    claudeDesktopIntegration.update = result.update;
-    if (result.update?.state === "failed") integrationMessage("claudeDesktopIntegrationMessage", result.update.message, true);
-    else if (byId("claudeDesktopIntegrationMessage").classList.contains("error")) integrationMessage("claudeDesktopIntegrationMessage", "");
-  } catch (error) {
-    if (!currentIntegrationCheck(claudeDesktopIntegration, request)) return;
-    claudeDesktopIntegration.connected = null;
-    claudeDesktopIntegration.disconnectPending = false;
-    claudeDesktopIntegration.update = null;
-    integrationMessage("claudeDesktopIntegrationMessage", error.message, true);
-  } finally {
-    finishIntegrationCheck(claudeDesktopIntegration, request, renderClaudeDesktopIntegration);
-  }
-}
-
-byId("openClaudeDesktopIntegration").addEventListener("click", () => {
-  if (claudeDesktopIntegration.connected === null && !claudeDesktopIntegration.disconnectPending) {
-    refreshClaudeDesktopIntegration(claudeDesktopIntegration.update?.state === "failed");
-    return;
-  }
-  integrationMessage("claudeDesktopIntegrationDialogMessage", "");
-  claudeDesktopIntegrationDialog.showModal();
-});
-byId("confirmClaudeDesktopIntegration").addEventListener("click", async () => {
-  if (byId("confirmClaudeDesktopIntegration").disabled) return;
-  const disconnect = claudeDesktopIntegration.disconnectPending || claudeDesktopIntegration.connected;
-  claudeDesktopIntegration.busy = true;
-  renderClaudeDesktopIntegration();
-  integrationMessage("claudeDesktopIntegrationDialogMessage", "");
-  integrationMessage("claudeDesktopIntegrationMessage", "");
-  try {
-    const result = await api(`${claudeDesktopIntegrationPath}/${disconnect ? "disconnect" : "connect"}`, { method: "POST" });
-    claudeDesktopIntegration.connected = result.connected;
-    claudeDesktopIntegration.disconnectPending = result.disconnect_pending;
-    claudeDesktopIntegration.paths = result.paths;
-    claudeDesktopIntegration.update = null;
-    claudeDesktopIntegrationDialog.close();
-    integrationMessage("claudeDesktopIntegrationMessage", disconnect
-      ? "Settings removed. Reopen Claude Desktop to disconnect."
-      : "Settings saved. Reopen Claude Desktop to connect.");
-  } catch (error) {
-    if (disconnect) {
-      try {
-        const result = await api(claudeDesktopIntegrationPath);
-        claudeDesktopIntegration.connected = result.connected;
-        claudeDesktopIntegration.disconnectPending = result.disconnect_pending;
-        claudeDesktopIntegration.paths = result.paths;
-        claudeDesktopIntegration.update = result.update;
-      } catch {
-        // Keep the user's disconnect action available if status is unreadable too.
-      }
-    }
-    integrationMessage("claudeDesktopIntegrationDialogMessage", error.message, true);
-    integrationMessage("claudeDesktopIntegrationMessage", error.message, true);
-  } finally {
-    claudeDesktopIntegration.busy = false;
-    renderClaudeDesktopIntegration();
-  }
-});
-byId("closeClaudeDesktopIntegration").addEventListener("click", () => claudeDesktopIntegrationDialog.close());
-claudeDesktopIntegrationDialog.addEventListener("click", (event) => {
-  if (event.target !== claudeDesktopIntegrationDialog) return;
-  const bounds = claudeDesktopIntegrationDialog.getBoundingClientRect();
-  if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
-    claudeDesktopIntegrationDialog.close();
+    antigravityDialog.close();
   }
 });
 

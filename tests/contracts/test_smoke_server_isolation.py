@@ -46,7 +46,6 @@ def smoke_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         provider_matrix=frozenset(),
         timeout_s=10,
         prompt="",
-        claude_bin="claude",
         worker_id="test",
         settings=get_settings(),
     )

@@ -1,4 +1,3 @@
-import pytest
 from playwright.sync_api import Page, Route, expect
 
 from e2e.provider_support import api_key_input, open_provider
@@ -55,44 +54,6 @@ def test_provider_refresh_finishes_before_optional_model_suggestions(
     for request in tuple(pending):
         request.fulfill(response=request.fetch())
     page.unroute("**/admin/api/models", hold)
-
-
-@pytest.mark.parametrize(
-    "held_id,held_button",
-    [
-        ("claude-vscode", "openClaudeIntegration"),
-        ("claude-desktop", "openClaudeDesktopIntegration"),
-        ("jetbrains-acp", "openJetBrainsIntegration"),
-    ],
-)
-def test_each_integration_finishes_without_slowest_card(
-    page: Page, admin_base_url: str, held_id: str, held_button: str
-):
-    pending = []
-
-    def hold(route: Route):
-        pending.append(route)
-        page.evaluate("window.heldChecks = (window.heldChecks || 0) + 1")
-
-    page.route(f"**/admin/api/integrations/{held_id}", hold)
-    page.goto(f"{admin_base_url}/admin/integrations")
-    for visit in range(2):
-        if visit:
-            page.get_by_role("button", name="Providers", exact=True).click()
-            page.get_by_role("button", name="Integrations", exact=True).click()
-        page.wait_for_function("count => window.heldChecks === count", arg=visit + 1)
-        expect(page.locator(f"#{held_button}")).to_have_text("Loading…")
-        for button in [
-            "openClaudeIntegration",
-            "openClaudeDesktopIntegration",
-            "openJetBrainsIntegration",
-        ]:
-            if button != held_button:
-                expect(page.locator(f"#{button}")).to_have_text("Connect")
-                expect(page.locator(f"#{button}")).to_be_enabled()
-        pending.pop().fulfill(status=503, json={"detail": "This check failed"})
-        expect(page.locator(f"#{held_button}")).to_have_text("Retry")
-        expect(page.locator(f"#{held_button}")).to_be_enabled()
 
 
 def test_local_cards_render_before_slowest_check(page: Page, admin_base_url: str):
@@ -161,10 +122,9 @@ def test_integration_check_from_previous_config_cannot_overwrite_new_result(
         pending.append(route)
         page.evaluate("window.statusChecks = (window.statusChecks || 0) + 1")
 
-    page.route("**/admin/api/integrations/jetbrains-acp", hold)
+    page.route("**/admin/api/integrations/antigravity", hold)
     page.goto(f"{admin_base_url}/admin/integrations")
     page.wait_for_function("window.statusChecks === 1")
-    expect(page.locator("#openClaudeDesktopIntegration")).to_be_enabled()
     page.evaluate("void load()")
     page.wait_for_function("window.statusChecks === 2", timeout=2000)
     old, current = pending
@@ -172,19 +132,21 @@ def test_integration_check_from_previous_config_cannot_overwrite_new_result(
         json={
             "connected": True,
             "paths": None,
+            "models": [],
             "update": {"state": "ready", "changed": False, "message": None},
         }
     )
-    expect(page.locator("#openJetBrainsIntegration")).to_have_text("Disconnect")
-    with page.expect_response("**/admin/api/integrations/jetbrains-acp") as response:
+    expect(page.locator("#openAntigravity")).to_have_text("Disconnect")
+    with page.expect_response("**/admin/api/integrations/antigravity") as response:
         old.fulfill(
             json={
                 "connected": False,
                 "paths": None,
+                "models": [],
                 "update": {"state": "ready", "changed": False, "message": None},
             }
         )
     response.value.finished()
     page.evaluate("() => new Promise(requestAnimationFrame)")
-    expect(page.locator("#openJetBrainsIntegration")).to_have_text("Disconnect")
-    expect(page.locator("#openJetBrainsIntegration")).to_be_enabled()
+    expect(page.locator("#openAntigravity")).to_have_text("Disconnect")
+    expect(page.locator("#openAntigravity")).to_be_enabled()

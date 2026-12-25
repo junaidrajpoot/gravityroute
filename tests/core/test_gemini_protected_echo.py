@@ -169,7 +169,9 @@ def test_protected_ranges_cannot_exceed_verified_visible_text() -> None:
 def test_protected_pending_metadata_is_bounded_at_capture(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("gravityroute.core.gemini.response.RECOVERY_RETENTION_BYTES", 100)
+    monkeypatch.setattr(
+        "gravityroute.core.gemini.response.RECOVERY_RETENTION_BYTES", 100
+    )
     output = GeminiOutput("response", "model", include_thoughts=False)
     with pytest.raises(ExecutionFailure, match="retention limit"):
         output.capture(
@@ -187,7 +189,9 @@ def test_protected_pending_metadata_is_bounded_at_capture(
 def test_required_call_metadata_is_bounded_before_finish(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("gravityroute.core.gemini.response.RECOVERY_RETENTION_BYTES", 100)
+    monkeypatch.setattr(
+        "gravityroute.core.gemini.response.RECOVERY_RETENTION_BYTES", 100
+    )
     output = GeminiOutput("response", "model", include_thoughts=False)
     with pytest.raises(ExecutionFailure, match="retention limit"):
         output.capture_call(

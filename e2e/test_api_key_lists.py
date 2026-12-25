@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Locator, Page, expect
 
+from e2e.provider_support import close_provider, open_provider
 from gravityroute.config.admin.credentials import CredentialSubmission
 from gravityroute.config.env_files import dotenv_values_from_file
 from gravityroute.core.json_types import load_json_value
@@ -14,7 +15,6 @@ from gravityroute.providers.credential_validation import (
     CredentialCheck,
     CredentialStatus,
 )
-from e2e.provider_support import close_provider, open_provider
 from tests.wire_payload import array_payload, object_array, response_object
 
 
@@ -282,7 +282,9 @@ def test_either_shared_provider_edits_the_same_ordered_list(
     page.keyboard.press("Space")
     dialog.get_by_role("button", name="Save", exact=True).click()
     expect(dialog).not_to_be_visible()
-    assert json.loads(dotenv_values_from_file(tmp_path / ".gravityroute/.env")[key]) == [
+    assert json.loads(
+        dotenv_values_from_file(tmp_path / ".gravityroute/.env")[key]
+    ) == [
         "shared-second",
         "shared-first",
     ]
@@ -341,7 +343,9 @@ def test_custom_warning_save_and_rename_retain_masked_rows(
             for index, _ in enumerate(submission.credentials)
         )
 
-    monkeypatch.setattr("gravityroute.runtime.application.check_credentials", unavailable)
+    monkeypatch.setattr(
+        "gravityroute.runtime.application.check_credentials", unavailable
+    )
     page.goto(admin_base_url + "/admin")
     page.get_by_role("button", name="Add provider", exact=True).click()
     dialog = page.locator("#providerDialog")
@@ -386,7 +390,9 @@ def test_saved_warning_followed_by_reload_failure_requires_fresh_masks(
             for index, _ in enumerate(submission.credentials)
         )
 
-    monkeypatch.setattr("gravityroute.runtime.application.check_credentials", unavailable)
+    monkeypatch.setattr(
+        "gravityroute.runtime.application.check_credentials", unavailable
+    )
     page.goto(admin_base_url + "/admin")
     dialog = open_provider(page, "nvidia_nim")
     add_key(dialog, "saved-before-reload-failed")

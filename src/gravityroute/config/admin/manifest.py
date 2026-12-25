@@ -111,8 +111,8 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
             "models",
             "optional_model",
             description=(
-                f"Claude Code can pick {slot.client_id} in /model. Map it to any "
-                "provider model; select None to use the Default Model."
+                f"Adds {slot.label} to Antigravity's model list. Map it to any "
+                "provider model; select None to leave it out."
             ),
         )
         for slot in GPT_SLOTS
@@ -202,34 +202,28 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
         ),
     ),
     ConfigFieldSpec(
-        "CLAUDE_SETTINGS_CONTEXT",
-        "Apply Context Window to Claude Desktop",
+        "ANTIGRAVITY_ALL_MODELS",
+        "Show Every Model In Antigravity",
         "models",
         "boolean",
-        restart_required=True,
         description=(
-            "Write the context window into ~/.claude/settings.json so Claude "
-            "Desktop shows 1M for the GPT slots and gateway models. Values you "
-            "set yourself are never overwritten; turning this off removes only "
-            "what GravityRoute wrote. It also applies to plain claude sessions."
+            "Antigravity lists the Default Model and each slot you mapped. Turn "
+            "this on to add every model your providers offer as well."
         ),
     ),
     ConfigFieldSpec(
-        "CLAUDE_CONTEXT_WINDOW",
-        "Claude Code Context Window",
+        "ANTIGRAVITY_CONTEXT_WINDOW",
+        "Largest Context Window",
         "models",
         "select",
-        restart_required=True,
         options=(
             ConfigOptionSpec("1000000", "1M tokens"),
             ConfigOptionSpec("400000", "400K tokens"),
             ConfigOptionSpec("200000", "200K tokens"),
         ),
         description=(
-            "The context window Claude Code shows, for the CLI, IDE extensions and "
-            "the Desktop app. It auto-compacts at 90% of it (900K on 1M), leaving "
-            "room before the model's limit. Pick less than 1M only if your models "
-            "reject long prompts."
+            "The most context Antigravity may use. Models that report a smaller "
+            "window keep their own limit; models that report none get 200K."
         ),
     ),
     ConfigFieldSpec(
@@ -381,7 +375,7 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
         "web_tools",
         "boolean",
         description=(
-            "Let Claude Code use WebSearch through GravityRoute and allow forced local web "
+            "Let clients use web search through GravityRoute and allow forced local web "
             "tools. Disable to prevent local web access."
         ),
     ),

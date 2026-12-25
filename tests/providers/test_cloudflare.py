@@ -382,7 +382,7 @@ async def test_numeric_text_reaches_translated_and_native_consumers(
         sdk_chat_chunk(
             {"choices": [{"delta": {"content": value}, "finish_reason": None}]}
         )
-        for value in ["AR_", numeric, "_SMOKE"]
+        for value in ["GR_", numeric, "_SMOKE"]
     ]
     chunks.append(sdk_chat_chunk({"choices": [{"delta": {}, "finish_reason": "stop"}]}))
     closed = AsyncMock()

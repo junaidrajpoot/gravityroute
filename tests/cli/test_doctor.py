@@ -199,7 +199,7 @@ def test_malformed_host_still_produces_a_doctor_report(
     monkeypatch.setattr(httpx, "get", validate_url)
     monkeypatch.setattr(diagnostics, "harness_report", lambda: {})
 
-    def replace_integration_report(settings: Settings) -> JsonObject:
+    def replace_integration_report() -> JsonObject:
         return {}
 
     monkeypatch.setattr(diagnostics, "integration_report", replace_integration_report)
@@ -280,12 +280,13 @@ def test_complete_report_reads_real_files_without_mutation(
     monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "ignored-secret")
     settings = store.read().settings
     assert settings.proxy_auth_token == "managed-secret"
-    claude = diagnostics.claude_integration
-    claude.configure(
-        claude.settings_path(),
+    antigravity = diagnostics.antigravity_integration
+    antigravity.connect(
+        antigravity.config_path(),
+        paths.antigravity_connection_path(),
         local_proxy_root_url(settings),
         settings.proxy_auth_token,
-        connected=True,
+        {},
     )
     copilot_path = paths.github_copilot_auth_path()
     copilot_path.parent.mkdir(parents=True)
@@ -319,7 +320,7 @@ def test_complete_report_reads_real_files_without_mutation(
     assert copied == [stdout]
     assert object_payload(report["model_routing"])["model"] == "openai_api/process"
     assert (
-        object_payload(object_payload(report["integrations"])["claude-vscode"])[
+        object_payload(object_payload(report["integrations"])["antigravity"])[
             "connected"
         ]
         is True
@@ -370,9 +371,9 @@ def test_one_unreadable_integration_does_not_hide_other_sections(
 ) -> None:
     store = ManagedConfigStore()
     store.initialize({})
-    jetbrains_path = diagnostics.jetbrains_acp_integration.config_path()
-    jetbrains_path.parent.mkdir(parents=True)
-    jetbrains_path.write_text("not valid json private-content")
+    config_path = diagnostics.antigravity_integration.config_path()
+    config_path.parent.mkdir(parents=True)
+    config_path.write_text("not valid json private-content")
 
     def replace_which(binary: object):
         return None
@@ -380,8 +381,7 @@ def test_one_unreadable_integration_does_not_hide_other_sections(
     monkeypatch.setattr(diagnostics.shutil, "which", replace_which)
     report = diagnostics.collect_report()
     assert report["runtime"] is not None
-    assert report["integrations"]["jetbrains-acp"]["connected"] is None
-    assert report["integrations"]["claude-vscode"]["status"] == "available"
+    assert report["integrations"]["antigravity"]["connected"] is None
     assert "private-content" not in json.dumps(report)
 
 

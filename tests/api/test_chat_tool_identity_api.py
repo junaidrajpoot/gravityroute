@@ -75,7 +75,9 @@ def google_compat_api_response(
     def callback(**_: object):
         return sdk
 
-    monkeypatch.setattr("gravityroute.providers.openai_chat.client.AsyncOpenAI", callback)
+    monkeypatch.setattr(
+        "gravityroute.providers.openai_chat.client.AsyncOpenAI", callback
+    )
     provider = GoogleOpenAIProvider(
         make_provider_config(api_key="fixture", base_url="https://fixture.invalid/v1"),
         profile=GOOGLE_PROFILE,

@@ -31,7 +31,9 @@ def _provider() -> OpenAIChatProvider:
 
 
 def test_init_uses_resource_v1_url_and_api_key() -> None:
-    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI") as openai_client:
+    with patch(
+        "gravityroute.providers.openai_chat.client.AsyncOpenAI"
+    ) as openai_client:
         provider = _provider()
 
     assert provider._provider_name == "AZURE_OPENAI"

@@ -69,9 +69,7 @@ def test_removed_env_migration_e2e(smoke_config: SmokeConfig, tmp_path: Path) ->
     env_file.write_text(original, encoding="utf-8")
     env = _isolated_config_env(home)
     env["GR_ENV_FILE"] = str(env_file)
-    script = (
-        "from gravityroute.config.loader import get_settings; print(get_settings().model)"
-    )
+    script = "from gravityroute.config.loader import get_settings; print(get_settings().model)"
     result = run_captured_text(
         cmd_python_c(script),
         cwd=smoke_config.root,

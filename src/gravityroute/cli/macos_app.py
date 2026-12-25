@@ -119,7 +119,7 @@ def install() -> Path:
 
 
 def _publish(app: Path, home: Path) -> Path:
-    """Sign a complete sibling bundle before replacing an GravityRoute-owned application."""
+    """Sign a complete sibling bundle before replacing a GravityRoute-owned application."""
     if (app.exists() or app.is_symlink()) and not is_owned(app):
         raise ValueError(f"An app not managed by GravityRoute already exists at {app}.")
     settings, architecture = runtime_settings()
@@ -195,6 +195,8 @@ def _link_on_desktop(home: Path, app: Path, personal: Path) -> None:
         if target == personal:
             desktop.unlink()
     if desktop.exists() or desktop.is_symlink():
-        print(f"A non-GravityRoute item already exists at {desktop}; leaving it unchanged.")
+        print(
+            f"A non-GravityRoute item already exists at {desktop}; leaving it unchanged."
+        )
     else:
         desktop.symlink_to(app, target_is_directory=True)

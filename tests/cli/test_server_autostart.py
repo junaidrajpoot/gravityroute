@@ -788,11 +788,11 @@ def test_missing_installed_owner_does_not_fallback_to_python(
         "sys",
         SimpleNamespace(executable=str(executable), platform=sys.platform),
     )
-    with pytest.raises(OSError, match="ar-"):
+    with pytest.raises(OSError, match="gr-"):
         common.server_command()
 
 
-@pytest.mark.parametrize("name", ["claude"])
+@pytest.mark.parametrize("name", ["agy"])
 def test_launcher_starts_the_server_then_runs_the_client(
     name: str,
     launch_capture: LaunchCapture,
@@ -833,7 +833,7 @@ def test_launcher_keeps_the_manual_hint_when_the_server_cannot_start(
         return FakeServer(exit_code=1)
 
     monkeypatch.setattr(subprocess, "Popen", replace_Popen)
-    launch("claude", [], exit_code=1)
+    launch("agy", [], exit_code=1)
     assert not launch_capture.commands
     err = capsys.readouterr().err
     assert "exited with code 1" in err

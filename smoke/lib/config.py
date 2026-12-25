@@ -21,7 +21,6 @@ DEFAULT_TARGETS = frozenset(
         "api",
         "auth",
         "cli",
-        "clients",
         "config",
         "extensibility",
         "llamacpp",
@@ -32,18 +31,12 @@ DEFAULT_TARGETS = frozenset(
         "tools",
     }
 )
-OPT_IN_TARGETS = frozenset(
-    {"nvidia_nim_cli", "nvidia_nim_vision", "openrouter_free_cli"}
-)
+OPT_IN_TARGETS = frozenset({"nvidia_nim_vision"})
 ALL_TARGETS = DEFAULT_TARGETS | OPT_IN_TARGETS
 TARGET_ALIASES = {
     "contract": "api",
-    "nim_cli": "nvidia_nim_cli",
-    "openrouter_cli": "openrouter_free_cli",
-    "openrouter_free": "openrouter_free_cli",
     "optimizations": "api",
     "thinking": "providers",
-    "vscode": "clients",
 }
 SECRET_KEY_PARTS = ("KEY", "TOKEN", "SECRET", "WEBHOOK", "AUTH")
 
@@ -107,25 +100,10 @@ PROVIDER_SMOKE_DEFAULT_MODELS: dict[str, str] = {
 MISTRAL_REASONING_SMOKE_DEFAULT_MODEL = "mistral/mistral-medium-3-5"
 MISTRAL_CACHE_SMOKE_DEFAULT_MODEL = "mistral/mistral-large-latest"
 
-NVIDIA_NIM_CLI_DEFAULT_MODELS: tuple[str, ...] = (
-    "nvidia/nemotron-3.5-lightning-30b-a3b",
-    "moonshotai/kimi-k3",
-    "minimaxai/minimax-m3.1-flash",
-    "nvidia/nemotron-3-ultra-550b-a55b",
-)
-
-OPENROUTER_FREE_CLI_DEFAULT_MODELS: tuple[str, ...] = (
-    "nvidia/nemotron-3-super-120b-a12b:free",
-    "poolside/laguna-s-2.1:free",
-    "poolside/laguna-xs-2.1:free",
-)
-
-
 TARGET_REQUIRED_ENV: dict[str, tuple[str, ...]] = {
     "api": (),
     "auth": (),
-    "cli": ("GR_SMOKE_CLAUDE_BIN", "configured provider for Claude CLI prompt"),
-    "clients": (),
+    "cli": (),
     "config": (),
     "extensibility": (),
     "providers": ("configured provider credentials/endpoints or GR_SMOKE_MODEL_*",),
@@ -134,17 +112,9 @@ TARGET_REQUIRED_ENV: dict[str, tuple[str, ...]] = {
     "lmstudio": ("LM_STUDIO_BASE_URL with a running LM Studio server",),
     "llamacpp": ("LLAMACPP_BASE_URL with a running llama-server",),
     "ollama": ("OLLAMA_BASE_URL with a running Ollama server",),
-    "nvidia_nim_cli": (
-        "NVIDIA_NIM_API_KEY",
-        "GR_SMOKE_CLAUDE_BIN or claude on PATH",
-    ),
     "nvidia_nim_vision": (
         "NVIDIA_NIM_API_KEY",
         "GR_SMOKE_MODEL_NVIDIA_NIM_VISION",
-    ),
-    "openrouter_free_cli": (
-        "OPENROUTER_API_KEY",
-        "GR_SMOKE_CLAUDE_BIN or claude on PATH",
     ),
 }
 
@@ -169,7 +139,6 @@ class SmokeConfig:
     provider_matrix: frozenset[str]
     timeout_s: float
     prompt: str
-    claude_bin: str
     worker_id: str
     settings: Settings
 
@@ -186,7 +155,6 @@ class SmokeConfig:
             provider_matrix=_parse_csv(os.getenv("GR_SMOKE_PROVIDER_MATRIX")),
             timeout_s=float(os.getenv("GR_SMOKE_TIMEOUT_S", "45")),
             prompt=os.getenv("GR_SMOKE_PROMPT", "Reply with exactly: GR_SMOKE_PONG"),
-            claude_bin=os.getenv("GR_SMOKE_CLAUDE_BIN", "claude"),
             worker_id=os.getenv("PYTEST_XDIST_WORKER", "main"),
             settings=settings,
         )
@@ -235,13 +203,6 @@ class SmokeConfig:
             )
         return models
 
-    def nvidia_nim_cli_models(self) -> list[ProviderModel]:
-        """Return the NVIDIA NIM models for Claude Code CLI characterization."""
-        return [
-            ProviderModel(provider="nvidia_nim", full_model=full_model, source=source)
-            for full_model, source in nvidia_nim_cli_model_refs().items()
-        ]
-
     def nvidia_nim_vision_model(self) -> ProviderModel | None:
         """Return only an explicitly selected NVIDIA NIM vision model."""
         override_env = "GR_SMOKE_MODEL_NVIDIA_NIM_VISION"
@@ -253,13 +214,6 @@ class SmokeConfig:
             full_model=_normalize_provider_model("nvidia_nim", override),
             source=override_env,
         )
-
-    def openrouter_free_cli_models(self) -> list[ProviderModel]:
-        """Return OpenRouter free models for Claude Code CLI characterization."""
-        return [
-            ProviderModel(provider="open_router", full_model=full_model, source=source)
-            for full_model, source in openrouter_free_cli_model_refs().items()
-        ]
 
     def mistral_reasoning_smoke_model(self) -> ProviderModel | None:
         """Return a Mistral model expected to accept native reasoning input."""
@@ -353,66 +307,6 @@ def _normalize_provider_model(provider: str, raw_model: str) -> str:
     if "/" in model and parse_provider_type(model) == provider:
         return model
     return f"{provider}/{model}"
-
-
-def nvidia_nim_cli_model_refs(
-    env: Mapping[str, str] | None = None,
-) -> dict[str, str]:
-    """Return normalized NIM CLI matrix model refs in deterministic order.
-
-    Values are returned as ``full_model -> source`` so callers can preserve both
-    de-duplicated order and provenance in reports.
-    """
-    source = env if env is not None else os.environ
-    explicit_models = _parse_csv_ordered(source.get("GR_SMOKE_NIM_MODELS"))
-    extra_models = _parse_csv_ordered(source.get("GR_SMOKE_NIM_EXTRA_MODELS"))
-
-    if "GR_SMOKE_NIM_MODELS" in source and not explicit_models:
-        raise ValueError("GR_SMOKE_NIM_MODELS must list at least one model")
-
-    models: list[tuple[str, str]] = []
-    base_models = explicit_models or NVIDIA_NIM_CLI_DEFAULT_MODELS
-    base_source = "GR_SMOKE_NIM_MODELS" if explicit_models else "nvidia_nim_cli_default"
-    models.extend((model, base_source) for model in base_models)
-    models.extend((model, "GR_SMOKE_NIM_EXTRA_MODELS") for model in extra_models)
-
-    normalized: dict[str, str] = {}
-    for raw_model, model_source in models:
-        full_model = _normalize_provider_model("nvidia_nim", raw_model)
-        normalized.setdefault(full_model, model_source)
-    return normalized
-
-
-def openrouter_free_cli_model_refs(
-    env: Mapping[str, str] | None = None,
-) -> dict[str, str]:
-    """Return normalized OpenRouter free CLI matrix model refs in deterministic order."""
-    source = env if env is not None else os.environ
-    explicit_models = _parse_csv_ordered(source.get("GR_SMOKE_OPENROUTER_FREE_MODELS"))
-    extra_models = _parse_csv_ordered(
-        source.get("GR_SMOKE_OPENROUTER_FREE_EXTRA_MODELS")
-    )
-
-    if "GR_SMOKE_OPENROUTER_FREE_MODELS" in source and not explicit_models:
-        raise ValueError("GR_SMOKE_OPENROUTER_FREE_MODELS must list at least one model")
-
-    models: list[tuple[str, str]] = []
-    base_models = explicit_models or OPENROUTER_FREE_CLI_DEFAULT_MODELS
-    base_source = (
-        "GR_SMOKE_OPENROUTER_FREE_MODELS"
-        if explicit_models
-        else "openrouter_free_cli_default"
-    )
-    models.extend((model, base_source) for model in base_models)
-    models.extend(
-        (model, "GR_SMOKE_OPENROUTER_FREE_EXTRA_MODELS") for model in extra_models
-    )
-
-    normalized: dict[str, str] = {}
-    for raw_model, model_source in models:
-        full_model = _normalize_provider_model("open_router", raw_model)
-        normalized.setdefault(full_model, model_source)
-    return normalized
 
 
 def auth_headers(token: str | None = None) -> dict[str, str]:

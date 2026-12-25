@@ -49,9 +49,15 @@ _IMPLEMENTATIONS: dict[str, _Implementation] = {
     "alibaba_cloud": _Implementation(
         "gravityroute.providers.alibaba_cloud:AlibabaCloudProvider"
     ),
-    "nvidia_nim": _Implementation("gravityroute.providers.nvidia_nim:NvidiaNimProvider"),
-    "open_router": _Implementation("gravityroute.providers.open_router:OpenRouterProvider"),
-    "openai_api": _Implementation("gravityroute.providers.openai_api:OpenAIAPIProvider"),
+    "nvidia_nim": _Implementation(
+        "gravityroute.providers.nvidia_nim:NvidiaNimProvider"
+    ),
+    "open_router": _Implementation(
+        "gravityroute.providers.open_router:OpenRouterProvider"
+    ),
+    "openai_api": _Implementation(
+        "gravityroute.providers.openai_api:OpenAIAPIProvider"
+    ),
     "mistral": _Implementation("gravityroute.providers.mistral:MistralProvider"),
     "kilo": _Implementation("gravityroute.providers.kilo:KiloProvider"),
     "deepseek": _Implementation("gravityroute.providers.deepseek:DeepSeekProvider"),

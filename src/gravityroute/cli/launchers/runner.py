@@ -153,5 +153,5 @@ def show_admin(settings: Settings, *, open_browser: bool) -> None:
     try:
         if not webbrowser.open(url):
             print(f"Could not open a browser. Open {url} manually.", file=sys.stderr)
-    except Exception as exc:  # A missing or broken browser must not stop Claude Code.
+    except Exception as exc:  # A missing or broken browser must not stop the CLI.
         print(f"Could not open {url}: {exc}", file=sys.stderr)

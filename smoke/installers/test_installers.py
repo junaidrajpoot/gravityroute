@@ -1,14 +1,10 @@
-import hashlib
-import io
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
-import tarfile
 import tomllib
-import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -34,13 +30,11 @@ METADATA_URL = f"https://raw.githubusercontent.com/junaidrajpoot/gravityroute/v{
 GR_COMMANDS = (
     "gr-desktop",
     "gr-server",
-    "gr-claude",
+    "gr-agy",
     "gr-doctor",
     "gr-update",
     "gravityroute",
 )
-
-CODING_AGENTS = ("claude",)
 
 
 type InstallerHarness = PosixHarness | PowerShellHarness
@@ -145,7 +139,7 @@ def test_install_ps1_pins_selected_gr_release(powershell_harness: PowerShellHarn
     powershell_harness.env["GR_INSTALL_VERSION"] = "2.0.0"
     powershell_harness.add_uv(UV_MINIMUM)
     result = powershell_harness.run_functions(
-        "Install-FreeClaudeCode\n$script:InstallerPath = ''\nWrite-Output (Get-InstallerRetryCommand)"
+        "Install-GravityRoute\n$script:InstallerPath = ''\nWrite-Output (Get-InstallerRetryCommand)"
     )
     assert result.returncode == 0, result.stdout + result.stderr
     spec = "/v2.0.0/gravityroute-2.0.0-py3-none-any.whl"
@@ -172,7 +166,9 @@ GR_UPDATE_DECISIONS = [
         id="pre-release",
     ),
     pytest.param("not-a-version", True, "", id="unparseable"),
-    pytest.param("1.2.3", False, "GravityRoute 1.2.3 is already up to date.", id="current"),
+    pytest.param(
+        "1.2.3", False, "GravityRoute 1.2.3 is already up to date.", id="current"
+    ),
     pytest.param(
         "1.10.0",
         False,
@@ -302,140 +298,9 @@ def test_install_ps1_rejects_invalid_gr_release_before_changes(
     assert result.returncode != 0
     assert "GR_INSTALL_VERSION" in result.stderr
     assert powershell_harness.calls() == []
-    assert not (Path(powershell_harness.env["USERPROFILE"]) / ".gravityroute/logs").exists()
-
-
-def test_install_ps1_bundle_dry_run_includes_headroom(
-    powershell_harness: PowerShellHarness,
-):
-    result = powershell_harness.run("-RtkHeadroom", "-DryRun")
-    assert result.returncode == 0, result.stderr
-    assert "headroom-ai[mcp]==0.40.0" in result.stdout
-    assert "mcp install --agent claude" in result.stdout
-    assert "_gr-configure-headroom" not in result.stdout
-    assert not any("headroom-ai" in call for call in powershell_harness.calls())
-
-
-def test_install_sh_bundle_dry_run_includes_headroom(posix_harness: PosixHarness):
-    result = posix_harness.run("--rtk-headroom", "--dry-run")
-    assert result.returncode == 0, result.stderr
-    assert "headroom-ai[mcp]==0.40.0" in result.stdout
-    assert "mcp install --agent claude" in result.stdout
-    assert "_gr-configure-headroom" not in result.stdout
-    assert not any("headroom-ai" in call for call in posix_harness.calls())
-
-
-def _assert_headroom_bundle_workflow(
-    harness: InstallerHarness, failure: str, reuse: bool
-):
-    windows = isinstance(harness, PowerShellHarness)
-    for agent in CODING_AGENTS:
-        harness.add_client(agent)
-    harness.add_uv(UV_MINIMUM)
-    harness.add_rtk()
-    if reuse:
-        harness.add_client("headroom")
-    flag = "-RtkHeadroom" if windows else "--rtk-headroom"
-    result = harness.run(flag, fail_step=failure)
-    calls = harness.calls()
-    package = [call for call in calls if "headroom-ai[mcp]" in call]
-    setup = [call for call in calls if call.startswith("headroom:mcp install --agent")]
-    rtk = [call for call in calls if call.startswith("rtk:init")]
-    assert bool(package) is (not reuse)
-    if failure:
-        assert result.returncode != 0, result.stdout + result.stderr
-        stage = (
-            "Headroom configuration"
-            if failure == "headroom-configure"
-            else "Headroom verification"
-        )
-        assert f"Failed: {stage}" in result.stdout
-        assert flag in result.stdout.split("Retry:", 1)[1]
-        if failure in {"headroom-install", "headroom-check"}:
-            assert not rtk and not setup
-        else:
-            assert rtk and setup == ["headroom:mcp install --agent claude"]
-        offset = len(calls)
-        result = harness.run(flag)
-        assert result.returncode == 0, result.stdout + result.stderr
-        calls = harness.calls()[offset:]
-        setup = [
-            call for call in calls if call.startswith("headroom:mcp install --agent")
-        ]
-        rtk = [call for call in calls if call.startswith("rtk:init")]
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert setup == ["headroom:mcp install --agent claude"]
-    assert (
-        calls.index("headroom:--version") < calls.index(rtk[0]) < calls.index(setup[0])
-    )
-    assert not any("_gr-configure-headroom" in call for call in calls)
-
-
-@pytest.mark.parametrize(
-    ("failure", "reuse"),
-    [
-        ("", False),
-        ("", True),
-        ("headroom-install", False),
-        ("headroom-check", False),
-        ("headroom-configure", False),
-    ],
-)
-def test_install_ps1_headroom_bundle_workflow(
-    powershell_harness: PowerShellHarness, failure: str, reuse: bool
-):
-    _assert_headroom_bundle_workflow(powershell_harness, failure, reuse)
-
-
-@pytest.mark.parametrize(
-    ("failure", "reuse"),
-    [
-        ("", False),
-        ("", True),
-        ("headroom-install", False),
-        ("headroom-check", False),
-        ("headroom-configure", False),
-    ],
-)
-def test_install_sh_headroom_bundle_workflow(
-    posix_harness: PosixHarness, failure: str, reuse: bool
-):
-    _assert_headroom_bundle_workflow(posix_harness, failure, reuse)
-
-
-@pytest.mark.parametrize("claude_selected", [True, False])
-def test_install_sh_headroom_registers_only_claude(
-    posix_harness: PosixHarness, claude_selected: bool
-):
-    posix_harness.add_client("headroom")
-    result = posix_harness.run_functions(
-        f"install_claude={int(claude_selected)}"
-        + "\nheadroom_path=$(command -v headroom)\nconfigure_headroom_for_claude"
-    )
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert posix_harness.calls() == (
-        ["headroom:mcp install --agent claude"] if claude_selected else []
-    )
-    if not claude_selected:
-        assert "skip" in result.stdout.lower()
-
-
-@pytest.mark.parametrize("claude_selected", [True, False])
-def test_install_ps1_headroom_registers_only_claude(
-    powershell_harness: PowerShellHarness, claude_selected: bool
-):
-    powershell_harness.add_client("headroom")
-    flag = "$true" if claude_selected else "$false"
-    result = powershell_harness.run_functions(
-        f"$script:InstallClaudeCode = {flag}"
-        + '\n$script:HeadroomPath = (Get-ApplicationCommand "headroom").Source\nConfigure-HeadroomForClaude'
-    )
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert powershell_harness.calls() == (
-        ["headroom:mcp install --agent claude"] if claude_selected else []
-    )
-    if not claude_selected:
-        assert "skip" in result.stdout.lower()
+    assert not (
+        Path(powershell_harness.env["USERPROFILE"]) / ".gravityroute/logs"
+    ).exists()
 
 
 def _repo_root() -> Path:
@@ -472,10 +337,6 @@ def _posix_command(name: str, *, version_output: str | None = None) -> str:
         version_output = f"{name} 1.0.0"
     return f"""#!/bin/sh
 echo "{name}:$*" >> "$CALL_LOG"
-if [ "{name}" = "headroom" ]; then
-    [ "$FAIL_STEP" != "headroom-check" ] || exit 79
-    if [ "$FAIL_STEP" = "headroom-configure" ] && [ "${{4:-}}" = "claude" ]; then exit 80; fi
-fi
 if [ "$FAIL_STEP" = "{name}-verify" ]; then
     exit 31
 fi
@@ -508,15 +369,6 @@ if [ "${{1:-}}" = "python" ] && [ "${{2:-}}" = "install" ]; then
     exit 0
 fi
 if [ "${{1:-}}" = "tool" ] && [ "${{2:-}}" = "install" ]; then
-    case " $* " in
-        *" headroom-ai[mcp]==0.40.0 "*)
-            [ "$FAIL_STEP" = "headroom-install" ] && exit 78
-            mkdir -p "$tool_bin"
-            cp "$FAKE_FIXTURES/headroom-command.sh" "$tool_bin/headroom"
-            chmod +x "$tool_bin/headroom"
-            exit 0
-            ;;
-    esac
     if [ "$FAIL_STEP" = "gr-install" ]; then
         exit 33
     fi
@@ -526,7 +378,7 @@ if [ "${{1:-}}" = "tool" ] && [ "${{2:-}}" = "install" ]; then
     cp "$FAKE_FIXTURES/gr-command.sh" "$tool_bin/gr-doctor"
     cp "$FAKE_FIXTURES/gr-command.sh" "$tool_bin/gr-update"
     if [ "$FAIL_STEP" != "gr-missing" ]; then
-        cp "$FAKE_FIXTURES/gr-command.sh" "$tool_bin/gr-claude"
+        cp "$FAKE_FIXTURES/gr-command.sh" "$tool_bin/gr-agy"
     fi
     chmod +x "$tool_bin"/ar-*
     exit 0
@@ -545,26 +397,6 @@ exit 35
 """
 
 
-def _posix_rtk_command() -> str:
-    return """#!/bin/sh
-echo "rtk:$*:telemetry=${RTK_TELEMETRY_DISABLED:-}" >> "$CALL_LOG"
-if [ "$*" = "init --global --auto-patch" ]; then
-    claude_config_directory=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
-    [ -d "$claude_config_directory" ] || exit 77
-fi
-case "${1:-}:$FAIL_STEP" in
-    --version:rtk-verify|gain:rtk-verify) exit 72 ;;
-esac
-case "$*:$FAIL_STEP" in
-    "init --global --auto-patch:rtk-init-claude") exit 73 ;;
-esac
-if [ "${1:-}" = "--version" ]; then
-    echo "rtk 0.44.2"
-fi
-exit 0
-"""
-
-
 @dataclass
 class PosixHarness:
     root: Path
@@ -579,19 +411,6 @@ class PosixHarness:
 
     def add_uv(self, version: str) -> None:
         _write_executable(self.bin_dir / "uv", _posix_uv_command(version))
-
-    def add_rtk(self) -> None:
-        _write_executable(self.bin_dir / "rtk", _posix_rtk_command())
-
-    def add_unrelated_rtk(self) -> None:
-        _write_executable(
-            self.bin_dir / "rtk",
-            """#!/bin/sh
-echo "unrelated-rtk:$*" >> "$CALL_LOG"
-[ "${1:-}" = "--version" ] && echo "rtk 1.0.0" && exit 0
-exit 76
-""",
-        )
 
     def use_process_list_fallback(self, process_line: str) -> None:
         fallback_bin = self.root / "fallback-bin"
@@ -752,33 +571,15 @@ if [ "$url" = "https://raw.githubusercontent.com/junaidrajpoot/gravityroute/v${G
     exit 0
 fi
 case "$url:$FAIL_STEP" in
-    *claude.ai*:claude-download|*rtk-ai*:rtk-download|*astral.sh*:uv-download)
+    *astral.sh*:uv-download)
         exit 41
         ;;
 esac
 case "$url" in
-    *claude.ai*) source="$FAKE_FIXTURES/claude-installer.sh" ;;
-    *rtk-ai*)
-        if [ "$FAIL_STEP" = "rtk-install" ]; then
-            printf 'invalid archive\n' > "$output"
-            exit 0
-        fi
-        source="$FAKE_FIXTURES/rtk-x86_64-unknown-linux-musl.tar.gz"
-        ;;
     *astral.sh*) source="$FAKE_FIXTURES/uv-installer.sh" ;;
     *) exit 42 ;;
 esac
 cp "$source" "$output"
-""",
-    )
-    _write_executable(
-        fixtures / "claude-installer.sh",
-        """#!/bin/sh
-echo "claude-install" >> "$CALL_LOG"
-[ "$FAIL_STEP" = "claude-install" ] && exit 21
-mkdir -p "$HOME/.local/bin"
-cp "$FAKE_FIXTURES/claude-command.sh" "$HOME/.local/bin/claude"
-chmod +x "$HOME/.local/bin/claude"
 """,
     )
     _write_executable(
@@ -817,17 +618,7 @@ cp "$FAKE_FIXTURES/uv-command.sh" "$uv_bin/uv"
 chmod +x "$uv_bin/uv"
 """,
     )
-    _write_executable(fixtures / "claude-command.sh", _posix_command("claude"))
-    rtk_command = _posix_rtk_command().encode()
-    with tarfile.open(
-        fixtures / "rtk-x86_64-unknown-linux-musl.tar.gz", "w:gz"
-    ) as archive:
-        metadata = tarfile.TarInfo("rtk")
-        metadata.mode = 0o755
-        metadata.size = len(rtk_command)
-        archive.addfile(metadata, io.BytesIO(rtk_command))
     _write_executable(fixtures / "uv-command.sh", _posix_uv_command(UV_MINIMUM))
-    _write_executable(fixtures / "headroom-command.sh", _posix_command("headroom"))
     _write_executable(
         fixtures / "gr-command.sh",
         """#!/bin/sh
@@ -853,22 +644,6 @@ case "${1:-}" in
 esac
 """,
     )
-    _write_executable(
-        bin_dir / "sha256sum",
-        """#!/bin/sh
-echo "sha256sum:$*" >> "$CALL_LOG"
-case "$1" in
-    */rtk.ts) exec /usr/bin/shasum -a 256 "$1" ;;
-esac
-if [ "$FAIL_STEP" = "rtk-checksum" ]; then
-    checksum="0000000000000000000000000000000000000000000000000000000000000000"
-else
-    checksum="d94cc2a3e57fa534892b5235a726e7eeb7523f205a5f8f48f853bfcae7be7e33"
-fi
-printf '%s  %s\n' "$checksum" "$1"
-""",
-    )
-
     env = os.environ.copy()
     env.update(
         {
@@ -885,7 +660,6 @@ printf '%s  %s\n' "$checksum" "$1"
             "GR_RUNNING_PHASE": "early",
             "FAKE_UNAME": "Linux",
             "USER": "gr-test",
-            "CLAUDE_CONFIG_DIR": "",
             "FAIL_STEP": "",
         }
     )
@@ -901,8 +675,6 @@ printf '%s  %s\n' "$checksum" "$1"
 def test_install_sh_interactive_dry_run_does_not_execute_probes(
     posix_harness: PosixHarness,
 ) -> None:
-    for command in CODING_AGENTS:
-        posix_harness.add_client(command)
 
     result = posix_harness.run_interactive("n\n", "--dry-run")
 
@@ -916,11 +688,9 @@ def test_install_sh_fresh_install_is_verified(posix_harness: PosixHarness) -> No
 
     assert result.returncode == 0, result.stderr
     assert "GravityRoute is installed and verified." in result.stdout
-    assert "Run Claude Code with: gr-claude" in result.stdout
+    assert "press Connect on the Antigravity page" in result.stdout
     calls = posix_harness.calls()
     assert calls.index("uv-install") < calls.index("uv:--version")
-    assert calls.index("uv:--version") < calls.index("claude-install")
-    assert calls.index("claude-install") < calls.index("claude:--version")
     assert any(
         call.startswith(
             "uv:tool install --refresh-package gravityroute "
@@ -934,136 +704,6 @@ def test_install_sh_fresh_install_is_verified(posix_harness: PosixHarness) -> No
         "uv:tool dir --bin",
         "gr-server:--version",
     ]
-
-
-@pytest.mark.parametrize(
-    ("answers", "installs_claude"), [("\nn\n", True), ("n\nn\n", False)]
-)
-def test_install_sh_asks_whether_to_install_missing_claude(
-    posix_harness: PosixHarness, answers: str, installs_claude: bool
-) -> None:
-    result = posix_harness.run_interactive(answers)
-
-    assert result.returncode == 0, result.stdout
-    assert "Install Claude Code for gr-claude? [Y/n]" in result.stdout
-    assert "Enable RTK + Headroom token optimization for Claude Code?" in result.stdout
-    calls = posix_harness.calls()
-    assert ("claude-install" in calls) is installs_claude
-    assert ("Run Claude Code with: gr-claude" in result.stdout) is installs_claude
-    if not installs_claude:
-        assert "Skipping Claude Code" in result.stdout
-    assert "gr-server:--version" in calls
-
-
-@pytest.mark.parametrize("rtk", (False, True, None))
-def test_install_sh_verifies_installed_claude_without_asking(
-    posix_harness: PosixHarness, rtk: bool | None
-) -> None:
-    if rtk is not None:
-        posix_harness.add_rtk()
-    posix_harness.add_client("claude")
-
-    result = posix_harness.run_interactive(
-        "" if rtk else "\n", *(("--rtk-headroom",) if rtk else ())
-    )
-
-    assert result.returncode == 0, result.stdout
-    assert "Claude Code already installed; will verify." in result.stdout
-    assert "Install Claude Code for gr-claude?" not in result.stdout
-    assert ("Enable RTK + Headroom token optimization" in result.stdout) is (
-        rtk is not True
-    )
-    calls = posix_harness.calls()
-    assert "claude:--version" in calls
-    assert "claude-install" not in calls
-    assert ("rtk:init --global --auto-patch:telemetry=1" in calls) is (rtk is True)
-
-
-def test_install_sh_prepares_custom_claude_config_directory_for_rtk(
-    posix_harness: PosixHarness,
-) -> None:
-    posix_harness.add_rtk()
-    custom_config = posix_harness.root / "custom-claude"
-    posix_harness.env["CLAUDE_CONFIG_DIR"] = str(custom_config)
-
-    result = posix_harness.run("--rtk-headroom")
-
-    assert result.returncode == 0, result.stderr
-    assert custom_config.is_dir()
-    assert not (Path(posix_harness.env["HOME"]) / ".claude").exists()
-
-
-@pytest.mark.parametrize(
-    ("system", "machine", "asset"),
-    [
-        ("Linux", "x86_64", "rtk-x86_64-unknown-linux-musl.tar.gz"),
-        ("Linux", "aarch64", "rtk-aarch64-unknown-linux-gnu.tar.gz"),
-        ("Darwin", "x86_64", "rtk-x86_64-apple-darwin.tar.gz"),
-        ("Darwin", "arm64", "rtk-aarch64-apple-darwin.tar.gz"),
-    ],
-)
-def test_install_sh_selects_pinned_rtk_release_for_platform(
-    posix_harness: PosixHarness,
-    system: str,
-    machine: str,
-    asset: str,
-) -> None:
-    posix_harness.env["FAKE_UNAME"] = system
-    posix_harness.env["FAKE_UNAME_MACHINE"] = machine
-
-    result = posix_harness.run("--rtk-headroom", "--dry-run")
-
-    assert result.returncode == 0, result.stderr
-    assert f"rtk-ai/rtk/releases/download/v0.44.2/{asset}" in result.stdout
-    assert "raw.githubusercontent.com/rtk-ai/rtk" not in result.stdout
-
-
-def test_install_sh_rejects_unsupported_rtk_platform(
-    posix_harness: PosixHarness,
-) -> None:
-    posix_harness.env["FAKE_UNAME"] = "FreeBSD"
-    posix_harness.env["FAKE_UNAME_MACHINE"] = "riscv64"
-
-    result = posix_harness.run("--rtk-headroom", "--dry-run")
-
-    assert result.returncode != 0
-    assert "does not provide a release for FreeBSD riscv64" in result.stderr
-
-
-def test_install_sh_rejects_conflicting_rtk_command(
-    posix_harness: PosixHarness,
-) -> None:
-    posix_harness.add_unrelated_rtk()
-
-    result = posix_harness.run("--rtk-headroom")
-
-    assert result.returncode != 0
-    assert "not a compatible Rust Token Killer installation" in result.stderr
-    assert not any("rtk-ai/rtk" in call for call in posix_harness.calls())
-    assert "gr-server:--version" in posix_harness.calls()
-    assert re.search(r"failed.*RTK configuration", result.stdout, re.IGNORECASE)
-
-
-@pytest.mark.parametrize(
-    "failure",
-    [
-        "rtk-download",
-        "rtk-checksum",
-        "rtk-install",
-        "rtk-verify",
-        "rtk-init-claude",
-    ],
-)
-def test_install_sh_stops_when_rtk_setup_fails(
-    posix_harness: PosixHarness,
-    failure: str,
-) -> None:
-    result = posix_harness.run("--rtk-headroom", fail_step=failure)
-
-    assert result.returncode != 0
-    assert "GravityRoute is installed and verified." in result.stdout
-    assert "gr-server:--version" in posix_harness.calls()
-    assert re.search(r"failed.*RTK configuration", result.stdout, re.IGNORECASE)
 
 
 def test_install_sh_delegates_macos_bundle_to_installed_helper(
@@ -1184,7 +824,6 @@ def test_install_sh_replaces_obsolete_uv(
     posix_harness: PosixHarness,
     uv_version: str,
 ) -> None:
-    posix_harness.add_client("claude")
     posix_harness.add_uv(uv_version)
 
     result = posix_harness.run()
@@ -1284,7 +923,6 @@ def test_install_sh_replaces_prerelease_uv(
     posix_harness: PosixHarness,
     version: str,
 ) -> None:
-    posix_harness.add_client("claude")
     posix_harness.add_uv(version)
 
     result = posix_harness.run()
@@ -1297,9 +935,6 @@ def test_install_sh_replaces_prerelease_uv(
 @pytest.mark.parametrize(
     "failure",
     [
-        "claude-download",
-        "claude-install",
-        "claude-verify",
         "uv-download",
         "uv-install",
         "uv-verify",
@@ -1323,9 +958,6 @@ def test_install_sh_stops_without_success_on_each_failure(
         assert "uv:tool dir --bin" not in calls[failure_index + 1 :]
 
     forbidden = {
-        "claude-download": "claude-install",
-        "claude-install": "claude:--version",
-        "claude-verify": "uv:tool install",
         "uv-download": "uv-install",
         "uv-install": "uv:--version",
         "uv-verify": "uv:tool install",
@@ -1347,23 +979,9 @@ def test_install_sh_dry_run_never_executes_commands(
     assert "GravityRoute is installed and verified." not in result.stdout
 
 
-def test_install_sh_rejects_broken_existing_client_without_replacing_it(
-    posix_harness: PosixHarness,
-) -> None:
-    posix_harness.add_client("claude")
-
-    result = posix_harness.run(fail_step="claude-verify")
-
-    assert result.returncode != 0
-    calls = posix_harness.calls()
-    _assert_uv_ready_without_gr_install(calls)
-    assert not any("claude.ai" in call for call in calls)
-
-
 def test_install_sh_rejects_unparseable_existing_uv(
     posix_harness: PosixHarness,
 ) -> None:
-    posix_harness.add_client("claude")
     posix_harness.add_uv("not-a-version")
 
     result = posix_harness.run()
@@ -1398,7 +1016,6 @@ def test_install_sh_rejects_running_gr_before_mutation(
 def test_install_sh_rechecks_for_gr_process_before_tool_replacement(
     posix_harness: PosixHarness,
 ) -> None:
-    posix_harness.add_client("claude")
     posix_harness.add_uv(UV_MINIMUM)
     posix_harness.env["GR_RUNNING_COMMAND"] = "gr-server"
     posix_harness.env["GR_RUNNING_PHASE"] = "late"
@@ -1454,7 +1071,10 @@ def test_install_ps1_gui_icon_export_completes_before_returning(
     desktop_command = powershell_harness.root / "icon-exporter.exe"
     shutil.copy2(Path(sys.executable).with_name("gr-desktop.exe"), desktop_command)
     destination = (
-        powershell_harness.root / "profile with spaces" / ".gravityroute" / "app-icon.ico"
+        powershell_harness.root
+        / "profile with spaces"
+        / ".gravityroute"
+        / "app-icon.ico"
     )
     powershell_harness.env.update(
         GR_TEST_DESKTOP_COMMAND=str(desktop_command),
@@ -1530,8 +1150,6 @@ def _batch_client(name: str, *, version_output: str | None = None) -> str:
         version_output = f"{name} 1.0.0"
     return f"""@echo off
 echo {name}:%*>>"%CALL_LOG%"
-if "{name}"=="headroom" if "%FAIL_STEP%"=="headroom-check" exit /b 79
-if "{name}"=="headroom" if "%FAIL_STEP%"=="headroom-configure" if "%4"=="claude" exit /b 80
 if "%FAIL_STEP%"=="{name}-verify" exit /b 51
 if "%1"=="--version" echo {version_output}
 exit /b 0
@@ -1554,39 +1172,19 @@ if "%FAIL_STEP%"=="uv-verify" exit /b 52
 echo uv {version}
 exit /b 0
 :install
-if "%5"=="headroom-ai[mcp]==0.40.0" goto install_headroom
-if "%5"=="headroom-ai[mcp]" goto install_headroom
 if "%FAIL_STEP%"=="gr-install" exit /b 53
 if not exist "%UV_BIN_DIR%" mkdir "%UV_BIN_DIR%"
 copy /y "%FAKE_FIXTURES%\gr-command.cmd" "%UV_BIN_DIR%\gr-server.cmd" >nul
 copy /y "%FAKE_FIXTURES%\gr-command.cmd" "%UV_BIN_DIR%\gr-desktop.cmd" >nul
 copy /y "%FAKE_FIXTURES%\gr-command.cmd" "%UV_BIN_DIR%\gr-doctor.cmd" >nul
 copy /y "%FAKE_FIXTURES%\gr-command.cmd" "%UV_BIN_DIR%\gr-update.cmd" >nul
-if not "%FAIL_STEP%"=="gr-missing" copy /y "%FAKE_FIXTURES%\gr-command.cmd" "%UV_BIN_DIR%\gr-claude.cmd" >nul
-exit /b 0
-:install_headroom
-if "%FAIL_STEP%"=="headroom-install" exit /b 78
-if not exist "%UV_BIN_DIR%" mkdir "%UV_BIN_DIR%"
-copy /y "%FAKE_FIXTURES%\headroom-command.cmd" "%UV_BIN_DIR%\headroom.cmd" >nul
+if not "%FAIL_STEP%"=="gr-missing" copy /y "%FAKE_FIXTURES%\gr-command.cmd" "%UV_BIN_DIR%\gr-agy.cmd" >nul
 exit /b 0
 :update_shell
 if "%FAIL_STEP%"=="path-update" exit /b 54
 exit /b 0
 :tool_bin
 echo %UV_BIN_DIR%
-exit /b 0
-"""
-
-
-def _batch_rtk() -> str:
-    return r"""@echo off
->>"%CALL_LOG%" echo rtk:%*:telemetry=%RTK_TELEMETRY_DISABLED%
-if "%*"=="init --global --auto-patch" if defined CLAUDE_CONFIG_DIR if not exist "%CLAUDE_CONFIG_DIR%" exit /b 77
-if "%*"=="init --global --auto-patch" if not defined CLAUDE_CONFIG_DIR if not exist "%USERPROFILE%\.claude" exit /b 77
-if "%FAIL_STEP%"=="rtk-verify" if "%1"=="--version" exit /b 72
-if "%FAIL_STEP%"=="rtk-verify" if "%1"=="gain" exit /b 72
-if "%FAIL_STEP%"=="rtk-init-claude" if "%*"=="init --global --auto-patch" exit /b 73
-if "%1"=="--version" echo rtk 0.44.2
 exit /b 0
 """
 
@@ -1605,29 +1203,8 @@ class PowerShellHarness:
     def add_client(self, name: str) -> None:
         _write_executable(self.bin_dir / f"{name}.cmd", _batch_client(name))
 
-    def add_installed_clients(self, *, except_for: tuple[str, ...] = ()) -> None:
-        for name in CODING_AGENTS:
-            if name not in except_for:
-                self.add_client(name)
-
     def add_uv(self, version: str) -> None:
         _write_executable(self.bin_dir / "uv.cmd", _batch_uv(version))
-
-    def add_rtk(self) -> None:
-        _write_executable(self.bin_dir / "rtk.cmd", _batch_rtk())
-
-    def add_unrelated_rtk(self) -> None:
-        _write_executable(
-            self.bin_dir / "rtk.cmd",
-            r"""@echo off
-echo unrelated-rtk:%*>>"%CALL_LOG%"
-if "%1"=="--version" (
-    echo rtk 1.0.0
-    exit /b 0
-)
-exit /b 76
-""",
-        )
 
     def run(self, *args: str, fail_step: str = "") -> subprocess.CompletedProcess[str]:
         env = self.env | {"FAIL_STEP": fail_step}
@@ -1709,14 +1286,7 @@ def powershell_harness(
         (_repo_root() / "pyproject.toml").read_text(encoding="utf-8"), encoding="utf-8"
     )
 
-    (fixtures / "claude-command.cmd").write_text(
-        _batch_client("claude"), encoding="utf-8"
-    )
-    (fixtures / "rtk-command.cmd").write_text(_batch_rtk(), encoding="utf-8")
     (fixtures / "uv-command.cmd").write_text(_batch_uv(UV_MINIMUM), encoding="utf-8")
-    (fixtures / "headroom-command.cmd").write_text(
-        _batch_client("headroom"), encoding="utf-8"
-    )
     (fixtures / "gr-command.cmd").write_text(
         """@echo off
 for %%I in ("%~f0") do set "GR_NAME=%%~nI"
@@ -1729,15 +1299,6 @@ if "%GR_NAME%"=="gr-desktop" if "%1"=="--export-icon" (
 )
 if "%GR_NAME%"=="gr-server" if "%1"=="--version" echo gravityroute 3.5.18
 exit /b 0
-""",
-        encoding="utf-8",
-    )
-    (fixtures / "claude-installer.ps1").write_text(
-        r"""if ($env:FAIL_STEP -eq "claude-install") { exit 61 }
-$bin = Join-Path $env:USERPROFILE ".local\bin"
-New-Item -ItemType Directory -Force -Path $bin | Out-Null
-Copy-Item (Join-Path $env:FAKE_FIXTURES "claude-command.cmd") (Join-Path $bin "claude.cmd") -Force
-Add-Content -LiteralPath $env:CALL_LOG -Value "claude-install"
 """,
         encoding="utf-8",
     )
@@ -1784,7 +1345,6 @@ Add-Content -LiteralPath $env:CALL_LOG -Value "uv-install"
     param([Parameter(Position = 0)] [string] $Uri)
     Add-Content -LiteralPath $env:CALL_LOG -Value "download:$Uri"
     $installers = [ordered] @{
-        "claude.ai" = "claude"
         "astral.sh" = "uv"
     }
     foreach ($installer in $installers.GetEnumerator()) {
@@ -1803,9 +1363,6 @@ Add-Content -LiteralPath $env:CALL_LOG -Value "uv-install"
 """,
         encoding="utf-8",
     )
-    rtk_archive = fixtures / "rtk-x86_64-pc-windows-msvc.zip"
-    with zipfile.ZipFile(rtk_archive, "w") as archive:
-        archive.writestr("rtk.exe", b"fake RTK executable")
     wrapper = tmp_path / "run-installer.ps1"
     wrapper.write_text(
         """Set-StrictMode -Version Latest
@@ -1818,16 +1375,7 @@ function Invoke-RestMethod {
         if ($env:FAIL_STEP -eq "toolchain-download") { throw "simulated metadata failure" }
         return [IO.File]::ReadAllText((Join-Path $env:FAKE_FIXTURES "pyproject.toml"))
     }
-    if ($env:FAIL_STEP -eq "rtk-download" -and $Uri.Contains("rtk-ai/rtk")) {
-        throw "simulated download failure"
-    }
-    if ($Uri.EndsWith("rtk-x86_64-pc-windows-msvc.zip")) {
-        $source = Join-Path $env:FAKE_FIXTURES "rtk-x86_64-pc-windows-msvc.zip"
-    }
-    else {
-        throw "unexpected installer URL: $Uri"
-    }
-    Copy-Item -LiteralPath $source -Destination $OutFile -Force
+    throw "unexpected installer URL: $Uri"
 }
 function Get-Process {
     [CmdletBinding()]
@@ -1925,7 +1473,6 @@ $installer = [scriptblock]::Create($installerSource)
             "LOCALAPPDATA": str(local_app_data),
             "APPDATA": str(app_data),
             "CALL_LOG": str(log),
-            "CLAUDE_CONFIG_DIR": "",
             "FAKE_FIXTURES": str(fixtures),
             "GR_INSTALL_VERSION": RELEASE_VERSION,
             "_GR_INSTALLER_RELEASE": RELEASE_VERSION,
@@ -2008,20 +1555,20 @@ def test_install_ps1_vendor_installers_load_windows_powershell_modules_under_pws
     powershell_harness.env["PSMODULEPATH"] = os.pathsep.join(
         [str(Path(pshome) / "Modules"), powershell_harness.env["PSMODULEPATH"]]
     )
-    (powershell_harness.fixtures / "claude-installer.ps1").write_text(
+    (powershell_harness.fixtures / "uv-installer.ps1").write_text(
         "$ErrorActionPreference = 'Stop'\n"
         "$null = Get-ExecutionPolicy\n"
         "$null = Get-FileHash -LiteralPath $env:CALL_LOG -Algorithm SHA256\n"
-        "Add-Content -LiteralPath $env:CALL_LOG -Value 'claude-install:modules'\n",
+        "Add-Content -LiteralPath $env:CALL_LOG -Value 'uv-install:modules'\n",
         encoding="utf-8",
     )
 
     result = powershell_harness.run_functions(
-        "Invoke-DownloadedPowerShellInstaller -Url $ClaudeInstallUrl -Name 'Claude Code'"
+        "Invoke-DownloadedPowerShellInstaller -Url $UvInstallUrl -Name 'uv'"
     )
 
     assert result.returncode == 0, result.stderr
-    assert "claude-install:modules" in powershell_harness.calls()
+    assert "uv-install:modules" in powershell_harness.calls()
 
 
 def test_install_ps1_verifies_new_gr_after_custom_tool_discovery(
@@ -2044,8 +1591,6 @@ def test_install_ps1_verifies_new_gr_after_custom_tool_discovery(
 def test_install_ps1_interactive_dry_run_does_not_execute_probes(
     powershell_harness: PowerShellHarness,
 ) -> None:
-    for command in CODING_AGENTS:
-        powershell_harness.add_client(command)
 
     result = powershell_harness.run_interactive(["n"], "-DryRun")
 
@@ -2061,11 +1606,9 @@ def test_install_ps1_fresh_install_is_verified(
 
     assert result.returncode == 0, result.stderr
     assert "GravityRoute is installed and verified." in result.stdout
-    assert "Run Claude Code with: gr-claude" in result.stdout
+    assert "press Connect on the Antigravity page" in result.stdout
     calls = powershell_harness.calls()
     assert calls.index("uv-install") < calls.index("uv:--version")
-    assert calls.index("uv:--version") < calls.index("claude-install")
-    assert calls.index("claude-install") < calls.index("claude:--version")
     assert any(
         call.startswith(
             "uv:tool install --refresh-package gravityroute "
@@ -2105,138 +1648,9 @@ def test_install_ps1_fresh_install_is_verified(
     ).is_file()
 
 
-@pytest.mark.parametrize(
-    ("answers", "installs_claude"), [(["", "n"], True), (["n", "n"], False)]
-)
-def test_install_ps1_asks_whether_to_install_missing_claude(
-    powershell_harness: PowerShellHarness, answers: list[str], installs_claude: bool
-) -> None:
-    result = powershell_harness.run_interactive(answers)
-
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert "Install Claude Code for gr-claude? [Y/n]" in result.stdout
-    assert "Enable RTK + Headroom token optimization for Claude Code?" in result.stdout
-    calls = powershell_harness.calls()
-    assert ("claude-install" in calls) is installs_claude
-    assert ("Run Claude Code with: gr-claude" in result.stdout) is installs_claude
-    if not installs_claude:
-        assert "Skipping Claude Code" in result.stdout
-    assert "gr-server:--version" in calls
-
-
-@pytest.mark.parametrize("rtk", (False, True, None))
-def test_install_ps1_verifies_installed_claude_without_asking(
-    powershell_harness: PowerShellHarness, rtk: bool | None
-) -> None:
-    if rtk is not None:
-        powershell_harness.add_rtk()
-    powershell_harness.add_client("claude")
-    powershell_harness.add_uv(UV_MINIMUM)
-
-    result = powershell_harness.run_interactive(
-        [] if rtk else ["n"], *(("-RtkHeadroom",) if rtk else ())
-    )
-
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert "Claude Code already installed; will verify." in result.stdout
-    assert "Install Claude Code for gr-claude?" not in result.stdout
-    calls = powershell_harness.calls()
-    assert "claude:--version" in calls
-    assert "claude-install" not in calls
-    assert ("rtk:init --global --auto-patch:telemetry=1" in calls) is (rtk is True)
-
-
-def test_install_ps1_prepares_custom_claude_config_directory_for_rtk(
-    powershell_harness: PowerShellHarness,
-) -> None:
-    powershell_harness.add_uv(UV_MINIMUM)
-    powershell_harness.add_rtk()
-    custom_config = powershell_harness.root / "custom-claude"
-    powershell_harness.env["CLAUDE_CONFIG_DIR"] = str(custom_config)
-
-    result = powershell_harness.run_functions(
-        "Add-KnownBinDirectories\nEnsure-Uv\nEnsure-RtkClaudeConfigDirectory",
-        "-RtkHeadroom",
-    )
-
-    assert result.returncode == 0, result.stderr
-    assert custom_config.is_dir()
-    assert not (Path(powershell_harness.env["USERPROFILE"]) / ".claude").exists()
-
-
-def test_install_ps1_rejects_conflicting_rtk_command(
-    powershell_harness: PowerShellHarness,
-) -> None:
-    powershell_harness.add_uv(UV_MINIMUM)
-    powershell_harness.add_unrelated_rtk()
-
-    result = powershell_harness.run_functions(
-        "Add-KnownBinDirectories\nEnsure-Uv\nEnsure-Rtk", "-RtkHeadroom"
-    )
-
-    assert result.returncode != 0
-    assert "not a compatible Rust Token Killer installation" in result.stderr
-    assert not any("rtk-ai/rtk" in call for call in powershell_harness.calls())
-    _assert_uv_ready_without_gr_install(powershell_harness.calls())
-
-
-def test_install_ps1_rtk_dry_run_prints_install_and_agent_setup(
-    powershell_harness: PowerShellHarness,
-) -> None:
-    result = powershell_harness.run("-RtkHeadroom", "-DryRun")
-
-    assert result.returncode == 0, result.stderr
-    assert powershell_harness.calls() == []
-    assert "releases/download/v0.44.2/rtk-x86_64-pc-windows-msvc.zip" in result.stdout
-    assert "RTK_TELEMETRY_DISABLED=1 rtk init --global --auto-patch" in result.stdout
-    assert "--codex" not in result.stdout
-
-
-@pytest.mark.parametrize("valid_checksum", [True, False])
-def test_install_ps1_installs_only_checksum_verified_rtk_archive(
-    powershell_harness: PowerShellHarness,
-    valid_checksum: bool,
-) -> None:
-    tmp_path = powershell_harness.root
-    asset_name = "rtk-x86_64-pc-windows-msvc.zip"
-    archive_path = tmp_path / asset_name
-    with zipfile.ZipFile(archive_path, "w") as archive:
-        archive.writestr("rtk.exe", b"verified RTK executable")
-    checksum = hashlib.sha256(archive_path.read_bytes()).hexdigest()
-    if not valid_checksum:
-        checksum = "0" * 64
-
-    script = f"""Set-StrictMode -Version Latest
-$ErrorActionPreference = "Stop"
-$DryRun = $false
-$RtkReleaseBaseUrl = "https://example.test/releases/download/v0.44.2"
-$RtkWindowsAssetName = "{asset_name}"
-$RtkWindowsAssetSha256 = "{checksum}"
-function Invoke-RestMethod {{
-    [CmdletBinding()]
-    param([string] $Uri, [string] $OutFile, [int] $TimeoutSec, [int] $MaximumRedirection)
-    Copy-Item -LiteralPath $env:RTK_TEST_ARCHIVE -Destination $OutFile
-}}
-Install-Rtk
-"""
-    home = Path(powershell_harness.env["USERPROFILE"])
-    powershell_harness.env["RTK_TEST_ARCHIVE"] = str(archive_path)
-    result = powershell_harness.run_functions(script)
-
-    installed = home / ".local" / "bin" / "rtk.exe"
-    if valid_checksum:
-        assert result.returncode == 0, result.stderr
-        assert installed.read_bytes() == b"verified RTK executable"
-    else:
-        assert result.returncode != 0
-        assert "checksum verification failed" in result.stderr
-        assert not installed.exists()
-
-
 def test_install_ps1_stops_if_windows_icon_export_fails(
     powershell_harness: PowerShellHarness,
 ) -> None:
-    powershell_harness.add_installed_clients()
     powershell_harness.add_uv(UV_MINIMUM)
     result = powershell_harness.run(fail_step="desktop-icon-export")
 
@@ -2266,7 +1680,7 @@ def test_install_ps1_preserves_unowned_desktop_shortcut(
     original_shortcut = desktop_shortcut.read_bytes()
 
     result = powershell_harness.run_functions(
-        "Add-KnownBinDirectories\nEnsure-Uv\nInstall-FreeClaudeCode\nConfigure-AndConfirmFreeClaudeCode\nShow-InstallerNextSteps"
+        "Add-KnownBinDirectories\nEnsure-Uv\nInstall-GravityRoute\nConfigure-AndConfirmGravityRoute\nShow-InstallerNextSteps"
     )
 
     assert result.returncode == 0, result.stderr
@@ -2281,7 +1695,6 @@ def test_install_ps1_preserves_valid_existing_tools(
     powershell_harness: PowerShellHarness,
     uv_version: str,
 ) -> None:
-    powershell_harness.add_client("claude")
     powershell_harness.add_uv(uv_version)
 
     result = powershell_harness.run()
@@ -2302,7 +1715,6 @@ def test_install_ps1_replaces_obsolete_uv(
     powershell_harness: PowerShellHarness,
     uv_version: str,
 ) -> None:
-    powershell_harness.add_client("claude")
     powershell_harness.add_uv(uv_version)
 
     result = powershell_harness.run_functions("Add-KnownBinDirectories\nEnsure-Uv")
@@ -2404,7 +1816,6 @@ def test_install_ps1_replaces_prerelease_uv(
     powershell_harness: PowerShellHarness,
     version: str,
 ) -> None:
-    powershell_harness.add_client("claude")
     powershell_harness.add_uv(version)
 
     result = powershell_harness.run_functions("Add-KnownBinDirectories\nEnsure-Uv")
@@ -2417,9 +1828,6 @@ def test_install_ps1_replaces_prerelease_uv(
 @pytest.mark.parametrize(
     "failure",
     [
-        "claude-download",
-        "claude-install",
-        "claude-verify",
         "uv-download",
         "uv-install",
         "uv-verify",
@@ -2434,12 +1842,10 @@ def test_install_ps1_stops_without_success_on_each_failure(
     failure: str,
 ) -> None:
     if failure in {"gr-install", "path-update", "gr-missing", "gr-verify"}:
-        powershell_harness.add_installed_clients()
         powershell_harness.add_uv(UV_MINIMUM)
     # Full workflows cover each phase's abort; component cases cover its details.
     if failure in {
         "uv-install",
-        "claude-verify",
         "gr-install",
         "path-update",
         "gr-missing",
@@ -2449,7 +1855,6 @@ def test_install_ps1_stops_without_success_on_each_failure(
     else:
         component = {
             "uv": "Ensure-Uv",
-            "claude": "Ensure-ClaudeCode",
         }[failure.split("-", 1)[0]]
         setup = "Add-KnownBinDirectories\n"
         if component != "Ensure-Uv":
@@ -2466,9 +1871,6 @@ def test_install_ps1_stops_without_success_on_each_failure(
         assert "uv:tool dir --bin" not in calls[failure_index + 1 :]
 
     forbidden = {
-        "claude-download": "claude-install",
-        "claude-install": "claude:--version",
-        "claude-verify": "uv:tool install",
         "uv-download": "uv-install",
         "uv-install": "uv:--version",
         "uv-verify": "uv:tool install",
@@ -2490,27 +1892,9 @@ def test_install_ps1_dry_run_never_executes_commands(
     assert "GravityRoute is installed and verified." not in result.stdout
 
 
-def test_install_ps1_rejects_broken_existing_client_without_replacing_it(
-    powershell_harness: PowerShellHarness,
-) -> None:
-    powershell_harness.add_uv(UV_MINIMUM)
-    powershell_harness.add_client("claude")
-
-    result = powershell_harness.run_functions(
-        "Add-KnownBinDirectories\nEnsure-Uv\nEnsure-ClaudeCode",
-        fail_step="claude-verify",
-    )
-
-    assert result.returncode != 0
-    calls = powershell_harness.calls()
-    _assert_uv_ready_without_gr_install(calls)
-    assert not any("claude.ai" in call for call in calls)
-
-
 def test_install_ps1_rejects_unparseable_existing_uv(
     powershell_harness: PowerShellHarness,
 ) -> None:
-    powershell_harness.add_client("claude")
     powershell_harness.add_uv("not-a-version")
 
     result = powershell_harness.run_functions("Add-KnownBinDirectories\nEnsure-Uv")
@@ -2544,7 +1928,6 @@ def test_install_ps1_rejects_running_gr_before_mutation(
 def test_install_ps1_rechecks_for_gr_process_before_tool_replacement(
     powershell_harness: PowerShellHarness,
 ) -> None:
-    powershell_harness.add_client("claude")
     powershell_harness.add_uv(UV_MINIMUM)
     powershell_harness.env["GR_RUNNING_COMMAND"] = "gr-server"
     powershell_harness.env["GR_RUNNING_PHASE"] = "late"
@@ -2575,7 +1958,6 @@ def test_installers_use_native_clients_and_single_python_selection() -> None:
     for text in (shell, powershell):
         for command_name in GR_COMMANDS:
             assert command_name in text
-        assert "@anthropic-ai/claude-code" not in text
         assert "git+" not in text
         assert "git --version" not in text
         assert (
@@ -2588,8 +1970,8 @@ def test_installers_use_native_clients_and_single_python_selection() -> None:
 
     # macOS pre-installs the GIL build with `uv python install`; Windows never does.
     assert "python install" not in powershell
-    assert "https://claude.ai/install.sh" in shell
-    assert "https://claude.ai/install.ps1" in powershell
+    assert "claude" not in shell.lower()
+    assert "claude" not in powershell.lower()
     for removed in ("codex", "opencode", "hermes", "muse", "aider", "voice", "torch"):
         assert f"install_{removed}" not in shell.lower()
         assert f"install{removed}" not in powershell.lower()
@@ -2607,14 +1989,14 @@ def test_install_ps1_uses_x64_python_for_windows_arm_compatibility() -> None:
 def test_install_ps1_rejects_invalid_download_before_execution(
     powershell_harness: PowerShellHarness,
 ) -> None:
-    (powershell_harness.fixtures / "claude-installer.ps1").write_text(
+    (powershell_harness.fixtures / "uv-installer.ps1").write_text(
         "<style>div#box {", encoding="utf-8"
     )
     result = powershell_harness.run_functions(
-        "Invoke-DownloadedPowerShellInstaller -Url $ClaudeInstallUrl -Name 'Claude Code'"
+        "Invoke-DownloadedPowerShellInstaller -Url $UvInstallUrl -Name 'uv'"
     )
     assert result.returncode != 0
-    assert "claude-install" not in powershell_harness.calls()
+    assert "uv-install" not in powershell_harness.calls()
 
 
 def test_install_ps1_runs_vendor_installer_from_memory_without_policy_bypass(
@@ -2622,22 +2004,22 @@ def test_install_ps1_runs_vendor_installer_from_memory_without_policy_bypass(
 ) -> None:
     temp = powershell_harness.root / "temp"
     temp.mkdir()
-    (powershell_harness.fixtures / "claude-installer.ps1").write_text(
+    (powershell_harness.fixtures / "uv-installer.ps1").write_text(
         "# vendor-script-marker\n"
         "$onDisk = @(Get-ChildItem -LiteralPath $env:TEMP -Recurse -File |\n"
         "    Select-String -SimpleMatch 'vendor-script-marker' -List).Count\n"
-        'Add-Content -LiteralPath $env:CALL_LOG -Value "claude-install:${onDisk}"\n'
+        'Add-Content -LiteralPath $env:CALL_LOG -Value "uv-install:${onDisk}"\n'
         'Add-Content -LiteralPath $env:CALL_LOG -Value "launched:$([Environment]::CommandLine)"\n',
         encoding="utf-8",
     )
     result = powershell_harness.run_functions(
         "$env:TEMP = $env:TMP = '" + str(temp).replace("'", "''") + "'\n"
-        "Invoke-DownloadedPowerShellInstaller -Url $ClaudeInstallUrl -Name 'Claude Code'"
+        "Invoke-DownloadedPowerShellInstaller -Url $UvInstallUrl -Name 'uv'"
     )
 
     assert result.returncode == 0, result.stderr
     calls = powershell_harness.calls()
-    assert "claude-install:0" in calls
+    assert "uv-install:0" in calls
     launched = next(call for call in calls if call.startswith("launched:"))
     assert "ExecutionPolicy" not in launched
 
@@ -2657,11 +2039,9 @@ def test_install_ps1_vendor_download_fake_fails_closed(
 def test_install_ps1_rejects_empty_vendor_download(
     powershell_harness: PowerShellHarness,
 ) -> None:
-    (powershell_harness.fixtures / "claude-installer.ps1").write_text(
-        "", encoding="utf-8"
-    )
+    (powershell_harness.fixtures / "uv-installer.ps1").write_text("", encoding="utf-8")
     result = powershell_harness.run_functions(
-        "Invoke-DownloadedPowerShellInstaller -Url $ClaudeInstallUrl -Name 'Claude Code'"
+        "Invoke-DownloadedPowerShellInstaller -Url $UvInstallUrl -Name 'uv'"
     )
 
     assert result.returncode != 0
@@ -2708,26 +2088,17 @@ def _assert_installer_recovers_after_verification_failure(
     harness: PosixHarness | PowerShellHarness,
 ) -> None:
     windows = isinstance(harness, PowerShellHarness)
-    for command in CODING_AGENTS:
-        harness.add_client(command)
     harness.add_uv(UV_MINIMUM)
-    harness.add_rtk()
     home = Path(harness.env["USERPROFILE" if windows else "HOME"])
-    options = ("-RtkHeadroom",) if windows else ("--rtk-headroom",)
 
-    failed = harness.run(*options, fail_step="gr-verify")
+    failed = harness.run(fail_step="gr-verify")
 
     assert failed.returncode != 0
-    assert not any(call.startswith("rtk:init") for call in harness.calls())
     assert not (home / "Desktop" / "GravityRoute.lnk").exists()
     assert "GravityRoute is installed and verified." not in failed.stdout
     assert re.search(r"completed.*GravityRoute package", failed.stdout, re.IGNORECASE)
     assert re.search(r"failed.*GravityRoute verification", failed.stdout, re.IGNORECASE)
-    assert re.search(r"not attempted.*RTK", failed.stdout, re.IGNORECASE)
-    retry = next(
-        line for line in failed.stdout.splitlines() if line.startswith("Retry:")
-    )
-    assert all(option in retry for option in options)
+    assert "Retry:" in failed.stdout
     logs = list((home / ".gravityroute" / "logs").glob("install-*.log"))
     assert len(logs) == 1
     first_log = logs[0].read_text(encoding="utf-8-sig")
@@ -2735,18 +2106,12 @@ def _assert_installer_recovers_after_verification_failure(
     assert re.search(r"failed.*GravityRoute verification", first_log, re.IGNORECASE)
     calls_before_retry = len(harness.calls())
 
-    recovered = harness.run(*options)
+    recovered = harness.run()
 
     assert recovered.returncode == 0, recovered.stderr
     assert "GravityRoute is installed and verified." in recovered.stdout
     retry_calls = harness.calls()[calls_before_retry:]
-    assert "claude-install" not in retry_calls
-    verification = retry_calls.index("gr-server:--version")
-    assert all(
-        index > verification
-        for index, call in enumerate(retry_calls)
-        if call.startswith("rtk:init")
-    )
+    assert "gr-server:--version" in retry_calls
     assert len(list((home / ".gravityroute" / "logs").glob("install-*.log"))) == 2
     assert logs[0].read_text(encoding="utf-8-sig") == first_log
 
@@ -2766,7 +2131,6 @@ def test_install_ps1_reports_and_recovers_after_verification_failure(
 def test_install_ps1_explains_child_policy_failure_without_doctor(
     powershell_harness: PowerShellHarness,
 ) -> None:
-    powershell_harness.add_installed_clients()
     powershell_harness.add_uv(UV_MINIMUM)
     fixture = powershell_harness.fixtures / "gr-command.cmd"
     fixture.write_text(
@@ -2798,7 +2162,6 @@ def test_install_ps1_explains_child_policy_failure_without_doctor(
 def test_install_ps1_log_failure_preserves_installation_failure(
     powershell_harness: PowerShellHarness,
 ) -> None:
-    powershell_harness.add_installed_clients()
     powershell_harness.add_uv(UV_MINIMUM)
     home = Path(powershell_harness.env["USERPROFILE"])
     (home / ".gravityroute").mkdir()
@@ -2837,8 +2200,6 @@ def test_install_ps1_identifies_native_policy_launch_errors(
 def test_install_sh_log_failure_preserves_installation_failure(
     posix_harness: PosixHarness,
 ) -> None:
-    for command in CODING_AGENTS:
-        posix_harness.add_client(command)
     posix_harness.add_uv(UV_MINIMUM)
     home = Path(posix_harness.env["HOME"])
     (home / ".gravityroute").mkdir()
@@ -2847,18 +2208,19 @@ def test_install_sh_log_failure_preserves_installation_failure(
     assert result.returncode != 0
     assert "33" in result.stdout + result.stderr
     assert re.search(r"failed.*GravityRoute package", result.stdout, re.IGNORECASE)
-    assert (home / ".gravityroute/logs").read_text(encoding="utf-8") == "not a directory"
+    assert (home / ".gravityroute/logs").read_text(
+        encoding="utf-8"
+    ) == "not a directory"
 
 
-def test_install_ps1_retry_command_preserves_literal_options_and_path(
+def test_install_ps1_retry_command_preserves_literal_path(
     powershell_harness: PowerShellHarness,
 ) -> None:
     script = powershell_harness.root / "install ' & café.ps1"
     output = powershell_harness.root / "retry-options.json"
     script.write_text(
-        "param([switch] $RtkHeadroom)\n"
         "[IO.File]::WriteAllText($env:TEST_RETRY_OUTPUT, "
-        "(ConvertTo-Json @($RtkHeadroom.IsPresent, $PSCommandPath)), [Text.Encoding]::UTF8)\n",
+        "(ConvertTo-Json $PSCommandPath), [Text.Encoding]::UTF8)\n",
         encoding="utf-8-sig",
     )
     powershell_harness.env.update(
@@ -2867,13 +2229,12 @@ def test_install_ps1_retry_command_preserves_literal_options_and_path(
     result = powershell_harness.run_functions(
         "$script:InstallerPath = $env:TEST_RETRY_PATH\n"
         "& ([scriptblock]::Create((Get-InstallerRetryCommand)))",
-        "-RtkHeadroom",
     )
     assert result.returncode == 0, result.stderr
-    assert json.loads(output.read_text(encoding="utf-8-sig")) == [True, str(script)]
+    assert json.loads(output.read_text(encoding="utf-8-sig")) == str(script)
 
 
-def test_install_sh_retry_command_preserves_literal_options_and_path(
+def test_install_sh_retry_command_preserves_literal_path(
     posix_harness: PosixHarness,
 ) -> None:
     script = posix_harness.root / "install ' & café.sh"
@@ -2886,13 +2247,12 @@ def test_install_sh_retry_command_preserves_literal_options_and_path(
         TEST_RETRY_OUTPUT=str(output),
     )
     result = posix_harness.run_functions(
-        "installer_path=$TEST_RETRY_PATH\nenable_rtk_headroom=1\n"
+        "installer_path=$TEST_RETRY_PATH\n"
         'retry=$(print_installer_retry)\neval "${retry#Retry: }"'
     )
     assert result.returncode == 0, result.stderr
     assert output.read_text(encoding="utf-8").splitlines() == [
         str(script),
-        "--rtk-headroom",
     ]
 
 
@@ -2905,7 +2265,9 @@ def test_install_ps1_preview_creates_no_log_or_probe(
     result = powershell_harness.run(option)
     assert result.returncode == 0, result.stderr
     assert powershell_harness.calls() == []
-    assert not (Path(powershell_harness.env["USERPROFILE"]) / ".gravityroute/logs").exists()
+    assert not (
+        Path(powershell_harness.env["USERPROFILE"]) / ".gravityroute/logs"
+    ).exists()
     if option == "-DryRun":
         assert "releases/download/v<selected-release>/gravityroute-" in result.stdout
 
@@ -2927,8 +2289,6 @@ def test_install_sh_preview_creates_no_log_or_probe(
 def test_install_sh_piped_failure_retries_downloaded_installer(
     posix_harness: PosixHarness,
 ) -> None:
-    for command in CODING_AGENTS:
-        posix_harness.add_client(command)
     posix_harness.add_uv(UV_MINIMUM)
     result = posix_harness.run_interactive("n\n", fail_step="gr-install")
     assert result.returncode != 0
@@ -2946,7 +2306,6 @@ def _assert_installer_shows_selected_plan_and_next_steps(
     harness: PosixHarness | PowerShellHarness,
 ) -> None:
     windows = isinstance(harness, PowerShellHarness)
-    harness.add_client("claude")
     harness.add_uv(UV_MINIMUM)
     answers = ["n"]
     result = (
@@ -2957,16 +2316,15 @@ def _assert_installer_shows_selected_plan_and_next_steps(
     assert result.returncode == 0, result.stdout + result.stderr
     assert "Installation plan:" in result.stdout
     plan = result.stdout.split("Installation plan:", 1)[1].split("Press Ctrl+C", 1)[0]
-    assert "Claude Code" in plan
-    assert "Codex" not in plan
-    assert "RTK" not in plan
+    assert "Install or update GravityRoute." in plan
+    assert "Claude" not in plan
     stages = [
         match.groups() for match in re.finditer(r"\[(\d+)/(\d+)\]", result.stdout)
     ]
     assert stages
     assert [int(number) for number, _ in stages] == list(range(1, len(stages) + 1))
     assert {int(total) for _, total in stages} == {len(stages)}
-    assert re.findall(r"Run .* with: (ar-\S+)", result.stdout) == ["gr-claude"]
+    assert "press Connect on the Antigravity page" in result.stdout
     assert "wrapper is ready after" not in result.stdout
     assert "Skipped:" not in result.stdout
 
@@ -2983,41 +2341,9 @@ def test_install_sh_shows_selected_plan_and_next_steps(
     _assert_installer_shows_selected_plan_and_next_steps(posix_harness)
 
 
-def _assert_installer_keeps_launch_instructions_after_rtk_failure(
-    harness: PosixHarness | PowerShellHarness,
-) -> None:
-    windows = isinstance(harness, PowerShellHarness)
-    for command in CODING_AGENTS:
-        harness.add_client(command)
-    harness.add_uv(UV_MINIMUM)
-    harness.add_rtk()
-    result = harness.run(
-        "-RtkHeadroom" if windows else "--rtk-headroom", fail_step="rtk-init-claude"
-    )
-    assert result.returncode != 0
-    assert "GravityRoute is installed and verified." in result.stdout
-    assert "Run Claude Code with: gr-claude" in result.stdout
-    assert "Failed: RTK configuration" in result.stdout
-    assert "Retry:" in result.stdout
-
-
-def test_install_ps1_keeps_launch_instructions_after_rtk_failure(
-    powershell_harness: PowerShellHarness,
-) -> None:
-    _assert_installer_keeps_launch_instructions_after_rtk_failure(powershell_harness)
-
-
-def test_install_sh_keeps_launch_instructions_after_rtk_failure(
-    posix_harness: PosixHarness,
-) -> None:
-    _assert_installer_keeps_launch_instructions_after_rtk_failure(posix_harness)
-
-
 def test_install_sh_keeps_package_output_attached_to_terminal(
     posix_harness: PosixHarness,
 ) -> None:
-    for command in CODING_AGENTS:
-        posix_harness.add_client(command)
     posix_harness.add_uv(UV_MINIMUM)
     uv = posix_harness.bin_dir / "uv"
     source = uv.read_text(encoding="utf-8")

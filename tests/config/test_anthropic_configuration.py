@@ -3,7 +3,6 @@
 from gravityroute.config.admin.manifest import FIELD_BY_KEY
 from gravityroute.config.loader import ManagedConfigStore, settings_from_env
 from gravityroute.config.provider_catalog import PROVIDER_CATALOG
-from gravityroute.harnesses.claude import build_claude_proxy_env
 from gravityroute.providers.runtime.config import (
     build_provider_config,
     has_provider_configuration,
@@ -34,20 +33,3 @@ def test_save_remove_workspace_optional_and_local_token_independent() -> None:
     values.pop("ANTHROPIC_API_KEY")
     store.commit(values)
     assert not has_provider_configuration(descriptor, store.read({}).settings)
-
-
-def test_claude_launch_does_not_inherit_anthropic_account_credentials() -> None:
-    env = build_claude_proxy_env(
-        proxy_root_url="http://localhost:8082",
-        auth_token="proxy-token",
-        base_env={
-            "ANTHROPIC_API_KEY": "upstream-key",
-            "ANTHROPIC_WORKSPACE_ID": "wrkspc_test",
-            "ANTHROPIC_AUTH_TOKEN": "stale-token",
-            "PATH": "retained",
-        },
-    )
-    assert "ANTHROPIC_API_KEY" not in env
-    assert "ANTHROPIC_WORKSPACE_ID" not in env
-    assert env["ANTHROPIC_AUTH_TOKEN"] == "proxy-token"
-    assert env["PATH"] == "retained"

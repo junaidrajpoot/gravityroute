@@ -55,7 +55,9 @@ def test_fallback_into_gemini_and_followup(
         http_client=httpx2.AsyncClient(transport=httpx2.MockTransport(chat_reply)),
         max_retries=0,
     )
-    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI", return_value=sdk):
+    with patch(
+        "gravityroute.providers.openai_chat.client.AsyncOpenAI", return_value=sdk
+    ):
         chat = OpenRouterProvider(
             make_provider_config(api_key="test", base_url="https://chat.invalid/v1"),
             admission=immediate_admission(max_attempts=1),

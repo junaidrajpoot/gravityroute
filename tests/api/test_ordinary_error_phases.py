@@ -70,7 +70,9 @@ def test_conversion_error_returns_http_400_without_generation(mode: str) -> None
         ]
         path = "/v1/messages"
     sdk = MagicMock()
-    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI", return_value=sdk):
+    with patch(
+        "gravityroute.providers.openai_chat.client.AsyncOpenAI", return_value=sdk
+    ):
         provider = OpenRouterProvider(
             make_provider_config(
                 api_key="test", base_url="https://provider.invalid/v1"

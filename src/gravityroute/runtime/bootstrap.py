@@ -24,6 +24,7 @@ if TYPE_CHECKING:
 from .application import ApplicationRuntime, RestartCallback
 from .asgi import RuntimeASGIApp
 from .configuration import ConfigurationService
+from .integration_service import AntigravityCatalogPublisher
 from .provider_manager import ProviderRuntimeManager
 from .web_tools.client import HTTPWebToolsClient
 
@@ -57,6 +58,7 @@ def build_asgi_app(
     provider_manager = ProviderRuntimeManager(
         settings,
         runtime_factory=runtime_factory,
+        model_catalog_publisher=AntigravityCatalogPublisher(),
         connected_provider_ids=lambda: (
             *openai_auth.connected_provider_ids(),
             *copilot_auth.connected_provider_ids(),

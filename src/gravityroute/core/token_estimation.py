@@ -25,7 +25,9 @@ def _load_encoder() -> _TokenEncoder | None:
         from tiktoken import Encoding
         from tiktoken.load import load_tiktoken_bpe
 
-        asset = resources.files("gravityroute.core").joinpath("data/cl100k_base.tiktoken")
+        asset = resources.files("gravityroute.core").joinpath(
+            "data/cl100k_base.tiktoken"
+        )
         with resources.as_file(asset) as path:
             ranks = load_tiktoken_bpe(
                 str(path),

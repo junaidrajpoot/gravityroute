@@ -2,12 +2,10 @@
 
 import json
 import os
-import subprocess
 import uuid
 from collections.abc import Generator, Iterable
 from contextlib import contextmanager
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
 import httpx
@@ -16,9 +14,7 @@ import pytest
 from gravityroute.config.provider_catalog import SUPPORTED_PROVIDER_IDS
 from gravityroute.core.anthropic.sse import SSEEvent, parse_sse_lines
 from gravityroute.core.json_types import JsonObject, JsonValue, load_json_value
-from gravityroute.harnesses.claude import build_claude_proxy_env
-from smoke.lib.child_process import run_captured_text
-from smoke.lib.config import ProviderModel, SmokeConfig, auth_headers
+from smoke.lib.config import ProviderModel, SmokeConfig
 from smoke.lib.http import conversation_headers
 from smoke.lib.server import RunningServer, start_server
 from smoke.lib.skips import fail_missing_env, skip_if_upstream_unavailable_events
@@ -190,115 +186,6 @@ class ProviderMatrixDriver:
         if not models:
             pytest.skip("missing_env: no configured provider model")
         return models[0]
-
-
-class ClientProtocolDriver:
-    """Build recorded/representative client protocol requests."""
-
-    @staticmethod
-    def vscode_headers() -> dict[str, str]:
-        headers = auth_headers()
-        headers.update(
-            {
-                "anthropic-beta": "messages-2023-12-15",
-                "user-agent": "Claude-Code-VSCode product smoke",
-            }
-        )
-        return headers
-
-    @staticmethod
-    def jetbrains_headers() -> dict[str, str]:
-        headers = auth_headers()
-        headers["user-agent"] = "JetBrains-ACP product smoke"
-        return headers
-
-    @staticmethod
-    def adaptive_thinking_payload() -> dict[str, Any]:
-        return {
-            "model": "claude-opus-4-7",
-            "max_tokens": 256,
-            "messages": [
-                {"role": "user", "content": "hello"},
-                {
-                    "role": "assistant",
-                    "content": [
-                        {"type": "thinking", "thinking": "unsigned thought"},
-                        {"type": "redacted_thinking", "data": "opaque"},
-                        {"type": "text", "text": "Hello."},
-                    ],
-                },
-                {"role": "user", "content": "Reply with exactly GR_SMOKE_CLIENT"},
-            ],
-            "thinking": {"type": "adaptive", "budget_tokens": 1024},
-        }
-
-    @staticmethod
-    def tool_result_payload() -> dict[str, Any]:
-        return {
-            "model": "claude-sonnet-4-5-20250929",
-            "max_tokens": 256,
-            "messages": [
-                {"role": "user", "content": "Use echo_smoke once."},
-                {
-                    "role": "assistant",
-                    "content": [
-                        {
-                            "type": "tool_use",
-                            "id": "toolu_client_smoke",
-                            "name": "echo_smoke",
-                            "input": {"value": "GR_SMOKE_CLIENT"},
-                        }
-                    ],
-                },
-                {
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "tool_result",
-                            "tool_use_id": "toolu_client_smoke",
-                            "content": "GR_SMOKE_CLIENT",
-                        }
-                    ],
-                },
-            ],
-            "tools": [echo_tool_schema()],
-            "thinking": {"type": "adaptive"},
-        }
-
-    @staticmethod
-    def run_claude_prompt(
-        *,
-        claude_bin: str,
-        server: RunningServer,
-        config: SmokeConfig,
-        cwd: Path,
-        prompt: str,
-        model: str | None = None,
-    ) -> subprocess.CompletedProcess[str]:
-        env = build_claude_proxy_env(
-            proxy_root_url=server.base_url,
-            auth_token=config.settings.proxy_auth_token,
-            base_env=os.environ,
-        )
-        command = [
-            claude_bin,
-            "--bare",
-            "--no-session-persistence",
-            "--tools",
-            "",
-            "--system-prompt",
-            "Reply with exactly the requested smoke token and no other text.",
-        ]
-        if model is not None:
-            command.extend(["--model", model])
-        command.extend(["-p", prompt])
-        return run_captured_text(
-            command,
-            cwd=cwd,
-            env=env,
-            timeout=config.timeout_s,
-            check=False,
-        )
 
 
 def echo_tool_schema() -> dict[str, Any]:

@@ -7,7 +7,7 @@ _DIRECT_OPENER = build_opener(ProxyHandler({}))
 
 
 def open_local_request(request: Request, *, timeout: float) -> HTTPResponse:
-    """Open an GravityRoute-local request without consulting machine proxy settings."""
+    """Open a GravityRoute-local request without consulting machine proxy settings."""
 
     response: HTTPResponse = _DIRECT_OPENER.open(request, timeout=timeout)
     return response

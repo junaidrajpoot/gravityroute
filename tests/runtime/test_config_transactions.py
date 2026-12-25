@@ -8,7 +8,8 @@ import pytest
 
 from gravityroute.application.errors import ApplicationUnavailableError
 from gravityroute.config.loader import ManagedConfigSnapshot, ManagedConfigStore
-from gravityroute.harnesses import claude_integration
+from gravityroute.core.json_types import JsonObject
+from gravityroute.harnesses import antigravity_integration
 from gravityroute.runtime.application import ApplicationRuntime
 from gravityroute.runtime.configuration import ConfigurationService
 from gravityroute.runtime.provider_manager import ProviderRuntimeManager
@@ -31,29 +32,25 @@ async def test_integration_write_finishes_before_configuration_publication(
     runtime = ApplicationRuntime(manager, configuration=configuration)
     entered, release = threading.Event(), threading.Event()
     apply_started = asyncio.Event()
-    configure = claude_integration.configure
+    connect = antigravity_integration.connect
 
     def held(
-        path: Path,
-        proxy_root_url: str,
-        auth_token: str,
-        connected: bool | None = None,
-        context_window: int = 1_000_000,
-    ):
+        path: Path, record_path: Path, url: str, token: str, models: JsonObject
+    ) -> JsonObject:
         entered.set()
         assert release.wait(5)
-        return configure(path, proxy_root_url, auth_token, connected, context_window)
+        return connect(path, record_path, url, token, models)
 
     async def apply_config():
         apply_started.set()
         return await runtime.apply_admin_config({})
 
-    monkeypatch.setattr(claude_integration, "configure", held)
+    monkeypatch.setattr(antigravity_integration, "connect", held)
     monkeypatch.setattr(
         "gravityroute.runtime.application.check_credentials",
         AsyncMock(return_value=()),
     )
-    writer = asyncio.create_task(runtime.integrations.connect_claude_vscode())
+    writer = asyncio.create_task(runtime.integrations.connect_antigravity())
     apply = None
     try:
         assert await asyncio.to_thread(entered.wait, 5)
@@ -102,9 +99,9 @@ async def test_credential_validation_does_not_block_integrations(
     apply = asyncio.create_task(runtime.apply_admin_config({}))
     try:
         await asyncio.wait_for(entered.wait(), 1)
-        assert (
-            await asyncio.wait_for(runtime.integrations.connect_claude_vscode(), 1)
-        )["connected"]
+        assert (await asyncio.wait_for(runtime.integrations.connect_antigravity(), 1))[
+            "connected"
+        ]
         assert not apply.done()
         configuration.commit.assert_not_awaited()
     finally:

@@ -11,17 +11,13 @@ from urllib.parse import urlsplit
 import httpx
 
 from gravityroute.config.loader import ManagedConfigStore
-from gravityroute.config.paths import claude_desktop_disconnect_path
+from gravityroute.config.paths import antigravity_connection_path
 from gravityroute.config.provider_catalog import PROVIDER_CATALOG, ProviderAuthKind
 from gravityroute.config.server_urls import local_proxy_root_url
 from gravityroute.config.settings import Settings
 from gravityroute.core.json_types import JsonObject, JsonValue
 from gravityroute.core.version import package_version
-from gravityroute.harnesses import (
-    claude_desktop_integration,
-    claude_integration,
-    jetbrains_acp_integration,
-)
+from gravityroute.harnesses import antigravity_integration
 from gravityroute.providers.github_copilot.auth import CopilotAuthManager
 from gravityroute.providers.openai_codex.auth import saved_connection_state
 from gravityroute.providers.runtime.config import has_provider_configuration
@@ -72,8 +68,8 @@ ROUTING_FIELDS = (
     "model_fallback_cooldown_seconds",
     "model_stall_timeout_seconds",
     "model_thinking_timeout_seconds",
-    "claude_context_window",
-    "claude_settings_context",
+    "antigravity_context_window",
+    "antigravity_all_models",
 )
 REASONING_FIELDS = (
     "reasoning_policy",
@@ -93,7 +89,7 @@ WEB_FIELDS = (
     "web_fetch_allow_private_networks",
 )
 EXCLUDED_FIELDS = {"proxy_auth_token"}
-HARNESS_NAMES = ("claude",)
+HARNESS_NAMES = ("agy",)
 _VERSION = re.compile(
     r"(?<![\w./\\])v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)(?![\w./\\+-])"
 )
@@ -170,22 +166,10 @@ def settings_report(settings: Settings, accounts: dict[str, str]) -> dict[str, A
     }
 
 
-def integration_report(settings: Settings) -> dict[str, JsonObject]:
-    url, token = local_proxy_root_url(settings), settings.proxy_auth_token
+def integration_report() -> dict[str, JsonObject]:
     readers = {
-        "claude-vscode": lambda: claude_integration.configure(
-            claude_integration.settings_path(),
-            url,
-            token,
-        ),
-        "claude-desktop": lambda: claude_desktop_integration.configure(
-            claude_desktop_integration.config_root(),
-            url,
-            token,
-            disconnect_path=claude_desktop_disconnect_path(),
-        ),
-        "jetbrains-acp": lambda: jetbrains_acp_integration.configure(
-            jetbrains_acp_integration.config_path(), url, token
+        "antigravity": lambda: antigravity_integration.status(
+            antigravity_integration.config_path(), antigravity_connection_path()
         ),
     }
     result: dict[str, JsonObject] = {}
@@ -193,8 +177,6 @@ def integration_report(settings: Settings) -> dict[str, JsonObject]:
         try:
             status = read()
             result[name] = {"status": "available", "connected": status["connected"]}
-            if "disconnect_pending" in status:
-                result[name]["disconnect_pending"] = status["disconnect_pending"]
         except OSError, ValueError:
             result[name] = {"status": "unavailable", "connected": None}
     return result
@@ -339,7 +321,7 @@ def collect_report() -> dict[str, Any]:
         )
         report.update(settings_report(settings, accounts))
         report["model_discovery"] = model_discovery_report(settings)
-        integrations = integration_report(settings)
+        integrations = integration_report()
         report["integrations"] = integrations
         for name, state in accounts.items():
             if state not in {"connected", "disconnected"}:

@@ -559,7 +559,9 @@ async def test_messages_handler_normalizes_safety_classifier_policy(
     assert provider.requests[0].stop_sequences is None
     assert provider.requests[0].stop_sequences is None
     assert request.stop_sequences == [classifier_stop_sequence]
-    assert _trace_events(trace_mock, "gravityroute.api.route.safety_classifier_policy") == [
+    assert _trace_events(
+        trace_mock, "gravityroute.api.route.safety_classifier_policy"
+    ) == [
         {
             "stage": "routing",
             "event": "gravityroute.api.route.safety_classifier_policy",
@@ -648,7 +650,9 @@ async def test_messages_handler_tolerates_required_thinking_for_classifier() -> 
     assert provider.stream_kwargs[0]["reasoning"] == ReasoningPolicy.prefer_off()
     assert provider.requests[0].stop_sequences is None
     assert request.stop_sequences == ["</block>"]
-    assert _trace_events(trace_mock, "gravityroute.api.route.safety_classifier_policy") == [
+    assert _trace_events(
+        trace_mock, "gravityroute.api.route.safety_classifier_policy"
+    ) == [
         {
             "stage": "routing",
             "event": "gravityroute.api.route.safety_classifier_policy",
@@ -690,7 +694,9 @@ async def test_messages_handler_prefers_no_thinking_without_classifier_stop_hint
 
     assert provider.stream_kwargs[0]["reasoning"] == ReasoningPolicy.prefer_off()
     assert provider.requests[0].stop_sequences is None
-    assert _trace_events(trace_mock, "gravityroute.api.route.safety_classifier_policy") == [
+    assert _trace_events(
+        trace_mock, "gravityroute.api.route.safety_classifier_policy"
+    ) == [
         {
             "stage": "routing",
             "event": "gravityroute.api.route.safety_classifier_policy",

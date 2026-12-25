@@ -6,7 +6,7 @@ GR_HOME_DIRNAME=".gravityroute"
 GR_MACOS_BUNDLE_ID="io.github.junaidrajpoot.gravityroute"
 GR_MACOS_OWNER_FILE=".gravityroute-owner"
 # Include retired entry points so older installations are fully stopped and removed.
-GR_COMMANDS="gr-desktop gr-server gr-claude gr-doctor gr-update gravityroute"
+GR_COMMANDS="gr-desktop gr-server gr-agy gr-doctor gr-update gravityroute"
 
 dry_run=0
 keep_integrations=0
@@ -17,7 +17,7 @@ show_usage() {
 Usage: uninstall.sh [options]
 
 Removes the GravityRoute uv tool and deletes ~/.gravityroute/ after removal is verified.
-Does not remove uv, Claude Code, RTK, Headroom, the uv-managed Python runtime, or shared PATH entries.
+Does not remove uv, Antigravity, the uv-managed Python runtime, or shared PATH entries.
 
 Options:
   --dry-run                Print commands without running them.
@@ -343,5 +343,5 @@ if [ "$dry_run" -eq 1 ]; then
     printf '\nDry run complete. No changes were made.\n'
 else
     printf '\nGravityRoute has been removed and verified.\n'
-    printf 'uv, Claude Code, RTK, Headroom, the uv-managed Python runtime, and shared PATH entries were left installed.\n'
+    printf 'uv, Antigravity, the uv-managed Python runtime, and shared PATH entries were left installed.\n'
 fi

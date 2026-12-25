@@ -148,7 +148,7 @@ def encode_gemini_replay(record: ReplayRecord) -> str:
 
 
 def decode_gemini_replay(signature: str) -> ReplayRecord | None:
-    """Recognize an GravityRoute record while leaving ordinary native signatures alone."""
+    """Recognize a GravityRoute record while leaving ordinary native signatures alone."""
     try:
         raw = base64.b64decode(
             signature + "=" * (-len(signature) % 4), altchars=b"-_", validate=True

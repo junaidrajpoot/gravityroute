@@ -21,7 +21,7 @@ async def test_close_cancels_integration_refresh_before_acquiring_config_lock() 
     try:
         async with runtime._config_lock, runtime._config_publication.write():
             await runtime.start()
-            refresh = runtime.integrations._claude_update.task
+            refresh = runtime.integrations._antigravity_update.task
             assert refresh is not None and not refresh.done()
             close = asyncio.create_task(runtime.close())
             results = await asyncio.wait_for(
@@ -45,6 +45,6 @@ async def test_draining_runtime_rejects_new_feature_work() -> None:
     try:
         runtime.begin_shutdown()
         with pytest.raises(ApplicationUnavailableError):
-            await runtime.integrations.refresh_claude_vscode()
+            await runtime.integrations.refresh_antigravity()
     finally:
         assert await runtime.close()

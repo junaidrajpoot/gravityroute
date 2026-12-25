@@ -1,357 +1,40 @@
-import genericpath
+"""Uninstalling gives Antigravity its own settings back first."""
+
 import json
-import os
-from pathlib import Path
 
 import pytest
 
-from gravityroute.core.json_types import load_json_value
-from gravityroute.harnesses import (
-    claude_desktop_integration,
-    claude_integration,
-)
+from gravityroute.config.paths import antigravity_connection_path
+from gravityroute.harnesses import antigravity_integration as antigravity
 from gravityroute.harnesses.integration_cleanup import (
     IntegrationCleanupError,
-    IntegrationPaths,
     disconnect_integrations,
 )
-from tests.wire_payload import array_payload, decode_object, object_payload
-
-URL = "http://127.0.0.1:8082"
-TOKEN = "cleanup-test-token"
 
 
-def paths_at(root: Path) -> IntegrationPaths:
-    return IntegrationPaths(
-        root / "ar/.env",
-        root / "vscode/settings.json",
-        root / "jetbrains/acp.json",
-        root / "desktop",
-        root / "ar/desktop-disconnect.json",
-    )
+def test_cleanup_restores_the_config_and_can_repeat() -> None:
+    path = antigravity.config_path()
+    path.parent.mkdir(parents=True)
+    path.write_text('{"plugins": {}}')
+    antigravity.connect(path, antigravity_connection_path(), "http://x", "t", {})
+    disconnect_integrations()
+    disconnect_integrations()
+    assert json.loads(path.read_text()) == {"plugins": {}}
 
 
-@pytest.fixture
-def paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    paths = paths_at(tmp_path)
-    paths.env.parent.mkdir()
-    paths.env.write_text(f"PORT=8082\nANTHROPIC_AUTH_TOKEN={TOKEN}\nMODEL=invalid\n")
-    for key in ("HOST", "PORT", "ANTHROPIC_AUTH_TOKEN"):
-        monkeypatch.delenv(key, raising=False)
-    monkeypatch.setattr(claude_desktop_integration, "check_unmanaged", lambda: None)
-    return paths
+def test_cleanup_without_a_connection_touches_nothing() -> None:
+    path = antigravity.config_path()
+    path.parent.mkdir(parents=True)
+    path.write_text("not json")
+    disconnect_integrations()
+    assert path.read_text() == "not json"
 
 
-def test_cleanup_disconnects_native_connections_and_preserves_unrelated_settings(
-    paths: IntegrationPaths,
-) -> None:
-    paths.claude_vscode.parent.mkdir()
-    paths.claude_vscode.write_text('{"editor.fontSize": 17}')
-    claude_integration.configure(paths.claude_vscode, URL, TOKEN, True)
-    paths.jetbrains.parent.mkdir()
-    paths.jetbrains.write_text(
-        json.dumps(
-            {
-                "agent_servers": {
-                    "Claude Code (GravityRoute)": {"env": {"GR_JETBRAINS_ACP": "1"}},
-                    "Other": {"command": "keep"},
-                }
-            }
-        )
-    )
-    claude_desktop_integration.configure(
-        paths.desktop, URL, TOKEN, True, disconnect_path=paths.desktop_disconnect
-    )
-    mode = paths.desktop / "claude_desktop_config.json"
-    mode.write_text(json.dumps({"deploymentMode": "3p", "keep": True}))
-
-    disconnect_integrations(paths)
-
-    assert json.loads(paths.claude_vscode.read_text()) == {"editor.fontSize": 17}
-    assert json.loads(paths.jetbrains.read_text()) == {
-        "agent_servers": {"Other": {"command": "keep"}}
-    }
-    assert json.loads(mode.read_text()) == {"deploymentMode": "1p", "keep": True}
-    assert not (
-        paths.desktop / f"configLibrary/{claude_desktop_integration.GR_ID}.json"
-    ).exists()
-    assert not paths.desktop_disconnect.exists()
-    assert paths.env.exists()
-    tracked = [
-        paths.claude_vscode,
-        paths.jetbrains,
-        mode,
-    ]
-    before = {path: (path.read_bytes(), path.stat().st_mtime_ns) for path in tracked}
-    disconnect_integrations(paths)
-    assert before == {
-        path: (path.read_bytes(), path.stat().st_mtime_ns) for path in tracked
-    }
-
-
-def test_missing_native_configurations_create_no_files(tmp_path: Path) -> None:
-    disconnect_integrations(paths_at(tmp_path))
-    assert list(tmp_path.iterdir()) == []
-
-
-@pytest.mark.parametrize("change", ["token", "url"])
-def test_manually_changed_vscode_connection_is_preserved(
-    paths: IntegrationPaths, change: str
-) -> None:
-    claude_integration.configure(paths.claude_vscode, URL, TOKEN, True)
-    before = paths.claude_vscode.read_text().replace(
-        TOKEN if change == "token" else URL,
-        "another-token" if change == "token" else "https://other.example",
-    )
-    paths.claude_vscode.write_text(before)
-    with pytest.raises(IntegrationCleanupError, match="Claude Code in VS Code"):
-        disconnect_integrations(paths)
-    assert paths.claude_vscode.read_text() == before
-    assert paths.env.exists()
-
-
-@pytest.mark.parametrize(
-    ("key", "value", "connected_url"),
-    [
-        ("PORT", "9000", "http://127.0.0.1:9000"),
-        ("HOST", "192.0.2.20", "http://192.0.2.20:8082"),
-    ],
-)
-@pytest.mark.parametrize("keep_override", [False, True])
-def test_cleanup_of_connection_from_process_override(
-    paths: IntegrationPaths,
-    monkeypatch: pytest.MonkeyPatch,
-    key: str,
-    value: str,
-    connected_url: str,
-    keep_override: bool,
-) -> None:
-    monkeypatch.setenv(key, value)
-    claude_integration.configure(paths.claude_vscode, connected_url, TOKEN, True)
-    before = paths.claude_vscode.read_bytes()
-    env_before = paths.env.read_bytes()
-    if keep_override:
-        disconnect_integrations(paths)
-        assert json.loads(paths.claude_vscode.read_text()) == {}
-    else:
-        monkeypatch.delenv(key)
-        with pytest.raises(IntegrationCleanupError, match="Claude Code in VS Code"):
-            disconnect_integrations(paths)
-        assert paths.claude_vscode.read_bytes() == before
-    assert paths.env.read_bytes() == env_before
-
-
-@pytest.mark.parametrize(
-    ("key", "value"),
-    [
-        ("claudeCode.disableLoginPrompt", False),
-        ("claudeCode.disableLoginPrompt", None),
-        ("CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY", "0"),
-        ("CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY", None),
-    ],
-)
-def test_unmarked_vscode_settings_are_preserved_without_blocking(
-    paths: IntegrationPaths, key: str, value: bool | str | None
-) -> None:
-    claude_integration.configure(
-        paths.claude_vscode, "https://other.example", "unrelated-token", True
-    )
-    document = decode_object(paths.claude_vscode.read_text())
-    if key == "claudeCode.disableLoginPrompt":
-        if value is None:
-            document.pop(key)
-        else:
-            document[key] = value
-    else:
-        entries = document["claudeCode.environmentVariables"]
-        if value is None:
-            document["claudeCode.environmentVariables"] = [
-                entry
-                for entry in array_payload(entries)
-                if object_payload(entry)["name"] != key
-            ]
-        else:
-            object_payload(
-                next(
-                    entry
-                    for entry in array_payload(entries)
-                    if object_payload(entry)["name"] == key
-                )
-            )["value"] = value
-    paths.claude_vscode.write_text(json.dumps(document))
-    before = paths.claude_vscode.read_bytes()
-    disconnect_integrations(paths)
-    assert paths.claude_vscode.read_bytes() == before
-
-
-@pytest.mark.parametrize("change", ["login", "discovery", "both"])
-@pytest.mark.parametrize("remove", [False, True])
-@pytest.mark.parametrize("mismatch", [None, "url", "token"])
-def test_vscode_cleanup_uses_gateway_identity_without_optional_flags(
-    paths: IntegrationPaths, change: str, remove: bool, mismatch: str | None
-) -> None:
-    claude_integration.configure(paths.claude_vscode, URL, TOKEN, True)
-    document = decode_object(paths.claude_vscode.read_text())
-    document["editor.fontSize"] = 17
-    if change in {"login", "both"}:
-        if remove:
-            document.pop("claudeCode.disableLoginPrompt")
-        else:
-            document["claudeCode.disableLoginPrompt"] = False
-    entries = document["claudeCode.environmentVariables"]
-    if change in {"discovery", "both"}:
-        discovery = next(
-            entry
-            for entry in array_payload(entries)
-            if object_payload(entry)["name"]
-            == "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY"
-        )
-        if remove:
-            array_payload(entries).remove(discovery)
-        else:
-            object_payload(discovery)["value"] = "0"
-    if mismatch is not None:
-        name, value = (
-            ("ANTHROPIC_BASE_URL", "https://other.example")
-            if mismatch == "url"
-            else ("ANTHROPIC_AUTH_TOKEN", "changed-token")
-        )
-        object_payload(
-            next(
-                entry
-                for entry in array_payload(entries)
-                if object_payload(entry)["name"] == name
-            )
-        )["value"] = value
-    paths.claude_vscode.write_text(json.dumps(document))
-    before = paths.claude_vscode.read_bytes()
-
-    if mismatch is None:
-        disconnect_integrations(paths)
-        assert load_json_value(paths.claude_vscode.read_text()) == {
-            "editor.fontSize": 17
-        }
-    else:
-        with pytest.raises(IntegrationCleanupError, match="Claude Code in VS Code"):
-            disconnect_integrations(paths)
-        assert paths.claude_vscode.read_bytes() == before
-
-
-@pytest.mark.parametrize(
-    ("field", "message"),
-    [
-        ("env", "connection settings"),
-        ("desktop", "Claude Desktop"),
-        ("desktop_disconnect", "Claude Desktop"),
-    ],
-)
-@pytest.mark.parametrize("failure", [PermissionError, OSError])
-def test_cleanup_fails_when_path_access_cannot_be_confirmed(
-    paths: IntegrationPaths,
-    monkeypatch: pytest.MonkeyPatch,
-    field: str,
-    message: str,
-    failure: type[Exception],
-) -> None:
-    blocked: Path = getattr(paths, field)
-    if field == "desktop":
-        claude_desktop_integration.configure(
-            paths.desktop, URL, TOKEN, True, disconnect_path=paths.desktop_disconnect
-        )
-    elif field == "desktop_disconnect":
-        blocked.write_text(
-            json.dumps(
-                {"root": str(paths.desktop.resolve()), "return_to_sign_in": True}
-            )
-        )
-    before = {
-        path: path.read_bytes()
-        for path in paths.env.parent.parent.rglob("*")
-        if path.is_file()
-    }
-    original_stat = os.stat
-
-    def inaccessible(
-        path: str | bytes | os.PathLike[str] | os.PathLike[bytes] | int,
-        *,
-        dir_fd: int | None = None,
-        follow_symlinks: bool = True,
-    ):
-        if isinstance(path, (str, Path)) and Path(path) == blocked:
-            raise failure("private-filesystem-detail")
-        return original_stat(path, dir_fd=dir_fd, follow_symlinks=follow_symlinks)
-
-    with monkeypatch.context() as patch:
-        patch.setattr(os, "stat", inaccessible)
-        # Exercise POSIX existence semantics on Windows too, where exists uses
-        # a separate native fast path instead of os.stat.
-        patch.setattr(os.path, "exists", genericpath.exists)
-        with pytest.raises(IntegrationCleanupError, match=message) as error:
-            disconnect_integrations(paths)
-        assert "private-filesystem-detail" not in str(error.value)
-    assert {path: path.read_bytes() for path in before} == before
-
-
-@pytest.mark.parametrize(
-    "connected_url",
-    ["http://localhost:8082/", "http://[::1]:8082", "http://127.0.0.1:8082/"],
-)
-def test_equivalent_loopback_connection_is_disconnected(
-    paths: IntegrationPaths, connected_url: str
-) -> None:
-    claude_integration.configure(paths.claude_vscode, connected_url, TOKEN, True)
-    disconnect_integrations(paths)
-    assert json.loads(paths.claude_vscode.read_text()) == {}
-
-
-def test_missing_identity_does_not_claim_gateway_settings(
-    paths: IntegrationPaths,
-) -> None:
-    claude_integration.configure(paths.claude_vscode, URL, TOKEN, True)
-    paths.env.unlink()
-    before = paths.claude_vscode.read_bytes()
-    with pytest.raises(IntegrationCleanupError, match="Claude Code in VS Code"):
-        disconnect_integrations(paths)
-    assert paths.claude_vscode.read_bytes() == before
-
-
-@pytest.mark.parametrize("content", ["PORT=invalid", "ANTHROPIC_AUTH_TOKEN="])
-def test_invalid_connection_settings_abort_without_modifying_apps(
-    paths: IntegrationPaths, content: str
-) -> None:
-    claude_integration.configure(paths.claude_vscode, URL, TOKEN, True)
-    paths.env.write_text(content)
-    before = paths.claude_vscode.read_bytes()
-    with pytest.raises(IntegrationCleanupError, match="connection settings"):
-        disconnect_integrations(paths)
-    assert paths.claude_vscode.read_bytes() == before
-    assert paths.env.read_text() == content
-
-
-def test_invalid_settings_error_does_not_disclose_source_text(
-    paths: IntegrationPaths,
-) -> None:
-    paths.claude_vscode.parent.mkdir()
-    paths.claude_vscode.write_text('{"secret": "cleanup-secret", invalid}')
+def test_cleanup_failure_keeps_the_record() -> None:
+    path, record = antigravity.config_path(), antigravity_connection_path()
+    antigravity.connect(path, record, "http://x", "secret-token", {})
+    path.write_text("not json")
     with pytest.raises(IntegrationCleanupError) as error:
-        disconnect_integrations(paths)
-    assert "cleanup-secret" not in str(error.value)
-    assert paths.env.exists()
-
-
-@pytest.mark.parametrize(
-    "error", [claude_desktop_integration.ManagedDesktopError, PermissionError]
-)
-def test_desktop_policy_or_access_failure_preserves_recovery_data(
-    paths: IntegrationPaths, monkeypatch: pytest.MonkeyPatch, error: type[Exception]
-) -> None:
-    paths.desktop.mkdir()
-
-    def fail():
-        raise error("private-policy-data")
-
-    monkeypatch.setattr(claude_desktop_integration, "check_unmanaged", fail)
-    with pytest.raises(IntegrationCleanupError, match="Claude Desktop") as result:
-        disconnect_integrations(paths)
-    assert "private-policy-data" not in str(result.value)
-    assert paths.env.exists()
+        disconnect_integrations()
+    assert "secret-token" not in str(error.value)
+    assert record.exists()

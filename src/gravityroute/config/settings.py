@@ -345,17 +345,17 @@ class Settings(BaseModel):
         validation_alias="MODEL_THINKING_TIMEOUT_SECONDS",
     )
 
-    # Context window Claude Code plans for (auto-compact threshold).
-    # Keep the window in ~/.claude/settings.json so Claude Desktop's Code tab,
-    # which GravityRoute does not launch, uses it too.
-    claude_settings_context: bool = Field(
-        default=True, validation_alias="CLAUDE_SETTINGS_CONTEXT"
-    )
-    claude_context_window: int = Field(
+    # Largest context window Antigravity may use; a model that reports a
+    # smaller one keeps its own limit.
+    antigravity_context_window: int = Field(
         default=1_000_000,
         ge=100_000,
         le=1_000_000,
-        validation_alias="CLAUDE_CONTEXT_WINDOW",
+        validation_alias="ANTIGRAVITY_CONTEXT_WINDOW",
+    )
+    # Also list every provider model in Antigravity, not only the slots.
+    antigravity_all_models: bool = Field(
+        default=False, validation_alias="ANTIGRAVITY_ALL_MODELS"
     )
 
     # ==================== Provider Rate Limiting ====================

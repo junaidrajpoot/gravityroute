@@ -374,7 +374,7 @@ def test_stream_failure_after_metadata_exhausts_then_uses_fallback() -> None:
     ]
 
 
-@pytest.mark.parametrize("view", ["claude", "claude-desktop", "messages"])
+@pytest.mark.parametrize("view", ["claude", "messages"])
 @pytest.mark.parametrize("thinking", [False, True, None])
 def test_native_model_catalog_does_not_advertise_ignored_thinking_variant(
     view: str, thinking: bool | None

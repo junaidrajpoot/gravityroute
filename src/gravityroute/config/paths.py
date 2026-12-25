@@ -77,8 +77,10 @@ def server_startup_log_path() -> Path:
     return config_dir_path() / GR_LOGS_DIRNAME / SERVER_STARTUP_LOG_FILENAME
 
 
-def claude_desktop_disconnect_path() -> Path:
-    return config_dir_path() / "claude-desktop-disconnect.json"
+def antigravity_connection_path() -> Path:
+    """Return the record of what Antigravity's config held before connecting."""
+
+    return config_dir_path() / "antigravity-connection.json"
 
 
 def openai_auth_path() -> Path:

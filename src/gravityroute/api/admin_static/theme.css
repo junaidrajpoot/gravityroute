@@ -699,3 +699,15 @@ kbd {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* Antigravity connection page */
+.antigravity-card { grid-column: 1 / -1; }
+.antigravity-card h3 { min-height: 0; }
+.antigravity-card .section-heading { width: 100%; }
+.antigravity-models { width: 100%; margin-bottom: 20px; font-size: 13px; }
+.antigravity-models ul { list-style: none; margin: 10px 0 12px; padding: 0; border: 1px solid var(--line); border-radius: 10px; max-height: 360px; overflow-y: auto; }
+.antigravity-models li { padding: 9px 14px; overflow-wrap: anywhere; }
+.antigravity-models li + li { border-top: 1px solid var(--line); }
+.antigravity-models p { margin: 0; color: var(--muted); line-height: 1.5; }
+#antigravityStatus { flex: none; padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 12px; color: var(--muted); }
+#antigravityStatus.ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-border); }

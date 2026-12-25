@@ -1,5 +1,4 @@
 param(
-    [switch] $RtkHeadroom,
     [switch] $DryRun,
     [switch] $Update,
     [switch] $Help,
@@ -29,15 +28,7 @@ if ($PSVersionTable.PSEdition -ne "Core" -and $env:PSModulePath) {
 # Filled from the selected release before installation; placeholders are for dry-run.
 $PythonRequest = "<release-python>"
 $MinUvVersion = "<release-uv-minimum>"
-$ClaudeInstallUrl = "https://claude.ai/install.ps1"
-$RtkVersion = "0.44.2"
-$HeadroomPackage = "headroom-ai[mcp]==0.40.0"
-$RtkReleaseBaseUrl = "https://github.com/rtk-ai/rtk/releases/download/v$RtkVersion"
-$RtkWindowsAssetName = "rtk-x86_64-pc-windows-msvc.zip"
-$RtkWindowsAssetSha256 = "3a1e114edce9080f8a10663e9c87488363a82f14a5ca8aab2ad416817f89d47c"
 $UvInstallUrl = "https://astral.sh/uv/install.ps1"
-$script:InstallClaudeCode = $true
-$script:EnableRtkHeadroom = $RtkHeadroom.IsPresent
 $ArInstallVersion = [Environment]::GetEnvironmentVariable("GR_INSTALL_VERSION")
 $ArReleasePattern = '\A(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z'
 $script:InstallLog = ""
@@ -50,12 +41,11 @@ $script:InstallStageNumber = 0
 $script:InstallStageCount = 0
 $script:ArVerified = $false
 $script:DesktopReady = $false
-$script:HeadroomPath = ""
 $ArCommands = @(
     # Every entry point, so updates stop running GravityRoute processes before replacement.
     "gr-desktop",
     "gr-server",
-    "gr-claude",
+    "gr-agy",
     "gr-doctor",
     "gr-update",
     "gravityroute"
@@ -65,10 +55,9 @@ function Show-Usage {
     @"
 Usage: install.ps1 [options]
 
-Installs or updates GravityRoute and installs or verifies Claude Code.
+Installs or updates GravityRoute.
 
 Options:
-  -RtkHeadroom           Install and configure RTK + Headroom token optimization.
   -Update                Skip when GravityRoute is already this release or newer.
   -DryRun                Print commands without running them.
   -Help                  Show this help text.
@@ -138,18 +127,16 @@ function Start-InstallStep {
 }
 
 function Get-InstallerRetryCommand {
-    $options = @()
     $prefix = ""
     $installerRef = "main"
     if ($ArInstallVersion) {
         $prefix = "`$env:GR_INSTALL_VERSION = '$ArInstallVersion'; "
         $installerRef = "v$ArInstallVersion"
     }
-    if ($script:EnableRtkHeadroom) { $options += "-RtkHeadroom" }
     if ($script:InstallerPath -and (Test-Path -LiteralPath $script:InstallerPath -PathType Leaf)) {
-        return $prefix + "& " + (Format-Command $script:InstallerPath $options)
+        return $prefix + "& " + (Format-Command $script:InstallerPath)
     }
-    return $prefix + "& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/junaidrajpoot/gravityroute/$installerRef/scripts/install.ps1'))) " + (($options | ForEach-Object { Format-Argument $_ }) -join " ")
+    return $prefix + "& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/junaidrajpoot/gravityroute/$installerRef/scripts/install.ps1')))"
 }
 
 function Show-InstallReport {
@@ -193,53 +180,6 @@ Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-CodeIntegrity/Operati
 "@
         Write-Host $guidance
         Write-InstallLog $guidance
-    }
-}
-
-function Test-InteractiveInstaller {
-    return (-not [Console]::IsInputRedirected) -and (-not [Console]::IsOutputRedirected)
-}
-
-function Read-YesNo {
-    param(
-        [string] $Prompt,
-        [bool] $DefaultYes = $false
-    )
-
-    while ($true) {
-        $hint = if ($DefaultYes) { "[Y/n]" } else { "[y/N]" }
-        $answer = ([string] (Read-Host "$Prompt $hint")).Trim().ToLowerInvariant()
-        if ($answer -eq "") {
-            return $DefaultYes
-        }
-        if ($answer -in @("y", "yes")) {
-            return $true
-        }
-        if ($answer -in @("n", "no")) {
-            return $false
-        }
-        Write-Host "Please answer Y or N."
-    }
-}
-
-function Select-InstallerOptions {
-    if (Get-ApplicationCommand "claude") {
-        Write-Host "Claude Code already installed; will verify."
-        $script:InstallClaudeCode = $true
-    }
-    else {
-        $script:InstallClaudeCode = Read-YesNo `
-            -Prompt "Install Claude Code for gr-claude?" `
-            -DefaultYes $true
-        if (-not $script:InstallClaudeCode) {
-            Write-Host "Skipping Claude Code. Install it later to use gr-claude; Claude Desktop and IDE extensions can still use GravityRoute."
-        }
-    }
-
-    if (-not $script:EnableRtkHeadroom) {
-        $script:EnableRtkHeadroom = Read-YesNo `
-            -Prompt "Enable RTK + Headroom token optimization for Claude Code?" `
-            -DefaultYes $false
     }
 }
 
@@ -401,8 +341,8 @@ function Add-KnownBinDirectories {
     }
 }
 
-# An update stops GravityRoute's own background server first (Claude sessions,
-# which gr-claude runs, are left alone) and reopens the desktop app afterwards.
+# An update stops GravityRoute's own background server first (Antigravity CLI
+# sessions, which gr-agy runs, are left alone) and reopens the desktop app afterwards.
 $script:RestartArDesktop = $false
 
 function Stop-ArServersForUpdate {
@@ -503,209 +443,6 @@ function Confirm-Application {
         throw "$DisplayName was installed, but '$CommandName' is not available on PATH."
     }
     Write-Host (Invoke-Utf8NativeCapture -FilePath $command.Source -Arguments @("--version"))
-}
-
-function Install-Rtk {
-    $archiveUrl = "$RtkReleaseBaseUrl/$RtkWindowsAssetName"
-    if ($DryRun) {
-        Write-Host "+ irm $archiveUrl -OutFile <temporary-archive>"
-        Write-Host "+ verify pinned SHA-256 for $RtkWindowsAssetName"
-        Write-Host "+ extract and install rtk.exe to ~/.local/bin"
-        return
-    }
-
-    $temporaryRoot = Join-Path ([IO.Path]::GetTempPath()) ("gr-rtk-" + [guid]::NewGuid().ToString("N"))
-    $archivePath = Join-Path $temporaryRoot $RtkWindowsAssetName
-    $extractPath = Join-Path $temporaryRoot "extracted"
-    try {
-        New-Item -ItemType Directory -Path $temporaryRoot | Out-Null
-
-        Write-Host "+ irm $archiveUrl -OutFile $(Format-Argument $archivePath)"
-        Invoke-RestMethod -Uri $archiveUrl -OutFile $archivePath -ErrorAction Stop
-        if ((-not (Test-Path -LiteralPath $archivePath -PathType Leaf)) -or ((Get-Item -LiteralPath $archivePath).Length -eq 0)) {
-            throw "The RTK release archive was empty."
-        }
-
-        $sha256 = [Security.Cryptography.SHA256]::Create()
-        $archiveStream = [IO.File]::OpenRead($archivePath)
-        try {
-            $actualHash = [BitConverter]::ToString($sha256.ComputeHash($archiveStream)).Replace("-", "").ToLowerInvariant()
-        }
-        finally {
-            $archiveStream.Dispose()
-            $sha256.Dispose()
-        }
-        if ($actualHash -ne $RtkWindowsAssetSha256) {
-            throw "RTK checksum verification failed for $RtkWindowsAssetName."
-        }
-
-        Expand-Archive -LiteralPath $archivePath -DestinationPath $extractPath
-        $extractedExecutable = Join-Path $extractPath "rtk.exe"
-        if (-not (Test-Path -LiteralPath $extractedExecutable -PathType Leaf)) {
-            throw "The verified RTK archive did not contain rtk.exe."
-        }
-
-        $installDirectory = Join-Path $env:USERPROFILE ".local\bin"
-        New-Item -ItemType Directory -Force -Path $installDirectory | Out-Null
-        Copy-Item -LiteralPath $extractedExecutable -Destination (Join-Path $installDirectory "rtk.exe") -Force
-    }
-    finally {
-        if (Test-Path -LiteralPath $temporaryRoot) {
-            Remove-Item -LiteralPath $temporaryRoot -Recurse -Force -ErrorAction SilentlyContinue
-        }
-    }
-}
-
-function Invoke-RtkCommand {
-    param([string[]] $Arguments)
-
-    if ($DryRun) {
-        Write-Host "+ RTK_TELEMETRY_DISABLED=1 $(Format-Command -FilePath 'rtk' -Arguments $Arguments)"
-        return
-    }
-
-    $command = Get-ApplicationCommand "rtk"
-    if (-not $command) {
-        throw "RTK was installed, but 'rtk' is not available on PATH."
-    }
-
-    $hadTelemetryDisabled = Test-Path Env:RTK_TELEMETRY_DISABLED
-    $previousTelemetryDisabled = $env:RTK_TELEMETRY_DISABLED
-    try {
-        $env:RTK_TELEMETRY_DISABLED = "1"
-        if ($Arguments[0] -in @("--version", "gain")) {
-            Write-Host (Invoke-Utf8NativeCapture -FilePath $command.Source -Arguments $Arguments)
-        }
-        else {
-            Invoke-NativeCommand -FilePath $command.Source -Arguments $Arguments
-        }
-    }
-    finally {
-        if ($hadTelemetryDisabled) {
-            $env:RTK_TELEMETRY_DISABLED = $previousTelemetryDisabled
-        }
-        else {
-            Remove-Item Env:RTK_TELEMETRY_DISABLED -ErrorAction SilentlyContinue
-        }
-    }
-}
-
-function Ensure-RtkClaudeConfigDirectory {
-    $claudeConfigDirectory = $env:CLAUDE_CONFIG_DIR
-    if ([string]::IsNullOrWhiteSpace($claudeConfigDirectory)) {
-        $claudeConfigDirectory = Join-Path $env:USERPROFILE ".claude"
-    }
-
-    if ($DryRun) {
-        Write-Host "+ mkdir $(Format-Argument $claudeConfigDirectory)"
-        return
-    }
-
-    New-Item -ItemType Directory -Force -Path $claudeConfigDirectory | Out-Null
-}
-
-function Confirm-RtkApplication {
-    if ($DryRun) {
-        Invoke-RtkCommand -Arguments @("--version")
-        Invoke-RtkCommand -Arguments @("gain")
-        return
-    }
-
-    $command = Get-ApplicationCommand "rtk"
-    if (-not $command) {
-        throw "RTK was installed, but 'rtk' is not available on PATH."
-    }
-
-    try {
-        Invoke-RtkCommand -Arguments @("--version")
-        Invoke-RtkCommand -Arguments @("gain")
-    }
-    catch {
-        throw "The 'rtk' command at '$($command.Source)' is not a compatible Rust Token Killer installation. Remove the conflicting command from PATH, then rerun the installer. $($_.Exception.Message)"
-    }
-}
-
-function Ensure-Rtk {
-    if (Get-ApplicationCommand "rtk") {
-        Write-Host "RTK already found on PATH; verifying it without updating it."
-    }
-    else {
-        Install-Rtk
-        Add-KnownBinDirectories
-    }
-
-    Confirm-RtkApplication
-}
-
-function Configure-RtkForClaude {
-    if (-not $script:EnableRtkHeadroom) {
-        return
-    }
-
-    Write-Step "Installing and configuring RTK token optimization"
-    Ensure-Rtk
-
-    if ($script:InstallClaudeCode) {
-        Ensure-RtkClaudeConfigDirectory
-        Invoke-RtkCommand -Arguments @("init", "--global", "--auto-patch")
-    }
-    else {
-        Write-Host "RTK hook setup skipped: Claude Code was not selected."
-    }
-}
-
-function Ensure-Headroom {
-    $command = Get-ApplicationCommand "headroom"
-    if ($command) {
-        $script:HeadroomPath = $command.Source
-        Write-Host "Headroom already found on PATH; verifying it without updating it."
-    }
-    else {
-        Invoke-NativeCommand -FilePath "uv" -Arguments @("tool", "install", "--python", $PythonRequest, $HeadroomPackage)
-        if ($DryRun) {
-            $script:HeadroomPath = "<uv-tool-bin>\headroom.exe"
-        }
-        else {
-            $uvCommand = Get-ApplicationCommand "uv"
-            $toolBin = Add-UvToolBinDirectory -UvPath $uvCommand.Source
-            $command = Get-ApplicationCommand "headroom"
-            if (-not $command -or (Split-Path -Parent $command.Source) -ne $toolBin) {
-                throw "Headroom installation did not create its command in the uv tool bin directory."
-            }
-            $script:HeadroomPath = $command.Source
-        }
-    }
-    Invoke-NativeCommand -FilePath $script:HeadroomPath -Arguments @("--version")
-    Invoke-NativeCommand -FilePath $script:HeadroomPath -Arguments @("mcp", "install", "--help")
-}
-
-function Configure-HeadroomForClaude {
-    if (-not $script:InstallClaudeCode) {
-        Write-Host "Headroom registration skipped: Claude Code was not selected."
-        return
-    }
-    $previousPath = $env:PATH
-    try {
-        # Upstream resolves the server executable from PATH.
-        $env:PATH = (Split-Path -Parent $script:HeadroomPath) + [IO.Path]::PathSeparator + $env:PATH
-        Invoke-NativeCommand -FilePath $script:HeadroomPath -Arguments @("mcp", "install", "--agent", "claude")
-    }
-    finally {
-        $env:PATH = $previousPath
-    }
-}
-
-function Ensure-ClaudeCode {
-    if (Get-ApplicationCommand "claude") {
-        $script:InstallStepOutcome = "Reused"
-        Write-Host "Claude Code already found on PATH; verifying it."
-    }
-    else {
-        Invoke-DownloadedPowerShellInstaller -Url $ClaudeInstallUrl -Name "Claude Code"
-        Add-KnownBinDirectories
-    }
-
-    Confirm-Application -CommandName "claude" -DisplayName "Claude Code"
 }
 
 function Convert-SemanticVersionOutput {
@@ -863,7 +600,7 @@ function Get-PackageSpec {
     return $spec
 }
 
-function Install-FreeClaudeCode {
+function Install-GravityRoute {
     Assert-NoArProcessesRunning
     $packageSpec = Get-PackageSpec
     $arguments = @(
@@ -921,13 +658,13 @@ function Export-ArDesktopIcon {
     }
 }
 
-function Configure-AndConfirmFreeClaudeCode {
+function Configure-AndConfirmGravityRoute {
     Start-InstallStep "PATH configuration"
     $iconPath = Join-Path $env:USERPROFILE ".gravityroute\app-icon.ico"
     if ($DryRun) {
         Write-Host "+ uv tool update-shell"
         Write-Host "+ uv tool dir --bin"
-        Write-Host "+ verify gr-desktop, gr-server, gr-claude, gr-doctor, and gr-update in the uv tool bin directory"
+        Write-Host "+ verify gr-desktop, gr-server, gr-agy, gr-doctor, and gr-update in the uv tool bin directory"
         Write-Host "+ gr-server --version"
         Export-ArDesktopIcon `
             -DesktopCommand "<uv-tool-bin>\gr-desktop.exe" `
@@ -950,7 +687,7 @@ function Configure-AndConfirmFreeClaudeCode {
         [IO.Path]::AltDirectorySeparatorChar
     )
     $installedCommands = @{}
-    foreach ($commandName in @("gr-desktop", "gr-server", "gr-claude", "gr-doctor", "gr-update.cmd")) {
+    foreach ($commandName in @("gr-desktop", "gr-server", "gr-agy", "gr-doctor", "gr-update.cmd")) {
         $command = Get-ApplicationCommand $commandName
         if (-not $command) {
             throw "GravityRoute installation did not create '$commandName'."
@@ -1053,10 +790,7 @@ function Show-InstallerNextSteps {
         Write-Host ""
     }
     Write-Host "For terminal use, start the proxy with: gr-server"
-    if ($script:InstallClaudeCode) {
-        Write-Host "Run Claude Code with: gr-claude"
-    }
-    Write-Host "Connect Claude Desktop, VS Code, or JetBrains from the GravityRoute Admin UI."
+    Write-Host "Then add your provider keys in Admin and press Connect on the Antigravity page."
 }
 
 function Get-InstalledArVersion {
@@ -1256,50 +990,23 @@ try {
     Stop-ArServersForUpdate
     Assert-NoArProcessesRunning
 
-    if (Test-InteractiveInstaller) {
-        Write-Step "Choosing installer options"
-        Select-InstallerOptions
-    }
-
     $script:InstallSteps["uv"] = "Not attempted"
-    if ($script:InstallClaudeCode) { $script:InstallSteps["Claude Code"] = "Not attempted" }
     foreach ($name in @("GravityRoute package", "PATH configuration", "GravityRoute verification", "Desktop integration")) {
         $script:InstallSteps[$name] = "Not attempted"
     }
-    if ($script:EnableRtkHeadroom) {
-        $script:InstallSteps["Headroom verification"] = "Not attempted"
-        $script:InstallSteps["RTK configuration"] = "Not attempted"
-        $script:InstallSteps["Headroom configuration"] = "Not attempted"
-    }
-
     Write-Host "`nInstallation plan:"
     Write-Host "  Install or update GravityRoute."
-    if ($script:InstallClaudeCode) { Write-Host "  Verify or install: Claude Code." }
-    if ($script:EnableRtkHeadroom) { Write-Host "  Run RTK + Headroom setup for Claude Code." }
     Write-Host "Press Ctrl+C to cancel. You can rerun the installer afterward."
     $script:InstallStageCount = $script:InstallSteps.Count - 1
 
     Start-InstallStep "uv" "Ensuring uv $MinUvVersion or newer is installed"
     Ensure-Uv
 
-    if ($script:InstallClaudeCode) {
-        Start-InstallStep "Claude Code" "Ensuring Claude Code is installed"
-        Ensure-ClaudeCode
-    }
-
     Start-InstallStep "GravityRoute package" "Installing or updating GravityRoute"
-    Install-FreeClaudeCode
+    Install-GravityRoute
 
-    Configure-AndConfirmFreeClaudeCode
+    Configure-AndConfirmGravityRoute
 
-    if ($script:EnableRtkHeadroom) {
-        Start-InstallStep "Headroom verification"
-        Ensure-Headroom
-        Start-InstallStep "RTK configuration"
-        Configure-RtkForClaude
-        Start-InstallStep "Headroom configuration"
-        Configure-HeadroomForClaude
-    }
     Complete-InstallStep
     $installSucceeded = $true
     Start-ArDesktopAfterUpdate

@@ -89,7 +89,9 @@ async def wire_client(
             http_client=httpx2.AsyncClient(transport=httpx2.MockTransport(generation)),
         )
 
-    with patch("gravityroute.providers.openai_chat.client.AsyncOpenAI", side_effect=sdk):
+    with patch(
+        "gravityroute.providers.openai_chat.client.AsyncOpenAI", side_effect=sdk
+    ):
         provider = create_opencode_provider(
             make_provider_config(
                 api_key="test_opencode_key",

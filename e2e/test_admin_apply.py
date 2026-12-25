@@ -3,9 +3,9 @@
 import pytest
 from playwright.sync_api import Page, Route, expect
 
+from e2e.provider_support import api_key_input, close_provider, open_provider
 from gravityroute.core.json_types import JsonObject
 from gravityroute.providers.credential_validation import check_credentials
-from e2e.provider_support import api_key_input, close_provider, open_provider
 from tests.wire_payload import object_payload, response_object
 
 

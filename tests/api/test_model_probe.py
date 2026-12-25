@@ -59,7 +59,9 @@ async def test_probe_reads_payment_and_busy_failures(
     app = create_test_app(settings_from_env({"GROQ_API_KEY": "key", "MODEL": REF}))
     lease = await provider_manager_for_app(app).acquire()
     try:
-        with patch("gravityroute.api.model_probe.resolve_provider", return_value=failing):
+        with patch(
+            "gravityroute.api.model_probe.resolve_provider", return_value=failing
+        ):
             results = await probe_models([REF], lease)
     finally:
         await lease.release()

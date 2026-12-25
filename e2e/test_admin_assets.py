@@ -6,10 +6,10 @@ from urllib.parse import urlsplit
 import pytest
 from playwright.sync_api import Error, Page, Request, expect
 
-from gravityroute.core.version import package_version
 from e2e.form_support import assert_autofill_opt_out
 from e2e.layout import visible_bounds
 from e2e.provider_support import api_key_input, open_provider
+from gravityroute.core.version import package_version
 
 
 class _Measurements(TypedDict):
@@ -81,7 +81,7 @@ def test_admin_page_spacing_matches_visible_action_bar(
     page.set_viewport_size({"width": 700 if width > 900 else 1200, "height": 720})
     assert_spacing()
 
-    page.get_by_role("button", name="Integrations", exact=True).click()
+    page.get_by_role("button", name="Antigravity", exact=True).click()
     expect(page.locator(".action-bar")).to_be_hidden()
     assert_spacing()
     page.get_by_role("button", name="Providers", exact=True).click()
@@ -92,7 +92,7 @@ def test_admin_page_spacing_matches_visible_action_bar(
 def test_settings_text_fields_opt_out_of_autofill(page: Page, admin_base_url: str):
     page.goto(f"{admin_base_url}/admin")
     expect(page.locator("#messageArea")).to_have_text("")
-    for title in ("Providers", "Model Config", "Integrations"):
+    for title in ("Providers", "Model Config", "Antigravity"):
         page.get_by_role("button", name=title, exact=True).click()
         assert_autofill_opt_out(page)
     page.get_by_role("button", name="Providers", exact=True).click()
@@ -116,7 +116,7 @@ def test_selected_admin_tab_survives_refresh_and_browser_navigation(
     page.goto(f"{admin_base_url}/admin")
     for title, path in (
         ("Model Config", "/admin/model_config"),
-        ("Integrations", "/admin/integrations"),
+        ("Antigravity", "/admin/integrations"),
         ("Providers", "/admin"),
     ):
         page.get_by_role("button", name=title, exact=True).click()
@@ -127,61 +127,22 @@ def test_selected_admin_tab_survives_refresh_and_browser_navigation(
             "aria-current", "page"
         )
     page.go_back()
-    expect(page.locator("#pageTitle")).to_have_text("Integrations")
+    expect(page.locator("#pageTitle")).to_have_text("Antigravity")
     page.go_forward()
     expect(page.locator("#pageTitle")).to_have_text("Providers")
 
 
-def test_admin_removes_chat_drafts_and_preserves_other_storage(
-    page: Page, admin_base_url: str
-):
-    page.add_init_script("""(() => {
-      for (let index = 0; index < 16; index++) {
-        sessionStorage.setItem(`ar.chat.draft.${index}`, `old draft ${index}`);
-      }
-      for (let index = 0; index < 16; index++) {
-        sessionStorage.setItem(`ar.code.${index}`, `keep code draft ${index}`);
-      }
-      sessionStorage.setItem('ar.chat.draftWithoutDot', 'keep unrelated key');
-      sessionStorage.setItem('other-admin-state', 'keep admin state');
-    })();""")
-    page.goto(f"{admin_base_url}/admin")
-    expect(page.locator('[data-provider="nvidia_nim"]')).to_be_visible()
-    assert page.evaluate("Object.fromEntries(Object.entries(sessionStorage))") == {
-        **{f"ar.code.{index}": f"keep code draft {index}" for index in range(16)},
-        "ar.chat.draftWithoutDot": "keep unrelated key",
-        "other-admin-state": "keep admin state",
-    }
-    expect(page.locator('.nav-link[data-view="providers"]')).to_have_attribute(
-        "aria-current", "page"
-    )
-    expect(page.get_by_role("button", name="Chat Sessions", exact=True)).to_have_count(
-        0
-    )
-    expect(page.get_by_role("button", name="Code sessions", exact=True)).to_have_count(
-        0
-    )
-
-
 def test_admin_storage_denial_keeps_admin_usable(page: Page, admin_base_url: str):
     errors = []
-    warnings = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on(
-        "console",
-        lambda message: (
-            warnings.append(message.text) if message.type == "warning" else None
-        ),
-    )
     page.add_init_script("""Object.defineProperty(window, 'sessionStorage', {
       get() { throw new DOMException('Storage is denied', 'SecurityError'); }
     });""")
     page.goto(f"{admin_base_url}/admin")
     expect(page.locator('[data-provider="nvidia_nim"]')).to_be_visible()
-    page.get_by_role("button", name="Integrations", exact=True).click()
-    expect(page.locator("#openClaudeIntegration")).to_be_enabled()
+    page.get_by_role("button", name="Antigravity", exact=True).click()
+    expect(page.locator("#openAntigravity")).to_be_enabled()
     assert errors == []
-    assert any("Chat draft cleanup deferred" in message for message in warnings)
 
 
 def test_admin_loads_current_release_assets_before_rendering_dynamic_content(
