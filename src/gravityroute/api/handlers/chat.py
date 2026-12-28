@@ -15,6 +15,10 @@ from gravityroute.api.response_streams import (
     trace_terminal_execution_error,
 )
 from gravityroute.api.stream_frames import frame_data
+from gravityroute.api.thinking_timer import (
+    shows_thinking_timer,
+    with_thinking_timer,
+)
 from gravityroute.application.errors import ApplicationError, InvalidRequestError
 from gravityroute.application.execution import ProviderExecutor
 from gravityroute.application.ports import ModelInfoLookup, ProviderResolver
@@ -46,6 +50,7 @@ class ChatHandler:
         model_info_lookup: ModelInfoLookup | None = None,
     ) -> None:
         self._settings = settings
+        self._thinking_timer = shows_thinking_timer(request_headers or {})
         self._router = ModelRouter(settings)
         self._executor = ProviderExecutor(
             provider_resolver,
@@ -62,13 +67,16 @@ class ChatHandler:
                 routed, request_id=request_id, raw_log_payload=request.body
             )
             if request.stream:
-                return await chat_sse_streaming_response(
+                response = chat_sse_streaming_response(
                     body,
                     request_id=request_id,
                     pre_start_error_response=lambda error: self._error(
                         error, request_id
                     ),
                 )
+                if self._thinking_timer:
+                    return await with_thinking_timer(response, model=request.model)
+                return await response
             aggregate = ChatResponseAccumulator()
             decoder = AnthropicSSEDecoder()
 

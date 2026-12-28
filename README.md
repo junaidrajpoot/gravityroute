@@ -128,6 +128,11 @@ back. On Windows and Linux, reopen Antigravity yourself.
   tool call yet) hands the reply to the next model, which continues from the
   thinking already shown instead of starting over. A model that has started its
   answer is never interrupted.
+  This limit applies to Messages API clients only, not to Antigravity.
+- **Live timer while you wait.** If a model is quiet for 2 seconds, Antigravity
+  shows "Thinking for 12s", counting up, instead of a still "Working". If every
+  model then fails, the reason appears as the reply. The timer shows that
+  GravityRoute is still waiting, not how far the model has got.
 - **Whole-chain retries.** If every model fails with a temporary error before
   any output reaches Antigravity, GravityRoute waits 5s, then 15s, then 30s, and
   runs the chain again, up to `MODEL_FALLBACK_RETRY_ROUNDS` times (default 2).

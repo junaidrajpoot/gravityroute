@@ -43,6 +43,7 @@ from gravityroute.core.trace import close_stream_input, trace_event
 
 from .stream_delivery import DeliveryObservedStream, PublicResponseStream
 
+CHAT_SSE_RESPONSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 TERMINAL_EXECUTION_ERROR_HEADERS = {"x-should-retry": "false"}
 
 PreStartErrorResponse = Callable[[BaseException], Response]
@@ -469,7 +470,7 @@ async def chat_sse_streaming_response(
     return await _first_chunk_streaming_response(
         body,
         wire_api="chat",
-        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        headers=CHAT_SSE_RESPONSE_HEADERS,
         pre_start_error_response=pre_start_error_response,
         terminal_frame=terminal_frame,
         terminal_failure_observer=terminal_observer,
