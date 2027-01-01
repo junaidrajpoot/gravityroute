@@ -107,6 +107,10 @@ h2, h3, h4 { color: var(--text-strong); text-wrap: balance; }
 .brand p { margin: 1px 0 0; font-size: 11px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .brand > div { min-width: 0; }
 
+.credit { margin: 14px 0 0; padding: 0 20px; font-size: 12px; line-height: 1.7; }
+.credit a { color: var(--rail-strong); }
+.credit > a { display: block; width: fit-content; }
+
 .section-nav { display: grid; }
 
 .nav-link {
@@ -796,6 +800,7 @@ button.startup-busy::before,
   .nav-link.active { border-bottom-color: var(--rail-accent); }
   .rail-foot { position: absolute; top: 16px; right: 16px; margin: 0; padding: 0; }
   .rail-foot-label { display: none; }
+  .credit { display: flex; gap: 14px; margin: 0; padding: 8px 16px; border-top: 1px solid var(--rail-line); }
   .theme-switch button { padding: 0 9px; }
   .main { padding: 24px 16px; padding-bottom: calc(24px + var(--action-bar-height, 0px)); }
   .action-bar { left: 0; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; padding: 10px 16px; }
