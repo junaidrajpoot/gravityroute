@@ -1,10 +1,12 @@
 <div align="center">
 
 <h1>
+  <a href="https://www.youtube.com/@aifieldwork?sub_confirmation=1" title="Subscribe to AI Fieldwork on YouTube">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="assets/gravityroute-wordmark-light.svg">
     <img src="assets/gravityroute-wordmark-dark.svg" alt="GravityRoute" width="610">
   </picture>
+  </a>
 </h1>
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-2e7d32.svg?style=for-the-badge)](https://github.com/junaidrajpoot/gravityroute/blob/main/LICENSE)
